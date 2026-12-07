@@ -53,7 +53,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
             `${process.env.NEXT_PUBLIC_API_BASE || 'https://api.endorfin.run'}/api/v1/auth/google`,
             {
               method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
+              headers: { 'Content-Type': 'application/json', 'X-Client': 'web' },
               body: JSON.stringify({ idToken: account.id_token }),
             },
           );

@@ -31,6 +31,8 @@ async function api<T = unknown>(
     ...rest,
     headers: {
       'Content-Type': 'application/json',
+      // Web sign-ins get a token exempt from the app's one-device rule.
+      'X-Client': 'web',
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
       ...headers,
     },
