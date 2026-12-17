@@ -23,6 +23,7 @@ import { CoachesEditor } from './coaches-editor';
 import { CollaborationsEditor } from './collaborations-editor';
 import { JoinFormEditor } from './join-form-editor';
 import { ClubEmails } from './club-emails';
+import { ClubOwner } from './club-owner';
 
 // ── form state shape (mirrors ClubIn on the server) ───────────────────────
 
@@ -476,6 +477,10 @@ export function ClubFormContent({
 
           {!isNew && initialClub && (
             <>
+              <Card title="Club owner">
+                <ClubOwner slug={initialClub.slug} />
+              </Card>
+
               <Card title="Send email">
                 <ClubEmails slug={initialClub.slug} />
               </Card>

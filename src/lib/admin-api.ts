@@ -674,6 +674,23 @@ export const sendClubEmail = (token: string, slug: string, key: string, to: stri
     { method: 'POST', body: JSON.stringify({ to }) },
   );
 
+// ── Club owners ─────────────────────────────────────────────────────────────
+
+export interface ClubOwner {
+  id: string;
+  name: string;
+  email: string;
+}
+
+export const listClubOwners = (token: string, slug: string) =>
+  adminFetch<{ owners: ClubOwner[] }>(`/clubs/${encodeURIComponent(slug)}/owners`, token);
+
+export const assignClubOwner = (token: string, slug: string, email: string) =>
+  adminFetch<{ owners: ClubOwner[] }>(`/clubs/${encodeURIComponent(slug)}/owners`, token, {
+    method: 'POST',
+    body: JSON.stringify({ email }),
+  });
+
 // ── Club Instagram scrape ──────────────────────────────────────────────────
 
 export interface ClubScrapeTriggerResponse {
