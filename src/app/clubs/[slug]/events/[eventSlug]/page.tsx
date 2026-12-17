@@ -1,6 +1,5 @@
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
-import type { CSSProperties } from 'react';
 import type { Metadata } from 'next';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
@@ -12,7 +11,9 @@ import { getSessionToken } from '@/lib/session';
 import { eventPlaceJsonLd } from '@/lib/event-seo';
 import type { ClubEvent } from '../../../page';
 import { RsvpButton } from '../../rsvp-button';
-import '../../club-page.css';
+import { ClubIcons } from '../../club-icons';
+import { AppPrompt, Finish, GetAppLink, Icon, appHref } from '../../app-prompts';
+import '../../club-profile.css';
 import './event-detail.css';
 
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE || 'https://api.endorfin.run';
@@ -204,134 +205,220 @@ export default async function ClubEventPage({ params }: PageProps) {
   const timeLabel = fmtTime(event.startTime);
   const shareDateLabel = [dateLabel, timeLabel].filter(Boolean).join(' · ');
   const url = canonicalUrl(club.slug, event);
-  const kicker = [club.name, typeLabel].filter(Boolean).join(' · ');
+  const members = club.stats?.members ?? 0;
+  const paragraphs = (event.description || '').split(/\n+/).map((p) => p.trim()).filter(Boolean);
+  const place = [event.locationName, event.locationAddress].filter(Boolean).join(', ');
 
-  const hasImage = !!event.coverImageUrl;
-  const fgStyle: CSSProperties | undefined = hasImage
-    ? ({ ['--nr-flyer' as string]: `url('${event.coverImageUrl}')` } as CSSProperties)
-    : undefined;
+  // Up to four tiles; ones without a value are left out.
+  const facts = [
+    { icon: 'i-cal', value: fmtIn(event.startTime, { weekday: 'short', day: 'numeric', month: 'short' }), label: 'Date' },
+    { icon: 'i-shoe', value: timeLabel, label: 'Start' },
+    { icon: 'i-route', value: event.distanceKm ? `${event.distanceKm} km` : '', label: 'Distance' },
+    { icon: 'i-people', value: event.goingCount > 0 ? String(event.goingCount) : '', label: 'Going' },
+  ].filter((f) => f.value);
+
+  // Rendered twice (side card on desktop, bottom bar on phones); races are
+  // ticketed elsewhere, so they have no RSVP.
+  const rsvp = isRace ? null : (
+    <RsvpButton
+      slug={club.slug}
+      clubName={club.name}
+      eventId={event.id}
+      joinForm={club.joinForm}
+      requiresApproval={club.requiresApproval}
+      isAuthed={isAuthed}
+      myMembership={myMembership}
+      variant="primary"
+    />
+  );
 
   return (
-    <main id="main-content" className="overflow-x-hidden">
+    // overflow-x-clip, not -hidden: hidden would turn <main> into a scroll
+    // container and stop the side card from sticking. Bottom padding on
+    // small screens keeps the footer clear of the fixed bar.
+    <main id="main-content" className="overflow-x-clip max-[960px]:pb-[76px]">
+      <ClubIcons />
       <EventJsonLd club={club} event={event} />
       <Header />
 
-      <div className="club-page">
-        <div className="cep-top">
-          <Link href={`/clubs/${club.slug}`} className="cep-back">
-            ← {club.name}
-          </Link>
-        </div>
+      <div className="club-profile">
+        <div className="wrap">
+          <nav className="crumbs" aria-label="Breadcrumb">
+            <Link href="/clubs">Run clubs</Link>
+            <span aria-hidden="true">/</span>
+            <Link href={`/clubs/${club.slug}`}>{club.name}</Link>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page">{titleClean}</span>
+          </nav>
 
-        <section className="nr-section" aria-label={event.title}>
-          <div className="nr-inner">
-            {hasImage ? (
-              <div className="nr-photo" style={fgStyle}>
-                <div className="nr-photo-bg" aria-hidden="true" />
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  className="nr-photo-img"
-                  src={event.coverImageUrl as string}
-                  alt={event.title}
-                  width={1200}
-                  height={1500}
-                />
-                <div className="nr-photo-scrim" aria-hidden="true" />
-                <span className="nr-photo-tag">{typeLabel}</span>
-              </div>
-            ) : (
-              <div className="nr-empty">
-                <div className="nr-empty-date" aria-hidden="true">
-                  <span className="nr-empty-weekday">
-                    {fmtIn(event.startTime, { weekday: 'short' })}
-                  </span>
-                  <span className="nr-empty-num">
-                    {fmtIn(event.startTime, { day: 'numeric' })}
-                  </span>
-                  <span className="nr-empty-month">
-                    {fmtIn(event.startTime, { month: 'long' })}
-                  </span>
-                </div>
-                <span className="nr-empty-stencil">
-                  {[event.locationName, timeLabel].filter(Boolean).join(' · ')}
+          <section className="ev-top">
+            <span className="pill">{typeLabel}</span>
+            <h1>{titleClean}</h1>
+            <div className="sub-line">
+              <span className="marker">{[dateLabel, timeLabel].filter(Boolean).join(' · ')}</span>
+              <Link className="ev-host" href={`/clubs/${club.slug}`}>
+                {club.logoUrl && (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={club.logoUrl} alt="" width={56} height={56} />
+                )}
+                <span>
+                  by <b>{club.name}</b>
                 </span>
-              </div>
-            )}
-
-            <div className="nr-content">
-              <div className="nr-content-top">
-                <span className="nr-kicker">{kicker}</span>
-                <h1 className="nr-title">{titleClean}</h1>
-                {event.description && (
-                  <p className="nr-summary">{event.description}</p>
+                {club.isVerified && (
+                  <svg className="tick" role="img" aria-label="Verified club"><use href="#i-verified" /></svg>
                 )}
-              </div>
+              </Link>
+            </div>
+            <div className="actions">
+              <ReminderButton
+                eventType="club_event"
+                eventId={event.id}
+                eventStartTime={event.startTime}
+                eventTitle={event.title}
+                initialIsSet={reminderIsSet}
+                isAuthed={isAuthed}
+              />
+              <ShareEventButton
+                url={url}
+                title={event.title}
+                dateLabel={shareDateLabel}
+                locationLabel={event.locationName}
+                clubName={club.name}
+                eventSlug={event.slug || event.id}
+                source="event_page"
+              />
+            </div>
+          </section>
 
-              <dl className="nr-meta">
-                <div>
-                  <dt>Date</dt>
-                  <dd>{dateLabel || '—'}</dd>
-                </div>
-                <div>
-                  <dt>Start</dt>
-                  <dd>{timeLabel || '—'}</dd>
-                </div>
-                <div>
-                  <dt>Where</dt>
-                  <dd>{event.locationName || '—'}</dd>
-                </div>
-                <div>
-                  <dt>Distance</dt>
-                  <dd>{event.distanceKm != null ? `${event.distanceKm}K` : '—'}</dd>
-                </div>
-              </dl>
-
-              <div className="nr-cta cep-cta">
-                {!isRace && (
-                  <RsvpButton
-                    slug={club.slug}
-                    clubName={club.name}
-                    eventId={event.id}
-                    joinForm={club.joinForm}
-                    requiresApproval={club.requiresApproval}
-                    isAuthed={isAuthed}
-                    myMembership={myMembership}
-                    variant="primary"
-                  />
-                )}
-                <ReminderButton
-                  eventType="club_event"
-                  eventId={event.id}
-                  eventStartTime={event.startTime}
-                  eventTitle={event.title}
-                  initialIsSet={reminderIsSet}
-                  isAuthed={isAuthed}
-                />
-                <ShareEventButton
-                  url={url}
-                  title={event.title}
-                  dateLabel={shareDateLabel}
-                  locationLabel={event.locationName}
-                  clubName={club.name}
-                  eventSlug={event.slug || event.id}
-                  source="event_page"
-                />
-                {event.goingCount > 0 && (
-                  <span className="nr-going">
-                    <strong>{event.goingCount}</strong> going
-                  </span>
-                )}
+          {event.coverImageUrl && (
+            // Flyers are usually tall posters: show the whole poster, with a
+            // blurred copy of itself filling the sides.
+            <div className="ev-flyer">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img className="ev-flyer-bg" src={event.coverImageUrl} alt="" aria-hidden="true" />
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                className="ev-flyer-fg"
+                src={event.coverImageUrl}
+                alt={event.title}
+                width={1200}
+                height={1500}
+                fetchPriority="high"
+              />
+              <div className="cal" aria-hidden="true">
+                <em>{fmtIn(event.startTime, { weekday: 'short' })}</em>
+                <b>{fmtIn(event.startTime, { day: 'numeric' })}</b>
+                <span>{fmtIn(event.startTime, { month: 'short' })}</span>
               </div>
             </div>
-          </div>
-        </section>
+          )}
 
-        {event.locationAddress && (
-          <section className="cep-extra" aria-label="Location">
-            <p className="cep-extra-label">Address</p>
-            <p className="cep-extra-body">{event.locationAddress}</p>
-          </section>
-        )}
+          <div className="cols">
+            <div className="route">
+              <section className="sec">
+                <div className="stats" data-n={facts.length} aria-label="Event details">
+                  {facts.map((f) => (
+                    <div className="stat" key={f.label}>
+                      <div className="stat-ic"><Icon id={f.icon} /></div>
+                      <div>
+                        <b>{f.value}</b>
+                        <span>{f.label}</span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </section>
+
+              {paragraphs.length > 0 && (
+                <section className="sec about">
+                  <h2>What to <span className="sq">expect</span></h2>
+                  {paragraphs.map((p, i) => <p key={i}>{p}</p>)}
+                </section>
+              )}
+
+              {place && (
+                <section className="sec hot">
+                  <h2>Where to <span className="sq">meet</span></h2>
+                  <div className="ev-where">
+                    <div className="stat-ic"><Icon id="i-pin" /></div>
+                    <div>
+                      <b>{event.locationName || event.locationAddress}</b>
+                      {event.locationName && event.locationAddress && <span>{event.locationAddress}</span>}
+                    </div>
+                    <a
+                      className="btn btn-sm"
+                      href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${place}, ${club.city}`)}`}
+                      target="_blank"
+                      rel="noopener noreferrer nofollow"
+                    >
+                      Open in Maps
+                    </a>
+                  </div>
+                </section>
+              )}
+
+              <section className="sec">
+                <h2>Hosted <span className="sq">by</span></h2>
+                <Link className="ev-club" href={`/clubs/${club.slug}`}>
+                  {club.logoUrl && (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img className="logo-sticker" src={club.logoUrl} alt={`${club.name} logo`} width={144} height={144} loading="lazy" />
+                  )}
+                  <div>
+                    <b>{club.name}</b>
+                    <span>
+                      {club.city}
+                      {members > 0 && ` · ${members.toLocaleString('en-IN')} members`}
+                    </span>
+                    {club.subtitle && <span>{club.subtitle}</span>}
+                  </div>
+                  <span className="btn btn-sm">See the club</span>
+                </Link>
+              </section>
+
+              <section className="sec hot">
+                <div className="chat ev-app">
+                  <div>
+                    <h3>Don&rsquo;t miss the start.<br /><b>Get a nudge on your phone.</b></h3>
+                    <p>RSVP in one tap, get a reminder before the run, and see every run {club.name} posts next.</p>
+                    <GetAppLink slug={club.slug} src="event_teaser" className="btn btn-primary">
+                      <Icon id="i-phone" />Get the app
+                    </GetAppLink>
+                  </div>
+                </div>
+              </section>
+            </div>
+
+            <aside className="side" id="get-app">
+              <div className="card">
+                <div className="when">
+                  <i />
+                  {[fmtIn(event.startTime, { weekday: 'short', day: 'numeric', month: 'short' }), timeLabel].filter(Boolean).join(', ')}
+                </div>
+                <h3>{titleClean}</h3>
+                <p className="where">{event.locationName || event.locationAddress || club.city}</p>
+                {rsvp}
+                <p className="fine">
+                  {isRace ? `Hosted by ${club.name}` : `Free to RSVP · hosted by ${club.name}`}
+                </p>
+                <AppPrompt
+                  slug={club.slug}
+                  src="event_side_qr"
+                  ticks={['RSVP in one tap', 'A reminder before the run', "See the club's next runs"]}
+                />
+              </div>
+            </aside>
+          </div>
+
+          <Finish club={club} src="event_finish_qr" />
+        </div>
+
+        <div className="mbar">
+          {rsvp}
+          <a className="btn btn-jet" href={appHref(club.slug, 'event_bar')} rel="nofollow">
+            <Icon id="i-phone" />Get the app
+          </a>
+        </div>
       </div>
 
       <Footer />

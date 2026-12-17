@@ -1,86 +1,70 @@
-/* Club event detail page — reuses the club page's `.club-page` design
- * tokens + the `.nr-*` editorial-poster block. Only the back link, top
- * spacing, and the optional "extra" block need their own rules. */
+/* Club event page — additions on top of ../../club-profile.css, which this
+   page shares with the club page (same .club-profile root and tokens). */
 
-.club-page .cep-top,
-.club-page .cep-extra {
-  /* Same fluid gutter the club page sections use, so the back link and
-     address block line up with the poster's left edge. */
-  padding-left: max(28px, calc((100% - var(--container-max)) / 2));
-  padding-right: max(28px, calc((100% - var(--container-max)) / 2));
+/* ─── Header ─── */
+.club-profile .ev-top { padding: 22px 0 26px; }
+.club-profile .ev-top h1 { margin: 10px 0 12px; max-width: 22ch; }
+.club-profile .ev-host {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-size: 14.5px; color: var(--ink-2);
 }
+.club-profile .ev-host img { width: 28px; height: 28px; border-radius: 8px; object-fit: cover; background: #0A0A0A; }
+.club-profile .ev-host b { font-weight: 600; color: var(--ink); }
+.club-profile .ev-host:hover b { text-decoration: underline; text-underline-offset: 3px; }
+.club-profile .ev-host .tick { width: 15px; height: 15px; margin-left: -2px; }
+.club-profile .ev-top .actions { margin-top: 18px; }
 
-.club-page .cep-top {
-  padding-top: 28px;
-  padding-bottom: 18px;
+/* ─── Flyer: whole poster, blurred copy behind ─── */
+.club-profile .ev-flyer {
+  position: relative; overflow: hidden;
+  height: clamp(320px, 58vh, 520px);
+  border-radius: var(--r-lg);
+  background: #0A0A0A;
 }
+.club-profile .ev-flyer-bg {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: cover;
+  filter: blur(30px) brightness(0.72);
+  transform: scale(1.25);
+}
+.club-profile .ev-flyer-fg { position: relative; width: 100%; height: 100%; object-fit: contain; }
+.club-profile .ev-flyer .cal { top: 18px; left: 18px; width: 68px; }
+.club-profile .ev-flyer .cal b { font-size: 27px; }
 
-.club-page .cep-back {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-family: var(--font-oswald), sans-serif;
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--text-secondary);
-  text-decoration: none;
-  transition: color 0.16s ease;
+/* ─── Where ─── */
+.club-profile .ev-where,
+.club-profile .ev-club {
+  display: flex; align-items: center; gap: 14px;
+  background: var(--card);
+  border: 1px solid var(--line); border-radius: 20px;
+  padding: 14px 16px;
 }
-.club-page .cep-back:hover {
-  color: var(--red);
-}
+.club-profile .ev-where > div:nth-child(2),
+.club-profile .ev-club > div { flex: 1; min-width: 0; }
+.club-profile .ev-where .stat-ic { background: var(--red-tint); color: var(--red); }
+.club-profile .ev-where b,
+.club-profile .ev-club b { display: block; font-size: 16px; font-weight: 600; line-height: 1.3; }
+.club-profile .ev-where span,
+.club-profile .ev-club span:not(.btn) { display: block; font-size: 13.5px; color: var(--ink-2); }
 
-.club-page .cep-extra {
-  padding-top: 36px;
-  padding-bottom: 56px;
-}
-.club-page .cep-extra-label {
-  font-family: var(--font-oswald), sans-serif;
-  font-size: 10px;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  color: var(--text-secondary);
-  margin-bottom: 8px;
-}
-.club-page .cep-extra-body {
-  font-family: var(--font-poppins), sans-serif;
-  font-size: 15px;
-  line-height: 1.6;
-  color: var(--jet);
-  max-width: 60ch;
-}
+/* ─── Hosted by ─── */
+.club-profile .ev-club { padding: 16px 18px 16px 16px; transition: transform 0.2s, box-shadow 0.2s; }
+.club-profile .ev-club:hover { transform: translateY(-3px); box-shadow: 0 14px 30px rgba(10, 10, 10, 0.09); }
+.club-profile .ev-club .logo-sticker { width: 72px; height: 72px; border-radius: 18px; margin-right: 6px; }
 
-/* The poster CTA row carries 3 actions here (RSVP + Remind + Share) plus a
-   going count. Normalise the two button families to one height and let them
-   wrap as a left-aligned group rather than pushing RSVP to the far right. */
-.club-page .cep-cta {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  flex-wrap: wrap;
-  gap: 12px;
-}
-.club-page .cep-cta .btn,
-.club-page .cep-cta .v1-remind-btn {
-  height: 48px;
-  margin-left: 0;
-  order: 0;
-}
-.club-page .cep-cta .nr-going {
-  width: 100%;
-  order: -1;
-  margin-bottom: 2px;
-}
+/* ─── App teaser (reuses the dark .chat block, without the fake bubbles) ─── */
+.club-profile .ev-app { grid-template-columns: 1fr; }
+.club-profile .ev-app p { max-width: 46ch; }
 
-/* Small phones: stack the CTAs full-width for comfortable tap targets. */
-@media (max-width: 520px) {
-  .club-page .cep-cta > * {
-    flex: 1 1 100%;
-  }
-  .club-page .cep-cta .btn,
-  .club-page .cep-cta .v1-remind-btn {
-    width: 100%;
-  }
+@media (max-width: 640px) {
+  .club-profile .ev-top { padding: 18px 0 22px; }
+  .club-profile .ev-top h1 { font-size: 30px; }
+  .club-profile .ev-top .actions > * { flex: 1; }
+  .club-profile .ev-top .actions > div > button { width: 100%; }
+  .club-profile .ev-flyer { height: 420px; border-radius: 20px; }
+  .club-profile .ev-where,
+  .club-profile .ev-club { flex-wrap: wrap; }
+  .club-profile .ev-where .btn,
+  .club-profile .ev-club .btn { flex: 1 0 100%; }
+  .club-profile .ev-club .logo-sticker { width: 56px; height: 56px; border-radius: 16px; }
 }

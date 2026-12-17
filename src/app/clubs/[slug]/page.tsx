@@ -6,7 +6,6 @@ import { getClub, type Club, type ClubAdminPerson } from '@/lib/admin-api';
 import { clubsApi, remindersApi, type Event, type MyMembership, type Reminder } from '@/lib/api';
 import { getSessionEmail, getSessionToken } from '@/lib/session';
 import { eventPlaceJsonLd } from '@/lib/event-seo';
-import { APP_STORE_URL, PLAY_STORE_URL } from '@/lib/store-links';
 import type { ClubEvent } from '../page';
 import { ClaimClubLink } from './claim-club-link';
 import { Coaches } from './coaches';
@@ -15,7 +14,7 @@ import { JoinClubButton } from './join-club-button';
 import { RunGallery } from './run-gallery';
 import { PreviousRunsList, RunFacts, hasExtraMedia, runImage } from './previous-runs-list';
 import { PhotoMosaic, type MosaicPhoto } from './photo-mosaic';
-import { AppQr } from './app-qr';
+import { AppPrompt, Finish, GetAppLink, Icon, appHref } from './app-prompts';
 import { NextRun } from './next-run';
 import { UpcomingList } from './upcoming-list';
 import { OrganiserEvents } from './organiser-events';
@@ -357,7 +356,7 @@ export default async function ClubPage({ params }: PageProps) {
             <SideCard club={club} nextEvent={nextEvent} join={join} />
           </div>
 
-          <Finish club={club} />
+          <Finish club={club} src="club_finish_qr" />
         </div>
 
         <div className="mbar">
@@ -678,51 +677,6 @@ function fmtIst(iso: string, opts: Intl.DateTimeFormatOptions): string {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return '';
   return new Intl.DateTimeFormat('en-IN', { timeZone: TZ, ...opts }).format(d);
-}
-
-// Smart app link (middleware.ts): a phone goes straight to its store, and
-// `src` arrives as the Play Store install referrer. Links to it carry
-// rel="nofollow": for a crawler it is only a redirect to the home page.
-function appHref(slug: string, src: string) {
-  return `/get?src=${src}&club=${encodeURIComponent(slug)}`;
-}
-
-function Icon({ id }: { id: string }) {
-  return <svg className="ic" aria-hidden="true"><use href={`#${id}`} /></svg>;
-}
-
-// "Get the app" behaves differently by screen: on a phone it opens the store,
-// on desktop it points at the QR card in the side column.
-function GetAppLink({
-  slug,
-  src,
-  className,
-  children,
-}: {
-  slug: string;
-  src: string;
-  className?: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <>
-      <a className={`${className ?? ''} only-desktop`} href="#get-app">{children}</a>
-      <a className={`${className ?? ''} only-mobile`} href={appHref(slug, src)} rel="nofollow">{children}</a>
-    </>
-  );
-}
-
-function StoreLinks() {
-  return (
-    <div className="stores">
-      <a className="store" href={APP_STORE_URL} target="_blank" rel="noopener noreferrer" aria-label="Download Endorfin on the App Store">
-        <svg aria-hidden="true"><use href="#i-apple" /></svg>App Store
-      </a>
-      <a className="store" href={PLAY_STORE_URL} target="_blank" rel="noopener noreferrer" aria-label="Get Endorfin on Google Play">
-        <svg aria-hidden="true"><use href="#i-google-play" /></svg>Google Play
-      </a>
-    </div>
-  );
 }
 
 // Every photo the club has: past runs first (flyer, then recap photos), then
@@ -1146,50 +1100,12 @@ function SideCard({
         <p className="fine">
           Free to join{club.requiresApproval ? ' · the organiser approves requests' : ''}
         </p>
-        <div className="or">Better on your phone</div>
-        <div className="qr-row">
-          <div className="qr"><AppQr slug={club.slug} src="club_side_qr" /></div>
-          <div>
-            <b>Scan to get the Endorfin app</b>
-            <ul className="ticks">
-              <li><Icon id="i-check" />RSVP in one tap</li>
-              <li><Icon id="i-check" />Reminders before each run</li>
-              <li><Icon id="i-check" />{club.isClaimed ? 'Chat with the club' : 'Track your runs'}</li>
-            </ul>
-          </div>
-        </div>
-        <StoreLinks />
+        <AppPrompt
+          slug={club.slug}
+          src="club_side_qr"
+          ticks={['RSVP in one tap', 'Reminders before each run', club.isClaimed ? 'Chat with the club' : 'Track your runs']}
+        />
       </div>
     </aside>
-  );
-}
-
-function Finish({ club }: { club: Club }) {
-  return (
-    <section className="finish">
-      <div className="checker" aria-hidden="true" />
-      <div className="finish-in">
-        <div>
-          <p className="kicker">Finish line</p>
-          <h2>
-            Get run reminders.<br />
-            <span>Join the club.</span>
-          </h2>
-          <p>Install Endorfin to RSVP to {club.name} runs, get reminders, and track your training.</p>
-          <div className="actions">
-            <a className="btn" href={APP_STORE_URL} target="_blank" rel="noopener noreferrer" aria-label="Download Endorfin on the App Store">
-              <svg className="btn-icon" aria-hidden="true"><use href="#i-apple" /></svg>App Store
-            </a>
-            <a className="btn btn-primary" href={PLAY_STORE_URL} target="_blank" rel="noopener noreferrer" aria-label="Get Endorfin on Google Play">
-              <svg className="btn-icon" aria-hidden="true"><use href="#i-google-play" /></svg>Google Play
-            </a>
-          </div>
-        </div>
-        <div className="qr">
-          <AppQr slug={club.slug} src="club_finish_qr" />
-          <small>Scan with your phone</small>
-        </div>
-      </div>
-    </section>
   );
 }
