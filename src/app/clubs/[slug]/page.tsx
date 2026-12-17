@@ -2,24 +2,24 @@ import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
-import DetailCrossNav from '@/components/DetailCrossNav';
-import ExploreMoreStrip from '@/components/ExploreMoreStrip';
 import { getClub, type Club, type ClubAdminPerson } from '@/lib/admin-api';
 import { clubsApi, remindersApi, type Event, type MyMembership, type Reminder } from '@/lib/api';
 import { getSessionEmail, getSessionToken } from '@/lib/session';
 import { eventPlaceJsonLd } from '@/lib/event-seo';
+import { APP_STORE_URL, PLAY_STORE_URL } from '@/lib/store-links';
 import type { ClubEvent } from '../page';
 import { ClaimClubLink } from './claim-club-link';
 import { Coaches } from './coaches';
 import { ClubIcons } from './club-icons';
 import { JoinClubButton } from './join-club-button';
 import { RunGallery } from './run-gallery';
-import { PreviousRunsList } from './previous-runs-list';
-import { ExpandableDescription } from './expandable-description';
+import { PreviousRunsList, RunFacts, hasExtraMedia, runImage } from './previous-runs-list';
+import { PhotoMosaic, type MosaicPhoto } from './photo-mosaic';
+import { AppQr } from './app-qr';
 import { NextRun } from './next-run';
 import { UpcomingList } from './upcoming-list';
 import { OrganiserEvents } from './organiser-events';
-import './club-page.css';
+import './club-profile.css';
 
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE || 'https://api.endorfin.run';
 
@@ -82,21 +82,6 @@ function splitEvents(events: ClubEvent[]): {
 export const revalidate = 60;
 
 // ─── helpers ────────────────────────────────────────
-
-function parseDate(iso: string | null | undefined): Date | null {
-  if (!iso) return null;
-  const d = new Date(iso.includes('T') ? iso : `${iso}T00:00:00`);
-  return Number.isNaN(d.getTime()) ? null : d;
-}
-
-function fmtLastRunKickerDate(iso: string | null | undefined) {
-  const d = parseDate(iso);
-  if (!d) return '';
-  const weekday = d.toLocaleString('en', { weekday: 'short' });
-  const day = d.getDate();
-  const month = d.toLocaleString('en', { month: 'short' });
-  return `${weekday} ${day} ${month}`;
-}
 
 function getInitial(name: string) {
   return (name.trim()[0] || '?').toUpperCase();
@@ -268,8 +253,24 @@ export default async function ClubPage({ params }: PageProps) {
   const neighborhoods = uniqueNeighborhoods(pastEvents);
   const totalRunsHosted = pastEvents.length;
 
+  const faqs = clubFaqs(club, neighborhoods);
+
+  const join = (
+    <JoinClubButton
+      slug={club.slug}
+      clubName={club.name}
+      joinForm={club.joinForm}
+      requiresApproval={club.requiresApproval}
+      isAuthed={isAuthed}
+      myMembership={myMembership}
+    />
+  );
+
   return (
-    <main id="main-content" className="overflow-x-hidden">
+    // overflow-x-clip, not -hidden: hidden would turn <main> into a scroll
+    // container and stop the side card from sticking. Bottom padding on
+    // small screens keeps the footer clear of the fixed join bar.
+    <main id="main-content" className="overflow-x-clip max-[960px]:pb-[76px]">
       <ClubIcons />
       <ClubJsonLd
         club={club}
@@ -278,45 +279,93 @@ export default async function ClubPage({ params }: PageProps) {
       />
       <ClubBreadcrumbJsonLd club={club} />
       <ClubEventsJsonLd club={club} events={futureEvents} />
-      <ClubFaqJsonLd club={club} neighborhoods={neighborhoods} />
+      <ClubFaqJsonLd qas={faqs} />
       <Header />
-      <div className="club-page">
-        {/* <DetailCrossNav kind="club" /> */}
-        <Hero
-          club={club}
-          isAuthed={isAuthed}
-          myMembership={myMembership}
-          userEmail={userEmail}
-        />
-        <Ribbon />
-        <Stats club={club} />
-        <NextRun
-          event={nextEvent}
-          club={club}
-          isAuthed={isAuthed}
-          myMembership={myMembership}
-          reminderEventIds={reminderClubEventIds}
-        />
-        {upcomingEvents.length > 0 && (
-          <UpcomingList
-            events={upcomingEvents}
-            slug={club.slug}
-            clubName={club.name}
-            joinForm={club.joinForm}
-            requiresApproval={club.requiresApproval}
-            isAuthed={isAuthed}
-            myMembership={myMembership}
-            reminderEventIds={reminderClubEventIds}
-          />
-        )}
-        <OrganiserEvents events={organiserEvents} />
-        {pastEvents.length > 0 && <PreviousRuns events={pastEvents} />}
-        <CommentsSay events={pastEvents} />
-        <BrandsStrip collaborations={club.collaborations} />
-        <Coaches coaches={club.coaches ?? []} />
-        {club.admins.length > 0 && <LedBy admins={club.admins} />}
-        {/* <ExploreMoreStrip from="from-club" /> */}
-        <CtaFooter club={club} />
+      <div className="club-profile">
+        <div className="wrap">
+          <nav className="crumbs" aria-label="Breadcrumb">
+            <a href="/clubs">Run clubs</a>
+            <span aria-hidden="true">/</span>
+            <span>{club.city}</span>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page">{club.name}</span>
+          </nav>
+          <Top club={club} />
+          <PhotoMosaic photos={clubPhotos(pastEvents, futureEvents)} />
+
+          <div className="cols">
+            {/* The page reads like a run: a dashed route from START, one stop
+                per section, ending at the finish-line block. */}
+            <div className="route">
+              <Stats club={club} />
+              <About club={club} />
+              <NextRun
+                event={nextEvent}
+                club={club}
+                isAuthed={isAuthed}
+                myMembership={myMembership}
+                reminderEventIds={reminderClubEventIds}
+              />
+              {upcomingEvents.length > 0 && (
+                <div className="sec">
+                  <UpcomingList
+                    events={upcomingEvents}
+                    slug={club.slug}
+                    clubName={club.name}
+                    joinForm={club.joinForm}
+                    requiresApproval={club.requiresApproval}
+                    isAuthed={isAuthed}
+                    myMembership={myMembership}
+                    reminderEventIds={reminderClubEventIds}
+                  />
+                </div>
+              )}
+              {organiserEvents.length > 0 && (
+                <div className="sec">
+                  <OrganiserEvents events={organiserEvents} />
+                </div>
+              )}
+              {pastEvents.length > 0 && <PreviousRuns events={pastEvents} />}
+              {club.isClaimed && <ChatTeaser club={club} />}
+              <CommentsSay events={pastEvents} />
+              <BrandsStrip collaborations={club.collaborations} />
+              {(club.coaches ?? []).length > 0 && (
+                <div className="sec">
+                  <Coaches coaches={club.coaches} />
+                </div>
+              )}
+              {club.admins.length > 0 && <LedBy admins={club.admins} />}
+              <Faq qas={faqs} />
+              {!club.isClaimed && !myMembership?.role && (
+                <section className="sec">
+                  <div className="claim">
+                    <div>
+                      <b>Do you run {club.name}?</b>
+                      <span>Claim this page to approve members, post runs and chat with your club.</span>
+                    </div>
+                    <ClaimClubLink
+                      slug={club.slug}
+                      clubName={club.name}
+                      isAuthed={isAuthed}
+                      userEmail={userEmail}
+                    />
+                  </div>
+                </section>
+              )}
+            </div>
+
+            <SideCard club={club} nextEvent={nextEvent} join={join} />
+          </div>
+
+          <Finish club={club} />
+        </div>
+
+        <div className="mbar">
+          {join}
+          <a className="btn btn-jet" href={appHref(club.slug, 'club_bar')} rel="nofollow">
+            <Icon id="i-phone" />Get the app
+          </a>
+        </div>
       </div>
       <Footer />
     </main>
@@ -529,14 +578,12 @@ function ClubEventsJsonLd({
 // can realistically rank for. Google restricted FAQ rich results to
 // gov/healthcare in Aug 2023, but AI assistants (Perplexity, ChatGPT
 // Browse, Bing Copilot) still extract answers from FAQPage markup.
-function ClubFaqJsonLd({
-  club,
-  neighborhoods,
-}: {
-  club: Club;
-  neighborhoods: string[];
-}) {
-  const qas: { q: string; a: string }[] = [];
+type Qa = { q: string; a: string };
+
+// One list feeds both the FAQ markup for search engines and the FAQ section
+// people see — Google ignores FAQ markup whose text is not on the page.
+function clubFaqs(club: Club, neighborhoods: string[]): Qa[] {
+  const qas: Qa[] = [];
 
   // Where do they meet?
   const where =
@@ -555,18 +602,30 @@ function ClubFaqJsonLd({
     });
   }
 
-  // How do I join?
-  if (club.joinUrl || club.whatsappUrl || club.instagramUrl) {
-    const channels: string[] = [];
-    if (club.whatsappUrl) channels.push('the WhatsApp group');
-    if (club.instagramUrl) channels.push('Instagram');
-    if (club.joinUrl) channels.push('the sign-up form');
-    qas.push({
-      q: `How do I join ${club.name}?`,
-      a: `Tap "Join club" on this page and you'll be connected via ${channels.join(', ')}. Most clubs are free and beginner-friendly.`,
-    });
-  }
+  // How do I join? Describes what the "Join club" button really does; the
+  // club's own channels are offered as a second route, not as the result.
+  const channels: string[] = [];
+  if (club.whatsappUrl) channels.push('WhatsApp');
+  if (club.instagramUrl) channels.push('Instagram');
+  if (club.stravaUrl) channels.push('Strava');
+  const alsoOn =
+    channels.length > 0
+      ? ` You can also find the club on ${new Intl.ListFormat('en', { type: 'disjunction' }).format(channels)}.`
+      : '';
+  qas.push({
+    q: `How do I join ${club.name}?`,
+    a:
+      (club.requiresApproval
+        ? 'Tap "Join club" on this page and sign in to Endorfin. Your request goes to the organiser, and you get an email once it is approved.'
+        : 'Tap "Join club" on this page and sign in to Endorfin. You are in straight away.') +
+      ' Joining is free.' +
+      alsoOn,
+  });
 
+  return qas;
+}
+
+function ClubFaqJsonLd({ qas }: { qas: Qa[] }) {
   if (qas.length === 0) return null;
 
   const data = {
@@ -612,156 +671,148 @@ function ClubBreadcrumbJsonLd({ club }: { club: Club }) {
 
 // ─── sections ────────────────────────────────────────
 
-function HeroName({ name, isVerified }: { name: string; isVerified: boolean }) {
-  // Match the mockup: 2-word names break after word one with a trailing
-  // period on word two; other lengths render single-line with period.
-  // Verified tick renders inline directly after the final period.
-  const clean = name.trim().replace(/\.$/, '');
-  const words = clean.split(/\s+/);
+const TZ = 'Asia/Kolkata';
+const SITE = 'https://www.endorfin.run';
+
+function fmtIst(iso: string, opts: Intl.DateTimeFormatOptions): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '';
+  return new Intl.DateTimeFormat('en-IN', { timeZone: TZ, ...opts }).format(d);
+}
+
+// Smart app link (middleware.ts): a phone goes straight to its store, and
+// `src` arrives as the Play Store install referrer. Links to it carry
+// rel="nofollow": for a crawler it is only a redirect to the home page.
+function appHref(slug: string, src: string) {
+  return `/get?src=${src}&club=${encodeURIComponent(slug)}`;
+}
+
+function Icon({ id }: { id: string }) {
+  return <svg className="ic" aria-hidden="true"><use href={`#${id}`} /></svg>;
+}
+
+// "Get the app" behaves differently by screen: on a phone it opens the store,
+// on desktop it points at the QR card in the side column.
+function GetAppLink({
+  slug,
+  src,
+  className,
+  children,
+}: {
+  slug: string;
+  src: string;
+  className?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <>
+      <a className={`${className ?? ''} only-desktop`} href="#get-app">{children}</a>
+      <a className={`${className ?? ''} only-mobile`} href={appHref(slug, src)} rel="nofollow">{children}</a>
+    </>
+  );
+}
+
+function StoreLinks() {
+  return (
+    <div className="stores">
+      <a className="store" href={APP_STORE_URL} target="_blank" rel="noopener noreferrer" aria-label="Download Endorfin on the App Store">
+        <svg aria-hidden="true"><use href="#i-apple" /></svg>App Store
+      </a>
+      <a className="store" href={PLAY_STORE_URL} target="_blank" rel="noopener noreferrer" aria-label="Get Endorfin on Google Play">
+        <svg aria-hidden="true"><use href="#i-google-play" /></svg>Google Play
+      </a>
+    </div>
+  );
+}
+
+// Every photo the club has: past runs first (flyer, then recap photos), then
+// flyers of runs still to come.
+function clubPhotos(past: ClubEvent[], future: ClubEvent[]): MosaicPhoto[] {
+  const seen = new Set<string>();
+  const out: MosaicPhoto[] = [];
+  const add = (src: string | null | undefined, alt: string) => {
+    if (!src || seen.has(src)) return;
+    seen.add(src);
+    out.push({ src, alt });
+  };
+  for (const e of past) {
+    add(e.coverImageUrl, e.title);
+    for (const p of e.recap?.photos ?? []) add(p.url, p.captionTitle || e.title);
+  }
+  for (const e of future) add(e.coverImageUrl, e.title);
+  return out;
+}
+
+function ClubName({ name, isVerified }: { name: string; isVerified: boolean }) {
   const tick = isVerified ? (
-    <span className="verified-inline" aria-label="Verified club">
-      <svg aria-hidden="true"><use href="#i-verified" /></svg>
-    </span>
+    <svg className="tick" role="img" aria-label="Verified club"><use href="#i-verified" /></svg>
   ) : null;
-  if (words.length === 2) {
+  // "Club name | Area" reads as two parts; phones put the area on its own line.
+  const [head, ...rest] = name.split('|').map((part) => part.trim());
+  if (rest.length > 0 && head) {
     return (
-      <h1 className="hero-name">
-        {words[0]}
-        <br />
-        <span className="hero-name-lastline">{words[1]}.{tick}</span>
+      <h1>
+        {head} <span className="bar">|</span>{' '}
+        <span className="name-tail">{rest.join(' | ')}{tick}</span>
       </h1>
     );
   }
-  // 3+ words: let the head wrap naturally at the column width; pin only
-  // the final word + period + tick in a nowrap span so the tick never
-  // splits from the last word.
-  const head = words.slice(0, -1).join(' ');
-  const last = words[words.length - 1];
+  // Keep the tick glued to the last word so it never wraps alone.
+  const words = name.trim().split(/\s+/);
+  const last = words.pop();
   return (
-    <h1 className="hero-name">
-      {head}{' '}
-      <span className="hero-name-lastline">{last}.{tick}</span>
+    <h1>
+      {words.join(' ')}{words.length > 0 ? ' ' : ''}
+      <span className="nowrap">{last}{tick}</span>
     </h1>
   );
 }
 
-function Hero({
-  club,
-  isAuthed,
-  myMembership,
-  userEmail,
-}: {
-  club: Club;
-  isAuthed: boolean;
-  myMembership: MyMembership | null;
-  userEmail: string | null;
-}) {
+function Top({ club }: { club: Club }) {
+  const members = club.stats?.members ?? 0;
   return (
-    <section className={`hero ${club.headerImageUrl ? 'has-cover' : ''}`}>
-      {club.headerImageUrl && (
-        <div className="hero-cover" aria-hidden="true">
-          {/* Cover is the LCP element on mobile; declare intrinsic
-              dimensions so the browser reserves space (kills CLS) and
-              fetchpriority="high" so it doesn't queue behind other
-              media. eslint-disable: external CDN, no Next/Image. */}
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={club.headerImageUrl}
-            alt=""
-            loading="eager"
-            fetchPriority="high"
-            width={1600}
-            height={900}
-          />
-        </div>
-      )}
-      <div className="hero-grid">
+    <section className="top">
+      <div className="ident">
+        {club.logoUrl && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img className="logo-sticker" src={club.logoUrl} alt={`${club.name} logo`} width={184} height={184} />
+        )}
         <div>
-          {club.kicker && <span className="kicker">{club.kicker}</span>}
-          <div className="hero-ident">
-            {club.logoUrl && (
-              <div className="club-logo hero-logo">
-                {/* Fixed-size square (CSS clamps the displayed size).
-                    Declaring the intrinsic dimensions kills CLS. */}
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={club.logoUrl}
-                  alt={`${club.name} logo`}
-                  width={160}
-                  height={160}
-                />
-              </div>
-            )}
-            <HeroName name={club.name} isVerified={club.isVerified} />
-          </div>
-          {club.subtitle && <p className="club-subtitle">{club.subtitle}</p>}
-          {club.tags.length > 0 && (
-            <div className="hero-tags">
-              {club.tags.map((tag, i) => (
-                <span key={tag} className={`tag ${i === 0 ? 'tag-filled' : 'tag-ghost'}`}>{tag}</span>
-              ))}
+          {club.kicker && <p className="kicker">{club.kicker}</p>}
+          <ClubName name={club.name} isVerified={club.isVerified} />
+          <div className="sub-line">
+            {club.subtitle && <span className="marker">{club.subtitle}</span>}
+            <div className="meta">
+              <span><Icon id="i-pin" />{club.city}</span>
+              {members > 0 && (
+                <span><Icon id="i-people" />{members.toLocaleString('en-IN')} members</span>
+              )}
+              {club.requiresApproval && (
+                <span><Icon id="i-lock" />Organiser approves requests</span>
+              )}
             </div>
-          )}
-          {club.description && <ExpandableDescription text={club.description} />}
+          </div>
         </div>
-        <aside className="hero-right">
-          <div className="hero-cta-stack">
-            <div className="join-pill" aria-label="Share and join">
-              <div className="join-pill-icons">
-                <a className="icon-dot" href={`https://www.endorfin.run/clubs/${club.slug}`} aria-label="Share">
-                  <svg aria-hidden="true"><use href="#i-share" /></svg>
-                </a>
-                {club.whatsappUrl && (
-                  <a className="icon-dot" data-brand="whatsapp" href={club.whatsappUrl} target="_blank" rel="noopener noreferrer" aria-label="WhatsApp group">
-                    <svg aria-hidden="true"><use href="#i-whatsapp" /></svg>
-                  </a>
-                )}
-                {club.instagramUrl && (
-                  <a className="icon-dot" data-brand="instagram" href={club.instagramUrl} target="_blank" rel="noopener noreferrer" aria-label="Instagram">
-                    <svg aria-hidden="true"><use href="#i-instagram" /></svg>
-                  </a>
-                )}
-                {club.stravaUrl && (
-                  <a className="icon-dot" data-brand="strava" href={club.stravaUrl} target="_blank" rel="noopener noreferrer" aria-label="Strava club">
-                    <svg aria-hidden="true"><use href="#i-strava" /></svg>
-                  </a>
-                )}
-              </div>
-              <span className="join-pill-divider" aria-hidden="true" />
-              <JoinClubButton
-                slug={club.slug}
-                clubName={club.name}
-                joinForm={club.joinForm}
-                requiresApproval={club.requiresApproval}
-                isAuthed={isAuthed}
-                myMembership={myMembership}
-              />
-            </div>
-            {!club.isClaimed && !myMembership?.role && (
-              <ClaimClubLink
-                slug={club.slug}
-                clubName={club.name}
-                isAuthed={isAuthed}
-                userEmail={userEmail}
-              />
-            )}
-          </div>
-        </aside>
       </div>
-    </section>
-  );
-}
-
-function Ribbon() {
-  const words = [
-    '5K', '·', '10K', '·', 'Half Marathon', '·', 'Marathon', '·', 'Ultra', '·',
-    'Trail', '·', 'Run', '·', 'Discover', '·', 'Connect', '·', 'Repeat', '·',
-  ];
-  return (
-    <section className="ribbon" aria-hidden="true">
-      <div className="ribbon-track">
-        {words.map((w, i) => <span key={`a-${i}`}>{w}</span>)}
-        {words.map((w, i) => <span key={`b-${i}`}>{w}</span>)}
+      <div className="socials">
+        <a className="icon-btn" href={`${SITE}/clubs/${club.slug}`} aria-label="Share">
+          <svg aria-hidden="true"><use href="#i-share" /></svg>
+        </a>
+        {club.whatsappUrl && (
+          <a className="icon-btn" data-brand="whatsapp" href={club.whatsappUrl} target="_blank" rel="noopener noreferrer" aria-label="WhatsApp group">
+            <svg aria-hidden="true"><use href="#i-whatsapp" /></svg>
+          </a>
+        )}
+        {club.instagramUrl && (
+          <a className="icon-btn" data-brand="instagram" href={club.instagramUrl} target="_blank" rel="noopener noreferrer" aria-label="Instagram">
+            <svg aria-hidden="true"><use href="#i-instagram" /></svg>
+          </a>
+        )}
+        {club.stravaUrl && (
+          <a className="icon-btn" data-brand="strava" href={club.stravaUrl} target="_blank" rel="noopener noreferrer" aria-label="Strava club">
+            <svg aria-hidden="true"><use href="#i-strava" /></svg>
+          </a>
+        )}
       </div>
     </section>
   );
@@ -770,319 +821,375 @@ function Ribbon() {
 function Stats({ club }: { club: Club }) {
   const s = club.stats;
   // Only render tiles whose value is meaningful (> 0). If nothing
-  // qualifies, skip the entire band so we don't show an empty grid.
+  // qualifies, skip the section so the route has no empty stop.
   const tiles = [
-    { v: s.members, l: 'Members' },
-    { v: s.runsThisMonth, l: 'Runs this month' },
-    { v: s.kmThisMonth, l: 'KM this month' },
-    { v: s.yearsRunning, l: 'Years running' },
+    { v: s.members, l: 'Members', icon: 'i-people' },
+    { v: s.runsThisMonth, l: 'Runs this month', icon: 'i-shoe' },
+    { v: s.kmThisMonth, l: 'KM this month', icon: 'i-route' },
+    { v: s.yearsRunning, l: 'Years running', icon: 'i-cal' },
   ].filter((t) => t.v > 0);
 
   if (tiles.length === 0) return null;
 
   return (
-    <section className="stats" aria-label="Club stats">
-      {tiles.map((t) => (
-        <div className="stat" key={t.l}>
-          <div className="stat-value">{t.v.toLocaleString('en-IN')}</div>
-          <div className="stat-label kicker">{t.l}</div>
-        </div>
-      ))}
-    </section>
-  );
-}
-
-// Wrap a remote image URL in the images.weserv.nl proxy so the browser
-// always gets a proper image/* response with permissive CORS headers.
-// Without this, Instagram's CDN occasionally returns an HTML error page
-// (expired token, geo-block, rate-limit) which trips CORB and leaves
-// the avatar broken. weserv re-fetches server-side and re-emits as
-// JPEG. The `default=` param renders a neutral gray placeholder if the
-// upstream URL itself 404s, so the avatar circle never goes empty.
-function proxyAvatar(url: string): string {
-  const cleaned = url.replace(/^https?:\/\//, '');
-  return `https://images.weserv.nl/?url=${encodeURIComponent(cleaned)}&w=80&h=80&fit=cover&output=jpg&default=eeeae3`;
-}
-
-function CommentsSay({ events }: { events: ClubEvent[] }) {
-  // Pick one standout comment per event for the roller. Two-pass
-  // selection so AI assistants get citable prose, not "🔥🔥":
-  //   1. Prefer comments with >=20 characters of text, sorted by likes.
-  //   2. Fall back to the most-liked emoji/short comment only if no
-  //      substantive comment exists for that event.
-  const MIN_TEXT_LEN = 20;
-  const quotes: {
-    text: string;
-    user: string;
-    from: string;
-    avatar: string | null;
-  }[] = [];
-  for (const e of events) {
-    const cs = e.topComments;
-    if (!cs || cs.length === 0) continue;
-    const nonEmpty = cs.filter((c) => c.text && c.text.trim().length > 0);
-    if (nonEmpty.length === 0) continue;
-    const substantive = nonEmpty.filter(
-      (c) => (c.text || '').trim().length >= MIN_TEXT_LEN,
-    );
-    const pool = substantive.length > 0 ? substantive : nonEmpty;
-    const top = [...pool].sort((a, b) => (b.likes || 0) - (a.likes || 0))[0];
-    if (!top || !top.text) continue;
-    quotes.push({
-      text: top.text.trim(),
-      user: top.user || 'someone',
-      from: e.title,
-      avatar: top.userPictureUrl || null,
-    });
-    if (quotes.length >= 6) break;
-  }
-  if (quotes.length === 0) return null;
-
-  return (
-    <section className="say">
-      <div className="say-head">
-        <h2 className="say-title">What people are saying</h2>
-      </div>
-      <div className="say-window" aria-live="polite">
-        <div
-          className="say-track"
-          // Step timing: ~2.5s per comment — quick enough to feel like
-          // a live feed but slow enough to read short replies.
-          style={{ animationDuration: `${quotes.length * 2.5}s` }}
-        >
-          {[...quotes, ...quotes].map((q, i) => (
-            <div className="say-row" key={i} aria-hidden={i >= quotes.length}>
-              <span className="say-row-av" aria-hidden="true">
-                {/* Primary: scraped Instagram picture URL. We push every
-                    avatar through the images.weserv.nl proxy so the
-                    browser always sees an image/* response (Instagram's
-                    raw CDN occasionally returns HTML, which trips
-                    CORB). weserv's own `default=` param hands off to
-                    unavatar when the IG URL itself fails. */}
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={proxyAvatar(
-                    q.avatar ||
-                      `https://unavatar.io/instagram/${encodeURIComponent(q.user)}`,
-                  )}
-                  alt=""
-                  width={40}
-                  height={40}
-                  loading="lazy"
-                  referrerPolicy="no-referrer"
-                />
-              </span>
-              <div className="say-row-body">
-                <p className="say-row-text">{q.text}</p>
-                <div className="say-row-head">
-                  <span className="say-row-who">@{q.user}</span>
-                  <span className="say-row-sep" aria-hidden="true">·</span>
-                  <span className="say-row-where">{q.from}</span>
-                </div>
-              </div>
+    <section className="sec">
+      <div className="stats" data-n={tiles.length} aria-label="Club stats">
+        {tiles.map((t) => (
+          <div className="stat" key={t.l}>
+            <div className="stat-ic"><Icon id={t.icon} /></div>
+            <div>
+              <b>{t.v.toLocaleString('en-IN')}</b>
+              <span>{t.l}</span>
             </div>
-          ))}
-        </div>
+          </div>
+        ))}
       </div>
     </section>
   );
 }
 
-function BrandsStrip({
-  collaborations,
-}: {
-  collaborations: Club['collaborations'];
-}) {
-  if (!collaborations || collaborations.length === 0) return null;
-  // De-dupe by brand name (some brands appear at multiple posts); keep the
-  // most recent evidence link per brand.
-  const seen = new Map<
-    string,
-    { name: string; role: string | null; href: string | null }
-  >();
-  for (const c of collaborations) {
-    const key = c.brandName.trim().toLowerCase();
-    if (seen.has(key)) continue;
-    seen.set(key, {
-      name: c.brandName,
-      role: c.role,
-      href: c.evidencePostUrl,
-    });
-  }
-  const list = Array.from(seen.values());
-
+function About({ club }: { club: Club }) {
+  const paragraphs = (club.description || '').split(/\n+/).map((p) => p.trim()).filter(Boolean);
+  const after = club.postRunActivities ?? [];
+  if (paragraphs.length === 0 && after.length === 0 && club.tags.length === 0) return null;
   return (
-    <section className="brands">
-      <div className="brands-head">
-        <h2 className="brands-title">Brand collaborations</h2>
-        <span className="kicker brands-count">
-          {list.length} {list.length === 1 ? 'partner' : 'partners'}
-        </span>
-      </div>
-      <div className="brands-grid">
-        {list.map((b) =>
-          b.href ? (
-            <a
-              key={b.name}
-              href={b.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="brand-cell"
-              title={b.role ? `${b.name} · ${b.role}` : b.name}
-            >
-              <div className="brand-name">{b.name}</div>
-              <div className="brand-role">{b.role || 'Partner'}</div>
-            </a>
-          ) : (
-            <div key={b.name} className="brand-cell brand-cell-static">
-              <div className="brand-name">{b.name}</div>
-              <div className="brand-role">{b.role || 'Partner'}</div>
-            </div>
-          ),
-        )}
-      </div>
+    <section className="sec about">
+      <h2>
+        About the <span className="sq">club</span>
+        {club.establishedYear && <small>Since {club.establishedYear}</small>}
+      </h2>
+      {paragraphs.map((p, i) => <p key={i}>{p}</p>)}
+      {after.length > 0 && (
+        <>
+          <p className="label">After the run</p>
+          <div className="chips">
+            {after.map((a) => (
+              <span className="after" key={a}><i />{a.charAt(0).toUpperCase() + a.slice(1)}</span>
+            ))}
+          </div>
+        </>
+      )}
+      {club.tags.length > 0 && (
+        <>
+          <p className="label">Tags</p>
+          <div className="chips">
+            {club.tags.map((tag) => <span className="tag" key={tag}>{tag}</span>)}
+          </div>
+        </>
+      )}
     </section>
   );
 }
 
-function PreviousRuns({ events }: { events: ClubEvent[] }) {
-  const [latest, ...earlier] = events;
+function RunCard({ event, latest }: { event: ClubEvent; latest: boolean }) {
+  const image = runImage(event);
+  const summary = event.recap?.summary || event.description;
+  const date = fmtIst(event.startTime, { weekday: 'short', day: 'numeric', month: 'short' });
   return (
-    <section className="previous-runs on-jet">
-      <header className="previous-runs-header">
-        <h2 className="previous-runs-title">Previous runs</h2>
-        <span className="kicker previous-runs-count">
-          {events.length} {events.length === 1 ? 'run' : 'runs'}
-        </span>
-      </header>
-      <LatestRun event={latest} />
-      {earlier.length > 0 && <PreviousRunsList events={earlier} />}
-    </section>
-  );
-}
-
-function LatestRun({ event }: { event: ClubEvent }) {
-  const isRace = event.eventType === 'race_event';
-  const recap = event.recap;
-  const photos = recap?.photos ?? [];
-  const videos = recap?.videos ?? [];
-
-  return (
-    <article className="latest-run">
-      <div className="last-run-head">
-        <div>
-          <div className="kicker last-run-kicker">Latest · {fmtLastRunKickerDate(event.startTime)}</div>
-          <span className={`last-run-tag ${isRace ? 'race' : ''}`}>{isRace ? 'Race event' : 'Club run'}</span>
-          <h3 className="last-run-title">{event.title}</h3>
-          {recap?.summary && <p className="last-run-summary">{recap.summary}</p>}
+    <article className={`run${latest ? ' latest' : ''}${image ? '' : ' no-img'}`}>
+      {image && (
+        <div className="run-img">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={image} alt={event.title} loading="lazy" />
+          <span className="run-date">{date}</span>
         </div>
-        <div className="last-run-meta" aria-label="Run summary">
-          {recap?.showedUp != null && (
-            <div className="row">
-              <span className="row-label">Showed up</span>
-              <span className="row-value">{recap.showedUp}</span>
-            </div>
-          )}
-          {event.distanceKm != null && (
-            <div className="row">
-              <span className="row-label">Distance</span>
-              <span className="row-value">{event.distanceKm}<span className="unit">km</span></span>
-            </div>
-          )}
-          {recap?.paceGroups && (
-            <div className="row">
-              <span className="row-label">Pace</span>
-              <span className="row-value">{recap.paceGroups}</span>
-            </div>
-          )}
-          {recap?.after && (
-            <div className="row">
-              <span className="row-label">After</span>
-              <span className="row-value">{recap.after}</span>
-            </div>
-          )}
-        </div>
+      )}
+      <div className="run-body">
+        {latest && <span className="badge-new">LATEST</span>}
+        {!image && <span className="run-date">{date}</span>}
+        <h3>{event.title}</h3>
+        {summary && <p>{summary}</p>}
+        <RunFacts event={event} />
       </div>
-
-      {(photos.length > 0 || videos.length > 0) && (
-        <RunGallery photos={photos} videos={videos} />
+      {hasExtraMedia(event) && event.recap && (
+        <div className="run-gallery">
+          <RunGallery photos={event.recap.photos} videos={event.recap.videos} />
+        </div>
       )}
     </article>
   );
 }
 
+const RUN_CARDS = 5;
+
+function PreviousRuns({ events }: { events: ClubEvent[] }) {
+  return (
+    <section className="sec">
+      <h2>
+        Previous <span className="sq">runs</span>{' '}
+        <small>{events.length} {events.length === 1 ? 'run' : 'runs'}</small>
+      </h2>
+      <div className="runs">
+        {events.slice(0, RUN_CARDS).map((e, i) => <RunCard key={e.id} event={e} latest={i === 0} />)}
+      </div>
+      <PreviousRunsList events={events.slice(RUN_CARDS)} />
+    </section>
+  );
+}
+
+// Teaser for the members-only club chat. Only on claimed clubs: an unclaimed
+// club has nobody to approve members, so there is no chat to promise.
+function ChatTeaser({ club }: { club: Club }) {
+  return (
+    <section className="sec hot">
+      <div className="chat">
+        <div>
+          <h3>Every run starts<br /><b>in the club chat.</b></h3>
+          <p>Members plan runs, share photos and find a pace buddy in the club chat. It lives in the Endorfin app.</p>
+          <GetAppLink slug={club.slug} src="club_chat" className="btn btn-primary">
+            <Icon id="i-phone" />Get the app
+          </GetAppLink>
+        </div>
+        {/* Decorative, blurred placeholders — not real messages. */}
+        <div className="bubbles" aria-hidden="true">
+          <div className="bub" />
+          <div className="bub" />
+          <div className="bub" />
+        </div>
+        <span className="lock"><Icon id="i-lock" />Members only, in the app</span>
+      </div>
+    </section>
+  );
+}
+
+// ponytail: word list, not sentiment analysis. It keeps scraped complaints
+// (refunds, support tickets) off a club's page; swap for moderation flags on
+// the comment rows if this ever lets one through.
+const NOT_A_TESTIMONIAL = /refund|customer (support|care|service)|complain|defective|scam|fraud|worst|pathetic|no response/i;
+
+// A quote worth showing: not a complaint, not a question ("how to register?"),
+// and more than a row of @mentions.
+function isTestimonial(text: string | null | undefined): boolean {
+  if (!text || NOT_A_TESTIMONIAL.test(text) || text.includes('?')) return false;
+  return text.replace(/@[\w.]+/g, '').trim().length > 0;
+}
+
+function CommentsSay({ events }: { events: ClubEvent[] }) {
+  // One standout comment per run: prefer comments with real text (20+
+  // characters), most liked first; fall back to a short/emoji one only when
+  // the run has nothing longer.
+  const MIN_TEXT_LEN = 20;
+  const quotes: { text: string; user: string | null; from: string }[] = [];
+  for (const e of events) {
+    const nonEmpty = (e.topComments ?? []).filter((c) => isTestimonial(c.text));
+    if (nonEmpty.length === 0) continue;
+    const substantive = nonEmpty.filter((c) => (c.text || '').trim().length >= MIN_TEXT_LEN);
+    const pool = substantive.length > 0 ? substantive : nonEmpty;
+    const top = [...pool].sort((a, b) => (b.likes || 0) - (a.likes || 0))[0];
+    if (!top || !top.text) continue;
+    quotes.push({ text: top.text.trim(), user: top.user || null, from: e.title });
+    if (quotes.length >= 5) break;
+  }
+  if (quotes.length === 0) return null;
+
+  return (
+    <section className="sec">
+      <h2>What people are <span className="sq">saying</span></h2>
+      <div className="says">
+        {quotes.map((q, i) => (
+          <blockquote className="say" key={i}>
+            <q>{q.text}</q>
+            <footer>{q.user && <><b>@{q.user}</b> · </>}{q.from}</footer>
+          </blockquote>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+const PARTNER_CARDS = 8;
+
+function BrandsStrip({ collaborations }: { collaborations: Club['collaborations'] }) {
+  if (!collaborations || collaborations.length === 0) return null;
+  // De-dupe by brand name (some brands appear at multiple posts); keep the
+  // most recent evidence link per brand.
+  const seen = new Map<string, { name: string; role: string | null; href: string | null }>();
+  for (const c of collaborations) {
+    const key = c.brandName.trim().toLowerCase();
+    if (seen.has(key)) continue;
+    seen.set(key, { name: c.brandName, role: c.role, href: c.evidencePostUrl });
+  }
+  // Partners with a known role lead; a long tail folds into name chips.
+  const list = Array.from(seen.values()).sort((a, b) => Number(!a.role) - Number(!b.role));
+  const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
+  return (
+    <section className="sec">
+      <h2>
+        Brand <span className="sq">collaborations</span>{' '}
+        <small>{list.length} {list.length === 1 ? 'partner' : 'partners'}</small>
+      </h2>
+      <div className="partners">
+        {list.slice(0, PARTNER_CARDS).map((b) => {
+          const inner = (
+            <>
+              <div className="partner-mono" aria-hidden="true">{getInitial(b.name)}</div>
+              <b>{b.name}</b>
+              <span>{cap(b.role || 'Partner')}</span>
+            </>
+          );
+          return b.href ? (
+            <a key={b.name} className="partner" href={b.href} target="_blank" rel="noopener noreferrer">{inner}</a>
+          ) : (
+            <div key={b.name} className="partner">{inner}</div>
+          );
+        })}
+      </div>
+      {list.length > PARTNER_CARDS && (
+        <div className="pchips">
+          {list.slice(PARTNER_CARDS).map((b) => {
+            const inner = (
+              <>
+                {b.name}
+                {b.role && <small> · {b.role}</small>}
+              </>
+            );
+            return b.href ? (
+              <a key={b.name} className="pchip" href={b.href} target="_blank" rel="noopener noreferrer">{inner}</a>
+            ) : (
+              <span key={b.name} className="pchip">{inner}</span>
+            );
+          })}
+        </div>
+      )}
+    </section>
+  );
+}
+
 function LedBy({ admins }: { admins: ClubAdminPerson[] }) {
   return (
-    <section className="led-by">
-      <div className="kicker led-by-kicker">Led by</div>
-      <div className="admins-grid">
-        {admins.map((admin, i) => <AdminCard key={i} admin={admin} index={i} />)}
+    <section className="sec">
+      <h2>Led <span className="sq">by</span></h2>
+      <div className="leds">
+        {admins.map((admin, i) => (
+          <div className="led" key={i}>
+            {admin.avatarUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={admin.avatarUrl} alt="" width={104} height={104} loading="lazy" referrerPolicy="no-referrer" />
+            ) : (
+              <span className="led-initial" aria-hidden="true">{getInitial(admin.name)}</span>
+            )}
+            <div>
+              <b>{admin.name}</b>
+              {admin.role && <span>{admin.role}</span>}
+            </div>
+            {admin.whatsappUrl && (
+              <a className="icon-btn sm" data-brand="whatsapp" href={admin.whatsappUrl} target="_blank" rel="noopener noreferrer" aria-label={`${admin.name} on WhatsApp`}>
+                <svg aria-hidden="true"><use href="#i-whatsapp" /></svg>
+              </a>
+            )}
+            {admin.instagramUrl && (
+              <a className="icon-btn sm" data-brand="instagram" href={admin.instagramUrl} target="_blank" rel="noopener noreferrer" aria-label={`${admin.name} on Instagram`}>
+                <svg aria-hidden="true"><use href="#i-instagram" /></svg>
+              </a>
+            )}
+            {admin.stravaUrl && (
+              <a className="icon-btn sm" data-brand="strava" href={admin.stravaUrl} target="_blank" rel="noopener noreferrer" aria-label={`${admin.name} on Strava`}>
+                <svg aria-hidden="true"><use href="#i-strava" /></svg>
+              </a>
+            )}
+          </div>
+        ))}
       </div>
     </section>
   );
 }
 
-function AdminCard({ admin, index }: { admin: ClubAdminPerson; index: number }) {
-  const anySocial = !!(admin.whatsappUrl || admin.instagramUrl || admin.stravaUrl);
-  const initialClass = index % 2 === 0 ? 'initial-jet' : 'initial-red';
-  const avatarStyle = admin.avatarUrl ? { backgroundImage: `url('${admin.avatarUrl}')` } : undefined;
-
+function Faq({ qas }: { qas: Qa[] }) {
+  if (qas.length === 0) return null;
   return (
-    <div className={`admin-card ${anySocial ? 'clickable' : ''}`}>
-      <div
-        className={`admin-avatar ${admin.avatarUrl ? '' : initialClass}`}
-        style={avatarStyle}
-      >
-        {admin.avatarUrl ? '' : getInitial(admin.name)}
+    <section className="sec">
+      <h2>Good to <span className="sq">know</span></h2>
+      <div className="rows faq">
+        {qas.map((qa, i) => (
+          <details key={qa.q} open={i === 0}>
+            <summary>{qa.q}</summary>
+            <p>{qa.a}</p>
+          </details>
+        ))}
       </div>
-      <div className="admin-info">
-        <div className="admin-name">{admin.name}</div>
-        {admin.role && <div className="kicker admin-role">{admin.role}</div>}
-      </div>
-      <div className="admin-socials">
-        {admin.whatsappUrl && (
-          <a className="icon-btn sm" data-brand="whatsapp" href={admin.whatsappUrl} target="_blank" rel="noopener noreferrer" aria-label={`${admin.name} on WhatsApp`}>
-            <svg aria-hidden="true"><use href="#i-whatsapp" /></svg>
-          </a>
-        )}
-        {admin.instagramUrl && (
-          <a className="icon-btn sm" data-brand="instagram" href={admin.instagramUrl} target="_blank" rel="noopener noreferrer" aria-label={`${admin.name} on Instagram`}>
-            <svg aria-hidden="true"><use href="#i-instagram" /></svg>
-          </a>
-        )}
-        {admin.stravaUrl && (
-          <a className="icon-btn sm" data-brand="strava" href={admin.stravaUrl} target="_blank" rel="noopener noreferrer" aria-label={`${admin.name} on Strava`}>
-            <svg aria-hidden="true"><use href="#i-strava" /></svg>
-          </a>
-        )}
-      </div>
-    </div>
+    </section>
   );
 }
 
-function CtaFooter({ club }: { club: Club }) {
+// Sticky desktop column: the join action plus the app prompt. Hidden on
+// phones, where the bottom bar does the same job.
+function SideCard({
+  club,
+  nextEvent,
+  join,
+}: {
+  club: Club;
+  nextEvent: ClubEvent | null;
+  join: React.ReactNode;
+}) {
   return (
-    <section className="cta-footer">
-      <div className="cta-grid">
+    <aside className="side" id="get-app">
+      <div className="card">
+        {nextEvent ? (
+          <>
+            <div className="when">
+              <i />
+              Next run · {fmtIst(nextEvent.startTime, { weekday: 'short', day: 'numeric', month: 'short' })},{' '}
+              {fmtIst(nextEvent.startTime, { hour: 'numeric', minute: '2-digit', hour12: true })}
+            </div>
+            <h3>{nextEvent.title}</h3>
+            <p className="where">{nextEvent.locationAddress || nextEvent.locationName || club.city}</p>
+          </>
+        ) : (
+          <>
+            <h3>{club.name}</h3>
+            <p className="where">Run club in {club.city}</p>
+          </>
+        )}
+        {join}
+        <p className="fine">
+          Free to join{club.requiresApproval ? ' · the organiser approves requests' : ''}
+        </p>
+        <div className="or">Better on your phone</div>
+        <div className="qr-row">
+          <div className="qr"><AppQr slug={club.slug} src="club_side_qr" /></div>
+          <div>
+            <b>Scan to get the Endorfin app</b>
+            <ul className="ticks">
+              <li><Icon id="i-check" />RSVP in one tap</li>
+              <li><Icon id="i-check" />Reminders before each run</li>
+              <li><Icon id="i-check" />{club.isClaimed ? 'Chat with the club' : 'Track your runs'}</li>
+            </ul>
+          </div>
+        </div>
+        <StoreLinks />
+      </div>
+    </aside>
+  );
+}
+
+function Finish({ club }: { club: Club }) {
+  return (
+    <section className="finish">
+      <div className="checker" aria-hidden="true" />
+      <div className="finish-in">
         <div>
-          <h2 className="cta-heading">
+          <p className="kicker">Finish line</p>
+          <h2>
             Get run reminders.<br />
-            <span className="accent">Join the club.</span>
+            <span>Join the club.</span>
           </h2>
-          <p className="cta-sub">Install Endorfin to RSVP to {club.name} runs, get reminders, and track your training.</p>
+          <p>Install Endorfin to RSVP to {club.name} runs, get reminders, and track your training.</p>
+          <div className="actions">
+            <a className="btn" href={APP_STORE_URL} target="_blank" rel="noopener noreferrer" aria-label="Download Endorfin on the App Store">
+              <svg className="btn-icon" aria-hidden="true"><use href="#i-apple" /></svg>App Store
+            </a>
+            <a className="btn btn-primary" href={PLAY_STORE_URL} target="_blank" rel="noopener noreferrer" aria-label="Get Endorfin on Google Play">
+              <svg className="btn-icon" aria-hidden="true"><use href="#i-google-play" /></svg>Google Play
+            </a>
+          </div>
         </div>
-        <div className="cta-buttons">
-          <a className="btn btn-ghost-light" href="https://apps.apple.com/app/endorfin/id6762107286" target="_blank" rel="noopener noreferrer" aria-label="Download Endorfin on the App Store">
-            <svg className="btn-icon" aria-hidden="true"><use href="#i-apple" /></svg>
-            App Store
-          </a>
-          <a className="btn btn-primary" href="https://play.google.com/store/apps/details?id=com.endorfin.app" target="_blank" rel="noopener noreferrer" aria-label="Get Endorfin on Google Play">
-            <svg className="btn-icon" aria-hidden="true"><use href="#i-google-play" /></svg>
-            Google Play
-          </a>
+        <div className="qr">
+          <AppQr slug={club.slug} src="club_finish_qr" />
+          <small>Scan with your phone</small>
         </div>
       </div>
     </section>
   );
 }
-

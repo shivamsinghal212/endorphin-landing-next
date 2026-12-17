@@ -211,9 +211,9 @@ export function ClaimClubLink({
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="claim-club-link"
+        className="btn btn-ghost btn-sm"
       >
-        Run this club? Claim ownership →
+        Claim this club
       </button>
       <ClaimClubModal
         isOpen={open}

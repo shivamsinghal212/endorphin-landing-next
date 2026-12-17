@@ -1,5 +1,4 @@
 import Link from 'next/link';
-import type { CSSProperties } from 'react';
 import type { Club } from '@/lib/admin-api';
 import type { MyMembership } from '@/lib/api';
 import type { ClubEvent } from '../page';
@@ -41,17 +40,13 @@ function fmtDayNum(iso: string | null | undefined) {
   return fmtIn(iso, { day: 'numeric' });
 }
 
-function fmtMonthLong(iso: string | null | undefined) {
-  return fmtIn(iso, { month: 'long' });
-}
-
 function fmtFullDate(iso: string | null | undefined) {
   return fmtIn(iso, { weekday: 'long', day: 'numeric', month: 'long' });
 }
 
 function fmtDistance(km: number | null | undefined) {
   if (km == null) return '';
-  return `${km}K`;
+  return `${km} km`;
 }
 
 function stripTitleEnd(title: string) {
@@ -75,96 +70,61 @@ export function NextRun({
 }) {
   if (!event) return null;
 
-  const hasImage = !!event.coverImageUrl;
   const isRace = event.eventType === 'race_event';
   const time = fmtTime12h(event.startTime);
   const titleClean = stripTitleEnd(event.title);
-  const kickerBits = ['Next run', club.name, time].filter(Boolean);
-  const kicker = kickerBits.join(' · ');
-  const headerEyebrow = fmtFullDate(event.startTime);
-  const summary = event.description || '';
-
-  const distance = event.distanceKm != null ? fmtDistance(event.distanceKm) : '—';
-  const where = event.locationName || '—';
   const after = event.recap?.after?.trim() || '';
   const eventPath = `/clubs/${club.slug}/events/${event.slug || event.id}`;
   const shareDateLabel = [fmtFullDate(event.startTime), time].filter(Boolean).join(' · ');
-
-  const fgStyle: CSSProperties | undefined = hasImage
-    ? ({
-        ['--nr-flyer' as string]: `url('${event.coverImageUrl}')`,
-      } as CSSProperties)
-    : undefined;
+  const appHref = `/get?src=club_next_run&club=${encodeURIComponent(club.slug)}`;
 
   return (
-    <section className="nr-section" aria-label="Next run">
-      <div className="nr-inner">
-        {hasImage ? (
-          <div className="nr-photo" style={fgStyle}>
-            <div className="nr-photo-bg" aria-hidden="true" />
-            {/* Real <img> for the flyer so Google Images can index it
-                (CSS background-image is not crawlable). Decorative for
-                screen readers — the event title + meta convey the same
-                info in text below. */}
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              className="nr-photo-img"
-              src={event.coverImageUrl as string}
-              alt=""
-              loading="lazy"
-              width={1200}
-              height={1500}
-            />
-            <div className="nr-photo-scrim" aria-hidden="true" />
-            {/* Whole flyer is clickable → event detail page. */}
-            <Link
-              href={eventPath}
-              aria-label={`View ${titleClean}`}
-              className="absolute inset-0 z-10"
-            />
-          </div>
-        ) : (
-          <Link href={eventPath} aria-label={`View ${titleClean}`} className="nr-empty">
-            <div className="nr-empty-date" aria-hidden="true">
-              <span className="nr-empty-weekday">{fmtWeekdayShort(event.startTime)}</span>
-              <span className="nr-empty-num">{fmtDayNum(event.startTime)}</span>
-              <span className="nr-empty-month">{fmtMonthLong(event.startTime)}</span>
-            </div>
-            <span className="sr-only">{headerEyebrow}</span>
-            <span className="nr-empty-stencil">
-              {[event.locationName, time].filter(Boolean).join(' · ')}
-            </span>
-          </Link>
-        )}
+    <section className="sec hot" id="next-run" aria-label="Next run">
+      <h2>
+        Next <span className="sq">run</span>{' '}
+        <small>{[fmtIn(event.startTime, { weekday: 'long' }), time].filter(Boolean).join(', ')}</small>
+      </h2>
+      <article className="next">
+        {/* Whole flyer is clickable → event detail page. */}
+        <Link
+          href={eventPath}
+          aria-label={`View ${titleClean}`}
+          className={`next-img${event.coverImageUrl ? '' : ' is-empty'}`}
+        >
+          {event.coverImageUrl && (
+            // Real <img> so Google Images can index the flyer.
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={event.coverImageUrl} alt="" loading="lazy" width={1200} height={1500} />
+          )}
+          <span className="cal" aria-hidden="true">
+            <em>{fmtWeekdayShort(event.startTime)}</em>
+            <b>{fmtDayNum(event.startTime)}</b>
+            <span>{fmtIn(event.startTime, { month: 'short' })}</span>
+          </span>
+        </Link>
 
-        <div className="nr-content">
-          <div className="nr-content-top">
-            {kicker && <span className="nr-kicker">{kicker}</span>}
-            <h3 className="nr-title">
-              <Link
-                href={eventPath}
-                className="no-underline text-inherit hover:underline decoration-1 underline-offset-4"
-              >
-                {titleClean}
-                <span aria-hidden="true">.</span>
-              </Link>
-            </h3>
-            {summary && <p className="nr-summary">{summary}</p>}
-          </div>
+        <div className="next-body">
+          <span className="pill">{isRace ? 'Race event' : 'Club run'}</span>
+          <h3>
+            <Link href={eventPath}>{titleClean}</Link>
+          </h3>
+          {event.description && <p>{event.description}</p>}
 
-          <dl className="nr-meta">
-            <div>
-              <dt>Distance</dt>
-              <dd>{distance}</dd>
-            </div>
+          <dl className="facts">
             <div>
               <dt>Start</dt>
               <dd>{time || '—'}</dd>
             </div>
             <div>
               <dt>Where</dt>
-              <dd>{where}</dd>
+              <dd>{event.locationName || '—'}</dd>
             </div>
+            {event.distanceKm != null && event.distanceKm > 0 && (
+              <div>
+                <dt>Distance</dt>
+                <dd>{fmtDistance(event.distanceKm)}</dd>
+              </div>
+            )}
             {after && (
               <div>
                 <dt>After</dt>
@@ -173,7 +133,7 @@ export function NextRun({
             )}
           </dl>
 
-          <div className="nr-cta">
+          <div className="actions">
             {!isRace && (
               <RsvpButton
                 slug={club.slug}
@@ -204,13 +164,20 @@ export function NextRun({
               source="club_page_next"
             />
             {event.goingCount > 0 && (
-              <span className="nr-going">
+              <span className="going">
                 <strong>{event.goingCount}</strong> going
               </span>
             )}
           </div>
+
+          <div className="nudge">
+            <svg className="ic" aria-hidden="true"><use href="#i-phone" /></svg>
+            <span>RSVP and get reminders on your phone.</span>
+            <a className="only-desktop" href="#get-app">Get the app →</a>
+            <a className="only-mobile" href={appHref} rel="nofollow">Get the app →</a>
+          </div>
         </div>
-      </div>
+      </article>
     </section>
   );
 }

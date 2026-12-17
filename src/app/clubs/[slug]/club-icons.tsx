@@ -1,4 +1,4 @@
-// Inline SVG symbol defs — ported verbatim from v2-striders-delhi.html.
+// Inline SVG symbol defs for the club page.
 // Rendered once at the top of the club page; referenced via <use href="#id"/>.
 
 export function ClubIcons() {
@@ -22,6 +22,41 @@ export function ClubIcons() {
         <symbol id="i-verified" viewBox="0 0 24 24">
           <path fill="currentColor" d="M12 0l2.4 2.1 3.1-.5 1 3 2.9 1.3-.5 3.1L23 12l-2.1 2.4.5 3.1-3 1-1.3 2.9-3.1-.5L12 23l-2.4-2.1-3.1.5-1-3L2.6 17.1l.5-3.1L1 12l2.1-2.4-.5-3.1 3-1 1.3-2.9 3.1.5L12 0z" />
           <path fill="#fff" d="M10.6 15.4l-3.2-3.2 1.4-1.4 1.8 1.8 5-5 1.4 1.4z" />
+        </symbol>
+        <symbol id="i-pin" viewBox="0 0 24 24">
+          <path fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z" />
+          <circle fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" cx="12" cy="9.5" r="2.5" />
+        </symbol>
+        <symbol id="i-people" viewBox="0 0 24 24">
+          <circle fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" cx="9" cy="8" r="3.5" />
+          <path fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.900 1.900 6.5 5.5M16 4.800a3.5 3.5 0 0 1 0 6.400M18.5 14.900c1.700.8 2.700 2.400 3 5.100" />
+        </symbol>
+        <symbol id="i-lock" viewBox="0 0 24 24">
+          <rect fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" x="5" y="11" width="14" height="9" rx="2.5" />
+          <path fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" d="M8 11V8a4 4 0 0 1 8 0v3" />
+        </symbol>
+        <symbol id="i-check" viewBox="0 0 24 24">
+          <path fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" d="m5 12.5 4.5 4.5L19 7.5" />
+        </symbol>
+        <symbol id="i-shoe" viewBox="0 0 24 24">
+          <path fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" d="M2.5 18v-4l4.5-2 2.5-5 3.5 1.200-1.200 3.800 6.200 2.800c2 .9 3.5 1.700 3.5 3.200H2.5z" />
+        </symbol>
+        <symbol id="i-route" viewBox="0 0 24 24">
+          <circle fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" cx="6" cy="18" r="2.5" />
+          <circle fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" cx="18" cy="6" r="2.5" />
+          <path fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" d="M8.5 18H15a3.5 3.5 0 0 0 0-7H9a3.5 3.5 0 0 1 0-7h6.5" />
+        </symbol>
+        <symbol id="i-cal" viewBox="0 0 24 24">
+          <rect fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" x="4" y="5.5" width="16" height="15" rx="3" />
+          <path fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" d="M4 10.5h16M8.5 3.5v4M15.5 3.5v4" />
+        </symbol>
+        <symbol id="i-photos" viewBox="0 0 24 24">
+          <rect fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" x="3" y="6" width="14" height="14" rx="2.5" />
+          <path fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" d="M7 6V5.5A1.5 1.5 0 0 1 8.5 4H19a2 2 0 0 1 2 2v10.5a1.5 1.5 0 0 1-1.5 1.5H17M3 16l4-4 4 4 2-2 4 4" />
+        </symbol>
+        <symbol id="i-phone" viewBox="0 0 24 24">
+          <rect fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" x="7" y="2.5" width="10" height="19" rx="2.5" />
+          <path fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" d="M11 18.5h2" />
         </symbol>
         <symbol id="i-chev-left" viewBox="0 0 24 24">
           <path fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" d="M15 6l-6 6 6 6" />

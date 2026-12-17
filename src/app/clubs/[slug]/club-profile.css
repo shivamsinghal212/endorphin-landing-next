@@ -1,0 +1,1091 @@
+/* ─── Club profile page — scoped under .club-profile ───
+   Komoot-style layout: identity header, photo mosaic, then a "route" of
+   sections beside a sticky join / get-the-app card. Poppins only.
+   Every selector is prefixed with .club-profile so nothing bleeds into the
+   rest of the site (which has a dark body). The club event page still uses
+   the older club-page.css under .club-page; the two never share a root class,
+   so both can be loaded at once after a client-side navigation. */
+
+.club-profile {
+  --paper: #FBF8F4;       /* page background — change here to re-skin */
+  --bone: #F5F0EB;        /* tiles, chips, image placeholders */
+  --card: #FFFFFF;
+  --ink: #0A0A0A;         /* text and outlines */
+  --slab: #0A0A0A;        /* dark blocks: chat teaser, finish line */
+  --red: #E6232A;
+  --red-deep: #B3151B;
+  --red-tint: #FDEBEA;
+  --green: #07A039;
+  --green-tint: #E6F5EB;
+  --blue: #2B6CB0;
+  --sun: #FFD84D;
+  --ink-2: #5E574F;
+  --ink-3: #8A8278;
+  --line: rgba(10, 10, 10, 0.10);
+  --line-strong: rgba(10, 10, 10, 0.18);
+  --r-lg: 24px;
+  --r-md: 16px;
+  --gutter: clamp(16px, 4vw, 32px);
+
+  /* Older names, still used by the coach profile modal below. */
+  --jet: #0A0A0A;
+  --cream: #EDE7E0;
+  --text-secondary: #8A8278;
+  --text-muted: #B0A89E;
+  --hairline: rgba(10, 10, 10, 0.12);
+  --hairline-strong: rgba(10, 10, 10, 0.24);
+
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-poppins), system-ui, sans-serif;
+  font-size: 15px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Zero specificity, so shared components (share menu, modals) keep their own
+   utility-class spacing. */
+:where(.club-profile) *,
+:where(.club-profile) *::before,
+:where(.club-profile) *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+.club-profile img { max-width: 100%; display: block; }
+.club-profile a { color: inherit; text-decoration: none; }
+.club-profile button { font-family: inherit; cursor: pointer; border: 0; background: none; color: inherit; }
+.club-profile :focus-visible { outline: 2px solid var(--red); outline-offset: 3px; }
+.club-profile svg.ic {
+  width: 18px; height: 18px; flex: none;
+  fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+}
+.club-profile .wrap { max-width: 1160px; margin: 0 auto; padding: 0 var(--gutter); }
+.club-profile .nowrap { white-space: nowrap; }
+
+/* ─── Buttons: tactile, press down like a key ─── */
+.club-profile .btn,
+.club-profile .v1-remind-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  height: auto;
+  padding: 14px 20px;
+  font-family: inherit; font-weight: 600; font-size: 14px; line-height: 1;
+  letter-spacing: 0; text-transform: none; white-space: nowrap;
+  color: var(--ink);
+  background: var(--card);
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  box-shadow: 0 3px 0 var(--ink);
+  cursor: pointer;
+  transition: transform 0.12s, box-shadow 0.12s;
+}
+.club-profile .btn:hover,
+.club-profile .v1-remind-btn:hover:not(:disabled) {
+  transform: translateY(1px);
+  box-shadow: 0 2px 0 var(--ink);
+  background: var(--card); color: var(--ink);
+}
+.club-profile .btn:active,
+.club-profile .v1-remind-btn:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 0 0 var(--ink); }
+.club-profile .btn:disabled,
+.club-profile .btn[aria-disabled='true'] { opacity: 0.55; cursor: not-allowed; transform: none; }
+.club-profile .btn-primary {
+  background: var(--red); border-color: var(--red-deep); color: #fff;
+  box-shadow: 0 3px 0 var(--red-deep);
+}
+.club-profile .btn-primary:hover { background: var(--red); color: #fff; box-shadow: 0 2px 0 var(--red-deep); }
+.club-profile .btn-primary:active { box-shadow: 0 0 0 var(--red-deep); }
+.club-profile .btn-jet { background: var(--ink); color: var(--paper); box-shadow: 0 3px 0 #555; }
+.club-profile .btn-jet:hover { background: var(--ink); color: var(--paper); box-shadow: 0 2px 0 #555; }
+.club-profile .btn-sm,
+.club-profile .v1-remind-btn.is-compact { padding: 10px 14px; font-size: 13px; }
+.club-profile .btn .btn-icon { width: 16px; height: 16px; flex: none; }
+/* Reminder button states (shared component, base look set above). */
+.club-profile .v1-remind-label { letter-spacing: 0; text-transform: none; font-size: inherit; font-weight: inherit; }
+.club-profile .v1-remind-btn.is-set,
+.club-profile .v1-remind-btn.is-set:hover:not(:disabled) {
+  border-color: var(--green); color: var(--green); background: var(--green-tint);
+  box-shadow: 0 3px 0 var(--green);
+}
+.club-profile .v1-remind-btn.is-soon { opacity: 0.6; }
+.club-profile .v1-remind-btn.is-error { border-color: var(--red); color: var(--red); box-shadow: 0 3px 0 var(--red); }
+
+.club-profile .icon-btn {
+  width: 42px; height: 42px; flex: none;
+  border-radius: 50%;
+  display: grid; place-items: center;
+  background: var(--card);
+  border: 1px solid var(--line-strong);
+  transition: transform 0.15s, background 0.15s;
+}
+.club-profile .icon-btn:hover { transform: translateY(-2px) rotate(-6deg); background: var(--bone); }
+.club-profile .icon-btn svg { width: 18px; height: 18px; }
+.club-profile .icon-btn.sm { width: 34px; height: 34px; }
+.club-profile .icon-btn.sm svg { width: 15px; height: 15px; }
+.club-profile .icon-btn[data-brand='whatsapp'] { color: #128C4B; }
+.club-profile .icon-btn[data-brand='instagram'] { color: #C2185B; }
+.club-profile .icon-btn[data-brand='strava'] { color: #FC5200; }
+
+/* ─── Breadcrumb + identity ─── */
+.club-profile .crumbs {
+  display: flex; flex-wrap: wrap; gap: 8px;
+  padding-top: 20px;
+  font-size: 13px; color: var(--ink-3);
+}
+.club-profile .crumbs a:hover { color: var(--ink); }
+.club-profile .crumbs [aria-current] { color: var(--ink-2); }
+
+.club-profile .top { display: flex; align-items: flex-start; gap: 24px; padding: 22px 0 26px; }
+.club-profile .ident { display: flex; gap: 20px; align-items: center; flex: 1; min-width: 0; }
+.club-profile .logo-sticker {
+  width: 92px; height: 92px; flex: none;
+  border-radius: 22px; object-fit: cover; background: #0A0A0A;
+  border: 4px solid #fff;
+  box-shadow: 0 8px 22px rgba(10, 10, 10, 0.16);
+  transform: rotate(-4deg);
+  transition: transform 0.25s;
+}
+.club-profile .logo-sticker:hover { transform: rotate(3deg) scale(1.04); }
+.club-profile .kicker {
+  font-size: 12.5px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--red);
+}
+.club-profile h1 {
+  font-size: clamp(26px, 4.2vw, 42px); font-weight: 600; line-height: 1.12; letter-spacing: -0.025em;
+  margin: 4px 0 8px;
+}
+.club-profile h1 .bar { color: var(--line-strong); font-weight: 400; padding: 0 0.12em; }
+.club-profile h1 .name-tail { white-space: nowrap; }
+.club-profile .tick {
+  display: inline-block; width: 0.62em; height: 0.62em;
+  vertical-align: 0.02em; margin-left: 0.18em;
+  color: var(--blue);
+}
+.club-profile .sub-line { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+.club-profile .marker {
+  display: inline-block;
+  font-weight: 600; font-size: 15px;
+  padding: 1px 10px;
+  border-radius: 6px 14px 8px 12px;
+  background: var(--sun); color: #0A0A0A;
+  transform: rotate(-1.2deg);
+}
+.club-profile .meta { display: flex; flex-wrap: wrap; gap: 6px 16px; color: var(--ink-2); font-size: 14px; }
+.club-profile .meta span { display: inline-flex; align-items: center; gap: 6px; }
+.club-profile .meta svg.ic { width: 16px; height: 16px; color: var(--ink-3); }
+.club-profile .socials { display: flex; gap: 10px; padding-top: 8px; }
+
+/* ─── Photo mosaic ─── */
+.club-profile .mosaic-wrap { position: relative; }
+.club-profile .mosaic {
+  display: grid; gap: 8px;
+  grid-template-columns: 2fr 1fr 1fr;
+  grid-template-rows: 210px 210px;
+  border-radius: var(--r-lg);
+  overflow: hidden;
+}
+.club-profile .mosaic[data-n='3'] { grid-template-columns: 2fr 1fr; }
+.club-profile .mosaic[data-n='2'] { grid-template-columns: 1fr 1fr; grid-template-rows: 340px; }
+.club-profile .mosaic[data-n='1'] { grid-template-columns: 1fr; grid-template-rows: 380px; }
+.club-profile .mosaic button { position: relative; overflow: hidden; background: var(--bone); cursor: zoom-in; }
+.club-profile .mosaic[data-n='5'] button:first-child,
+.club-profile .mosaic[data-n='3'] button:first-child { grid-row: span 2; }
+.club-profile .mosaic img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s; }
+.club-profile .mosaic button:hover img { transform: scale(1.04); }
+.club-profile .see-all { position: absolute; right: 16px; bottom: 16px; z-index: 2; }
+
+.club-profile dialog {
+  margin: auto;
+  border: 0; padding: 0;
+  border-radius: 28px;
+  background: var(--card); color: var(--ink);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.35);
+}
+.club-profile dialog::backdrop { background: rgba(10, 10, 10, 0.6); }
+.club-profile .photos-dialog { width: min(1040px, calc(100% - 24px)); max-height: 88vh; }
+.club-profile .photos-head {
+  position: sticky; top: 0; z-index: 1;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 18px;
+  background: var(--card);
+  font-size: 16px;
+}
+.club-profile .photos-head b { font-weight: 600; }
+.club-profile .photos-grid { columns: 3 240px; column-gap: 10px; padding: 0 18px 18px; }
+.club-profile .photos-grid figure { break-inside: avoid; margin-bottom: 12px; }
+.club-profile .photos-grid img { width: 100%; border-radius: 14px; background: var(--bone); }
+.club-profile .photos-grid figcaption { font-size: 12.5px; color: var(--ink-3); padding: 5px 2px 0; }
+
+/* ─── Two columns + route line ─── */
+.club-profile .cols {
+  display: grid; grid-template-columns: minmax(0, 1fr) 348px; gap: 48px;
+  align-items: start;
+  padding: 44px 0 72px;
+}
+.club-profile .route { position: relative; padding-left: 40px; }
+.club-profile .route::before {
+  content: ''; position: absolute; left: 9px; top: 18px; bottom: 18px;
+  border-left: 2px dashed var(--line-strong);
+}
+.club-profile .sec { position: relative; padding-bottom: 52px; scroll-margin-top: calc(var(--nav-h, 68px) + 16px); }
+.club-profile .sec:last-child { padding-bottom: 0; }
+.club-profile .sec::before {
+  content: ''; position: absolute; left: -39px; top: 7px;
+  width: 18px; height: 18px; border-radius: 50%;
+  background: var(--paper); border: 2px solid var(--ink);
+}
+.club-profile .sec.hot::before { background: var(--red); border-color: var(--red); }
+.club-profile .route > .sec:first-child::before { background: var(--green); border-color: var(--green); }
+.club-profile .route > .sec:first-child::after {
+  content: 'START'; position: absolute; left: -46px; top: -18px;
+  font-size: 10px; font-weight: 700; letter-spacing: 0.1em; color: var(--green);
+}
+.club-profile h2 {
+  font-size: 23px; font-weight: 600; letter-spacing: -0.015em; line-height: 1.25;
+  margin-bottom: 16px;
+}
+.club-profile h2 small,
+.club-profile .upcoming-count,
+.club-profile .coaches-count {
+  margin-left: 8px; white-space: nowrap;
+  font-size: 13px; font-weight: 500; letter-spacing: 0; text-transform: none;
+  color: var(--ink-3);
+}
+/* Hand-drawn squiggle under one word of each heading. */
+.club-profile .sq {
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 8'%3E%3Cpath d='M1 5c6-5 9 4 15 0s9-5 15 0 9 4 14 0 9-4 14 0' fill='none' stroke='%23E6232A' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") repeat-x left bottom / 42px 7px;
+  padding-bottom: 6px;
+}
+
+/* ─── Stats ─── */
+.club-profile .stats { display: flex; flex-wrap: wrap; gap: 14px 0; }
+.club-profile .stat {
+  display: flex; align-items: center; gap: 12px;
+  padding-right: 28px; margin-right: 28px;
+  border-right: 1px solid var(--line);
+}
+.club-profile .stat:last-child { border: 0; margin: 0; padding: 0; }
+.club-profile .stat-ic {
+  width: 44px; height: 44px; border-radius: 14px;
+  display: grid; place-items: center;
+  background: var(--bone);
+}
+.club-profile .stat:nth-child(2) .stat-ic { background: var(--red-tint); color: var(--red); }
+.club-profile .stat:nth-child(3) .stat-ic { background: var(--green-tint); color: var(--green); }
+.club-profile .stat b { display: block; font-size: 22px; font-weight: 600; line-height: 1.1; letter-spacing: -0.02em; }
+.club-profile .stat span { font-size: 12.5px; color: var(--ink-3); }
+
+/* ─── About ─── */
+.club-profile .about p { color: color-mix(in srgb, var(--ink) 86%, transparent); max-width: 62ch; }
+.club-profile .about p + p { margin-top: 8px; }
+.club-profile .about .label {
+  font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--ink-3);
+  margin: 22px 0 10px;
+}
+.club-profile .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.club-profile .tag {
+  font-size: 13px; font-weight: 500; color: var(--ink-2);
+  background: var(--bone); border-radius: 999px; padding: 5px 12px;
+}
+.club-profile .after {
+  display: inline-flex; align-items: center; gap: 7px;
+  font-size: 13.5px; font-weight: 500;
+  background: var(--card);
+  border: 1.5px solid var(--ink); border-radius: 999px;
+  padding: 6px 14px;
+  transition: transform 0.18s;
+}
+.club-profile .after:nth-child(odd) { transform: rotate(-2deg); }
+.club-profile .after:nth-child(even) { transform: rotate(1.5deg); }
+.club-profile .after:hover { transform: rotate(0) translateY(-2px); }
+.club-profile .after i { width: 8px; height: 8px; border-radius: 50%; background: var(--red); }
+.club-profile .after:nth-child(3n + 2) i { background: var(--green); }
+.club-profile .after:nth-child(3n) i { background: var(--sun); outline: 1px solid var(--ink); }
+
+/* ─── Next run ─── */
+.club-profile .next {
+  display: grid; grid-template-columns: 230px 1fr;
+  background: var(--card);
+  border: 1px solid var(--line); border-radius: var(--r-lg);
+  box-shadow: 0 10px 30px rgba(10, 10, 10, 0.05);
+}
+.club-profile .next-img {
+  position: relative; display: block; min-height: 250px;
+  border-radius: var(--r-lg) 0 0 var(--r-lg);
+  overflow: hidden;
+  background: var(--bone);
+}
+.club-profile .next-img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.club-profile .cal {
+  position: absolute; top: 14px; left: 14px;
+  width: 62px;
+  background: #fff; color: #0A0A0A;
+  border-radius: 12px; overflow: hidden;
+  text-align: center;
+  box-shadow: 0 6px 16px rgba(10, 10, 10, 0.22);
+  transform: rotate(-5deg);
+}
+.club-profile .cal em {
+  display: block; font-style: normal;
+  background: var(--red); color: #fff;
+  font-size: 10.5px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+  padding: 3px 0;
+}
+.club-profile .cal b { display: block; font-size: 24px; font-weight: 700; line-height: 1.15; }
+.club-profile .cal span {
+  display: block; padding-bottom: 5px;
+  font-size: 10.5px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase;
+  color: #8A8278;
+}
+.club-profile .next-body { padding: 22px 24px 24px; min-width: 0; }
+.club-profile .pill,
+.club-profile .row-type {
+  display: inline-block;
+  font-size: 11.5px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--green); background: var(--green-tint);
+  border-radius: 999px; padding: 3px 10px;
+}
+.club-profile .next h3 { font-size: 22px; font-weight: 600; letter-spacing: -0.015em; line-height: 1.25; margin: 8px 0 6px; }
+.club-profile .next h3 a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.club-profile .next-body > p { color: var(--ink-2); font-size: 14.5px; }
+.club-profile .facts { display: flex; flex-wrap: wrap; gap: 8px 26px; margin: 16px 0 18px; }
+.club-profile .facts dd { font-size: 14px; font-weight: 500; }
+.club-profile .facts dt {
+  font-size: 11.5px; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--ink-3);
+}
+.club-profile .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.club-profile .going { font-size: 13px; color: var(--ink-2); }
+.club-profile .going strong { font-weight: 600; color: var(--ink); }
+.club-profile .nudge {
+  display: flex; align-items: center; gap: 8px;
+  margin-top: 16px; padding-top: 14px;
+  border-top: 1px dashed var(--line-strong);
+  font-size: 13px; color: var(--ink-2);
+}
+.club-profile .nudge a { margin-left: auto; font-weight: 600; color: var(--red); white-space: nowrap; }
+
+/* ─── Upcoming runs ─── */
+.club-profile .upcoming-header,
+.club-profile .coaches-head { display: flex; flex-wrap: wrap; align-items: baseline; margin-bottom: 16px; }
+.club-profile .upcoming-header h2,
+.club-profile .coaches-head h2 { margin-bottom: 0; }
+.club-profile .upcoming-row-wrapper {
+  background: var(--card);
+  border: 1px solid var(--line); border-radius: 20px;
+  margin-top: 10px;
+}
+.club-profile .upcoming-row--hidden { display: none; }
+.club-profile .upcoming-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 14px; padding: 12px 16px 12px 12px; }
+.club-profile .upcoming-row-trigger { display: flex; align-items: center; gap: 14px; flex: 1; min-width: 230px; text-align: left; }
+.club-profile .upcoming-row-trigger:disabled { cursor: default; }
+.club-profile .upcoming-row-trigger > div:first-child {
+  flex: none; width: 62px;
+  padding: 8px 4px 6px;
+  background: var(--bone); border-radius: 12px;
+  text-align: center;
+}
+.club-profile .row-date { font-size: 24px; font-weight: 700; line-height: 1.1; }
+.club-profile .row-date-sub { font-size: 10px; font-weight: 600; letter-spacing: 0.04em; color: var(--ink-3); }
+.club-profile .row-type { font-size: 10.5px; padding: 2px 8px; }
+.club-profile .row-type-race { color: var(--red); background: var(--red-tint); }
+.club-profile .row-title { font-size: 16px; font-weight: 600; line-height: 1.3; margin-top: 3px; }
+.club-profile .row-chevron { margin-left: 6px; color: var(--ink-3); }
+.club-profile .row-meta { font-size: 13px; color: var(--ink-2); }
+.club-profile .row-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.club-profile .row-actions .btn { padding: 10px 16px; font-size: 13px; }
+.club-profile .going-pill {
+  font-size: 12.5px; font-weight: 600;
+  color: var(--green); background: var(--green-tint);
+  border-radius: 999px; padding: 4px 10px;
+}
+.club-profile .upcoming-row-details { display: grid; grid-template-columns: 140px 1fr; gap: 16px; padding: 0 16px 16px; }
+.club-profile .upcoming-row-flyer { width: 100%; border-radius: 12px; }
+.club-profile .upcoming-row-description { font-size: 14px; color: var(--ink-2); }
+.club-profile .upcoming-more { margin-top: 16px; }
+
+/* ─── Organiser's ticketed events ─── */
+.club-profile .lookout-head { margin-bottom: 16px; }
+.club-profile .lookout-eyebrow {
+  display: block;
+  font-size: 12.5px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--red);
+}
+.club-profile .lookout-title { margin-bottom: 0; }
+.club-profile .lookout-title em { font-style: normal; color: var(--red); }
+.club-profile .lookout-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px; }
+.club-profile .lookout-card {
+  display: flex; flex-direction: column;
+  background: var(--card);
+  border: 1px solid var(--line); border-radius: 20px;
+  overflow: hidden;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.club-profile .lookout-card:hover { transform: translateY(-3px); box-shadow: 0 14px 30px rgba(10, 10, 10, 0.09); }
+.club-profile .lookout-poster { position: relative; aspect-ratio: 4 / 5; overflow: hidden; background: #0A0A0A; }
+.club-profile .lookout-poster-bg {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: cover; filter: blur(18px); transform: scale(1.2); opacity: 0.7;
+}
+.club-profile .lookout-poster-fg { position: relative; width: 100%; height: 100%; object-fit: contain; }
+.club-profile .lookout-body { display: flex; flex-direction: column; gap: 12px; flex: 1; padding: 14px 16px 16px; }
+.club-profile .lookout-row { display: flex; align-items: center; gap: 12px; }
+.club-profile .lookout-datenum {
+  flex: none; width: 58px; padding: 7px 4px 5px;
+  background: var(--bone); border-radius: 12px;
+  text-align: center;
+}
+.club-profile .lookout-datenum b { display: block; font-size: 22px; font-weight: 700; line-height: 1.1; }
+.club-profile .lookout-datenum small { font-size: 10px; font-weight: 600; text-transform: uppercase; color: var(--ink-3); }
+.club-profile .lookout-name { font-size: 16px; font-weight: 600; line-height: 1.3; }
+.club-profile .lookout-where { font-size: 13px; color: var(--ink-2); }
+.club-profile .lookout-cta {
+  display: inline-flex; align-items: center; gap: 6px;
+  margin-top: auto;
+  font-size: 14px; font-weight: 600; color: var(--red);
+}
+.club-profile .lookout-cta svg { width: 16px; height: 16px; }
+
+/* ─── Previous runs ─── */
+.club-profile .runs { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.club-profile .run {
+  background: var(--card);
+  border: 1px solid var(--line); border-radius: 20px;
+  overflow: hidden;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.club-profile .run:hover { transform: translateY(-3px); box-shadow: 0 14px 30px rgba(10, 10, 10, 0.09); }
+.club-profile .run-img { position: relative; aspect-ratio: 16 / 10; background: var(--bone); overflow: hidden; }
+.club-profile .run-img img { width: 100%; height: 100%; object-fit: cover; }
+.club-profile .run-date {
+  position: absolute; top: 10px; left: 10px;
+  background: #fff; color: #0A0A0A;
+  border-radius: 999px; padding: 4px 11px;
+  font-size: 12px; font-weight: 600;
+}
+.club-profile .run.no-img .run-date { position: static; display: inline-block; background: var(--bone); margin-bottom: 8px; }
+.club-profile .run.latest { grid-column: 1 / -1; display: grid; grid-template-columns: 1.1fr 1fr; }
+.club-profile .run.latest.no-img { grid-template-columns: 1fr; }
+.club-profile .run.latest .run-img { aspect-ratio: auto; min-height: 230px; }
+.club-profile .run.latest .run-img img { position: absolute; inset: 0; }
+.club-profile .run-body { padding: 16px 18px 18px; min-width: 0; }
+.club-profile .run.latest .run-body { padding: 24px; align-self: center; }
+.club-profile .run h3 { font-size: 16.5px; font-weight: 600; letter-spacing: -0.01em; line-height: 1.3; }
+.club-profile .run.latest h3 { font-size: 21px; }
+.club-profile .run-body > p,
+.club-profile .prev-row-body > p { font-size: 13.5px; color: var(--ink-2); margin-top: 5px; }
+.club-profile .run-facts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.club-profile .fact { font-size: 12.5px; font-weight: 500; background: var(--bone); border-radius: 8px; padding: 4px 9px; }
+.club-profile .fact b { font-weight: 600; }
+.club-profile .badge-new {
+  display: inline-block; margin-bottom: 8px;
+  background: var(--ink); color: var(--paper);
+  font-size: 11px; font-weight: 600; letter-spacing: 0.08em;
+  border-radius: 6px; padding: 3px 8px;
+  transform: rotate(-3deg);
+}
+.club-profile .run-gallery { grid-column: 1 / -1; padding: 0 18px 18px; min-width: 0; }
+
+/* Older runs fold away behind one button; each row opens for its recap. */
+.club-profile .more { margin-top: 18px; }
+.club-profile .more > summary { list-style: none; width: max-content; }
+.club-profile summary::-webkit-details-marker { display: none; }
+.club-profile .more[open] > summary .when-closed,
+.club-profile .more:not([open]) > summary .when-open { display: none; }
+.club-profile .rows {
+  margin-top: 16px;
+  background: var(--card);
+  border: 1px solid var(--line); border-radius: 20px;
+  overflow: hidden;
+}
+.club-profile .prev-row + .prev-row { border-top: 1px solid var(--line); }
+.club-profile .row {
+  display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; gap: 14px; align-items: center;
+  padding: 10px 16px 10px 10px;
+  list-style: none; cursor: pointer;
+}
+.club-profile .row:hover,
+.club-profile .prev-row[open] > .row { background: color-mix(in srgb, var(--bone) 55%, transparent); }
+.club-profile .row img,
+.club-profile .row-noimg { width: 56px; height: 56px; border-radius: 12px; object-fit: cover; background: var(--bone); }
+.club-profile .row-text { min-width: 0; }
+.club-profile .row-text b,
+.club-profile .row-text span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.club-profile .row-text b { font-size: 14.5px; font-weight: 600; line-height: 1.3; }
+.club-profile .row-text span { font-size: 12.5px; color: var(--ink-3); }
+.club-profile .row .fact { white-space: nowrap; }
+.club-profile .prev-row-body { padding: 4px 16px 18px 80px; }
+
+/* Photo / video reel (run-gallery.tsx) */
+.club-profile .last-run-progress { display: flex; gap: 5px; margin: 16px 0 12px; }
+.club-profile .last-run-seg {
+  flex: 1; height: 3px; border-radius: 2px;
+  background: var(--line-strong);
+  position: relative; overflow: hidden;
+}
+.club-profile .last-run-seg::after {
+  content: ''; position: absolute; inset: 0;
+  background: var(--ink);
+  transform: scaleX(0); transform-origin: left;
+  transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.club-profile .last-run-seg[data-active]::after { transform: scaleX(1); }
+.club-profile .last-run-reel {
+  display: flex; gap: 12px;
+  overflow-x: auto; overflow-y: hidden;
+  scroll-snap-type: x mandatory; scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.club-profile .last-run-reel::-webkit-scrollbar { display: none; }
+.club-profile .last-run-card {
+  position: relative; flex: 0 0 auto;
+  width: 250px; aspect-ratio: 4 / 5;
+  scroll-snap-align: center;
+  background: #0A0A0A;
+  border-radius: 16px; overflow: hidden;
+  cursor: grab;
+}
+.club-profile .last-run-card:active { cursor: grabbing; }
+.club-profile .last-run-card img,
+.club-profile .last-run-card video { width: 100%; height: 100%; object-fit: cover; }
+.club-profile .last-run-card-scrim {
+  position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(to top, rgba(10, 10, 10, 0.72) 0%, rgba(10, 10, 10, 0) 45%);
+}
+.club-profile .last-run-card-cap { position: absolute; left: 14px; right: 14px; bottom: 14px; color: #fff; }
+.club-profile .last-run-card-cap .t { font-size: 14px; font-weight: 500; line-height: 1.4; }
+.club-profile .last-run-card-cap .m { margin-top: 4px; font-size: 11.5px; opacity: 0.82; }
+.club-profile .last-run-footer { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 12px; }
+.club-profile .last-run-counter { font-size: 12.5px; color: var(--ink-3); }
+.club-profile .last-run-counter .now { font-size: 15px; font-weight: 600; color: var(--ink); }
+.club-profile .last-run-arrows { display: flex; gap: 8px; }
+.club-profile .last-run-arrow {
+  width: 38px; height: 38px; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--card); border: 1px solid var(--line-strong);
+  transition: background 0.15s;
+}
+.club-profile .last-run-arrow:hover { background: var(--bone); }
+.club-profile .last-run-arrow:disabled { opacity: 0.35; cursor: not-allowed; }
+.club-profile .last-run-arrow svg { width: 18px; height: 18px; }
+
+/* ─── App teaser: club chat ─── */
+.club-profile .chat {
+  position: relative; overflow: hidden;
+  display: grid; grid-template-columns: 1fr 250px; gap: 24px; align-items: center;
+  background: var(--slab); color: #fff;
+  border-radius: var(--r-lg);
+  padding: 28px 30px;
+}
+.club-profile .chat h3 { font-size: 22px; font-weight: 600; letter-spacing: -0.015em; line-height: 1.25; }
+.club-profile .chat h3 b { color: var(--sun); font-weight: 600; }
+.club-profile .chat p { color: rgba(255, 255, 255, 0.72); font-size: 14px; margin: 8px 0 18px; max-width: 38ch; }
+.club-profile .bubbles { display: flex; flex-direction: column; gap: 9px; transform: rotate(3deg); filter: blur(2px); }
+.club-profile .bub { height: 36px; width: 78%; background: #232323; border-radius: 16px 16px 16px 4px; }
+.club-profile .bub:nth-child(2) { align-self: flex-end; width: 64%; background: var(--red); border-radius: 16px 16px 4px 16px; }
+.club-profile .bub:nth-child(3) { width: 88%; background: #2E2E2E; }
+.club-profile .lock {
+  position: absolute; right: 92px; top: 50%;
+  transform: translateY(-50%) rotate(-4deg);
+  display: flex; align-items: center; gap: 6px;
+  background: #fff; color: #0A0A0A;
+  font-size: 12px; font-weight: 600;
+  border-radius: 999px; padding: 7px 13px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+}
+.club-profile .lock svg.ic { width: 14px; height: 14px; }
+
+/* ─── What people are saying ─── */
+.club-profile .says { display: flex; flex-wrap: wrap; gap: 18px 16px; align-items: flex-start; }
+.club-profile .say {
+  background: var(--card);
+  border: 1.5px solid var(--ink); border-radius: 20px 20px 20px 4px;
+  padding: 14px 18px 12px;
+  max-width: 320px;
+}
+.club-profile .say:nth-child(1) { transform: rotate(-1.5deg); background: var(--red-tint); }
+.club-profile .say:nth-child(2) { transform: rotate(1.2deg); margin-top: 14px; }
+.club-profile .say:nth-child(3) { transform: rotate(-0.8deg); background: var(--green-tint); }
+.club-profile .say:nth-child(4) { transform: rotate(1deg); }
+.club-profile .say:nth-child(5) { transform: rotate(-1.2deg); background: var(--red-tint); }
+.club-profile .say q { quotes: none; display: block; font-size: 16px; font-weight: 500; line-height: 1.4; overflow-wrap: anywhere; }
+.club-profile .say footer { font-size: 12px; color: var(--ink-2); margin-top: 8px; }
+.club-profile .say footer b { font-weight: 600; color: var(--ink); }
+
+/* ─── Partners ─── */
+.club-profile .partners { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.club-profile .partner {
+  background: var(--card);
+  border: 1px solid var(--line); border-radius: var(--r-md);
+  padding: 16px;
+  transition: transform 0.18s, border-color 0.18s;
+}
+.club-profile a.partner:hover { transform: translateY(-3px) rotate(-1deg); border-color: var(--ink); }
+.club-profile .partner-mono {
+  width: 38px; height: 38px; border-radius: 12px;
+  display: grid; place-items: center;
+  background: var(--bone);
+  font-weight: 700; font-size: 15px;
+  margin-bottom: 12px;
+}
+.club-profile .partner:nth-child(4n + 2) .partner-mono { background: var(--green-tint); }
+.club-profile .partner:nth-child(4n + 3) .partner-mono { background: var(--red-tint); }
+.club-profile .partner:nth-child(4n) .partner-mono { background: var(--sun); color: #0A0A0A; }
+.club-profile .partner b { display: block; font-size: 14.5px; font-weight: 600; line-height: 1.3; }
+.club-profile .partner span { font-size: 12.5px; color: var(--ink-3); }
+.club-profile .pchips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.club-profile .pchip {
+  font-size: 13px; font-weight: 500;
+  background: var(--card);
+  border: 1px solid var(--line); border-radius: 999px;
+  padding: 6px 13px;
+  transition: border-color 0.15s;
+}
+.club-profile a.pchip:hover { border-color: var(--ink); }
+.club-profile .pchip small { font-size: 12px; font-weight: 400; color: var(--ink-3); }
+
+/* ─── Coaches (cards; profile modal further down) ─── */
+.club-profile .coaches-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; }
+.club-profile .coach-card {
+  display: flex; flex-direction: column;
+  text-align: left;
+  background: var(--card);
+  border: 1px solid var(--line); border-radius: 20px;
+  overflow: hidden;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.club-profile .coach-card:hover { transform: translateY(-3px); box-shadow: 0 14px 30px rgba(10, 10, 10, 0.09); }
+.club-profile .coach-photo { position: relative; aspect-ratio: 4 / 5; background: var(--bone); overflow: hidden; }
+.club-profile .coach-photo img { width: 100%; height: 100%; object-fit: cover; }
+.club-profile .coach-photo-empty { display: grid; place-items: center; height: 100%; font-size: 56px; font-weight: 600; color: var(--ink-3); }
+.club-profile .coach-photo-count {
+  position: absolute; top: 10px; right: 10px; z-index: 1;
+  display: inline-flex; align-items: center; gap: 2px;
+  background: #fff; color: #0A0A0A;
+  border-radius: 999px; padding: 3px 9px 3px 5px;
+  font-size: 12px; font-weight: 600;
+}
+.club-profile .coach-photo-count svg { width: 12px; height: 12px; }
+.club-profile .coach-photo-overlay {
+  position: absolute; left: 0; right: 0; bottom: 0;
+  padding: 36px 14px 12px;
+  background: linear-gradient(to top, rgba(10, 10, 10, 0.78), transparent);
+  color: #fff;
+}
+.club-profile .coach-card-name { font-size: 17px; font-weight: 600; line-height: 1.25; }
+.club-profile .coach-card-role { font-size: 12.5px; opacity: 0.85; }
+.club-profile .coach-card-body { display: flex; flex-direction: column; gap: 10px; flex: 1; padding: 12px 14px 14px; }
+.club-profile .coach-card-teaser {
+  font-size: 13.5px; color: var(--ink-2);
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+}
+.club-profile .coach-card-foot { display: flex; align-items: center; justify-content: space-between; margin-top: auto; }
+.club-profile .coach-card-view { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: var(--red); }
+.club-profile .coach-card-view svg { width: 14px; height: 14px; transition: transform 0.15s; }
+.club-profile .coach-card:hover .coach-card-view svg { transform: translateX(3px); }
+.club-profile .coach-card-foot .icon-btn.sm { pointer-events: none; }
+
+/* ─── Led by + claim ─── */
+.club-profile .leds { display: flex; flex-wrap: wrap; gap: 12px; }
+.club-profile .led {
+  display: inline-flex; align-items: center; gap: 12px;
+  background: var(--card);
+  border: 1px solid var(--line); border-radius: 999px;
+  padding: 8px 14px 8px 8px;
+}
+.club-profile .led > div { padding-right: 8px; }
+.club-profile .led img,
+.club-profile .led-initial { width: 52px; height: 52px; border-radius: 50%; object-fit: cover; flex: none; }
+.club-profile .led-initial { display: grid; place-items: center; background: var(--ink); color: var(--paper); font-size: 20px; font-weight: 600; }
+.club-profile .led b { display: block; font-size: 15px; font-weight: 600; line-height: 1.2; }
+.club-profile .led span { font-size: 12.5px; color: var(--ink-3); }
+.club-profile .claim {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px;
+  border: 1.5px dashed var(--line-strong); border-radius: 18px;
+  padding: 16px 18px;
+}
+.club-profile .claim > div { flex: 1; min-width: 220px; }
+.club-profile .claim b { display: block; font-size: 15px; font-weight: 600; }
+.club-profile .claim span { font-size: 13.5px; color: var(--ink-2); }
+
+/* ─── FAQ ("Good to know") ─── */
+.club-profile .faq details + details { border-top: 1px solid var(--line); }
+.club-profile .faq summary {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 16px 18px;
+  font-size: 15px; font-weight: 600; line-height: 1.4;
+  list-style: none; cursor: pointer;
+}
+.club-profile .faq summary::after { content: '+'; flex: none; font-size: 20px; font-weight: 400; color: var(--ink-3); }
+.club-profile .faq details[open] > summary::after { content: '\2212'; }
+.club-profile .faq p { padding: 0 18px 16px; font-size: 14.5px; color: var(--ink-2); max-width: 62ch; }
+
+/* ─── Sticky side card ─── */
+.club-profile .side { position: sticky; top: calc(var(--nav-h, 68px) + 20px); scroll-margin-top: calc(var(--nav-h, 68px) + 20px); }
+.club-profile .card {
+  background: var(--card);
+  border: 1px solid var(--line); border-radius: var(--r-lg);
+  padding: 22px;
+  box-shadow: 0 14px 40px rgba(10, 10, 10, 0.07);
+}
+/* A "Get the app" click elsewhere on the page lands here: nod to say so. */
+.club-profile .side:target .card { animation: club-card-nod 0.7s ease-out; }
+@keyframes club-card-nod {
+  30% { transform: rotate(-1.2deg) scale(1.02); box-shadow: 0 0 0 3px var(--red); }
+  60% { transform: rotate(0.8deg); }
+}
+.club-profile .card .when { display: flex; align-items: center; gap: 7px; font-size: 12.5px; font-weight: 600; color: var(--green); }
+.club-profile .card .when i { width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 4px var(--green-tint); }
+.club-profile .card h3 { font-size: 18px; font-weight: 600; letter-spacing: -0.01em; line-height: 1.3; margin: 6px 0 2px; }
+.club-profile .card .where { font-size: 13.5px; color: var(--ink-2); margin-bottom: 16px; }
+.club-profile .card > .btn { width: 100%; }
+.club-profile .fine { font-size: 12.5px; color: var(--ink-3); text-align: center; margin-top: 12px; }
+.club-profile .or {
+  display: flex; align-items: center; gap: 12px;
+  font-size: 11.5px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--ink-3);
+  margin: 20px 0 16px;
+}
+.club-profile .or::before,
+.club-profile .or::after { content: ''; flex: 1; border-top: 1px dashed var(--line-strong); }
+.club-profile .qr-row { display: grid; grid-template-columns: 112px 1fr; gap: 16px; align-items: center; }
+.club-profile .qr { background: var(--bone); border-radius: 16px; padding: 10px; transform: rotate(-2deg); }
+.club-profile .qr svg { display: block; width: 100%; height: auto; }
+.club-profile .qr-row b { display: block; font-size: 15px; font-weight: 600; line-height: 1.3; margin-bottom: 6px; }
+.club-profile .ticks { list-style: none; font-size: 13px; color: var(--ink-2); }
+.club-profile .ticks li { display: flex; align-items: center; gap: 7px; line-height: 1.75; }
+.club-profile .ticks svg.ic { width: 14px; height: 14px; color: var(--green); }
+.club-profile .stores { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
+.club-profile .store {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  border: 1px solid var(--line-strong); border-radius: 12px;
+  padding: 9px 8px;
+  font-size: 12.5px; font-weight: 600;
+  transition: background 0.15s;
+}
+.club-profile .store:hover { background: var(--bone); }
+.club-profile .store svg { width: 16px; height: 16px; }
+
+/* ─── Finish line ─── */
+/* The gap below is padding on the page, not a margin on the block: a margin
+   would collapse out of .club-profile and show the dark body behind it, so the
+   block would run straight into the footer. */
+.club-profile { padding-bottom: 64px; }
+.club-profile .finish { background: var(--slab); color: #fff; border-radius: 28px; overflow: hidden; }
+.club-profile .checker { height: 22px; background: repeating-conic-gradient(#fff 0 25%, #0A0A0A 0 50%) 0 0 / 22px 22px; }
+.club-profile .finish-in {
+  display: grid; grid-template-columns: 1fr auto; gap: 40px; align-items: center;
+  padding: 44px clamp(24px, 5vw, 56px) 48px;
+}
+.club-profile .finish .kicker { color: var(--sun); }
+.club-profile .finish h2 {
+  font-size: clamp(28px, 4vw, 40px); letter-spacing: -0.025em; line-height: 1.12;
+  margin: 6px 0 12px;
+}
+.club-profile .finish h2 span { color: var(--red); }
+.club-profile .finish p:not(.kicker) { color: rgba(255, 255, 255, 0.72); max-width: 46ch; margin-bottom: 22px; }
+.club-profile .finish .btn { background: #fff; color: #0A0A0A; border-color: #fff; box-shadow: 0 3px 0 rgba(255, 255, 255, 0.35); }
+.club-profile .finish .btn-primary { background: var(--red); color: #fff; border-color: var(--red-deep); box-shadow: 0 3px 0 var(--red-deep); }
+.club-profile .finish .qr { width: 150px; background: #fff; transform: rotate(4deg); }
+.club-profile .finish .qr small { display: block; margin-top: 7px; text-align: center; font-size: 11px; font-weight: 600; color: #0A0A0A; }
+
+/* ─── Phone join bar + screen-specific links ─── */
+.club-profile .mbar { display: none; }
+.club-profile .only-mobile { display: none; }
+
+@media (max-width: 960px) {
+  .club-profile .cols { grid-template-columns: 1fr; gap: 0; padding-top: 34px; }
+  .club-profile .side { display: none; }
+  .club-profile .only-desktop { display: none; }
+  .club-profile .only-mobile { display: inline-flex; }
+  .club-profile .partners { grid-template-columns: 1fr 1fr; }
+  .club-profile .finish-in { grid-template-columns: 1fr; }
+  .club-profile .finish .qr { display: none; }
+  .club-profile .mbar {
+    display: flex; gap: 10px;
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+    padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+    background: color-mix(in srgb, var(--card) 96%, transparent);
+    backdrop-filter: blur(10px);
+    border-top: 1px solid var(--line);
+  }
+  .club-profile .mbar .btn { flex: 1; padding: 14px 10px; }
+}
+
+@media (max-width: 640px) {
+  /* Header: logo and social buttons share the first row, text gets the full width below. */
+  .club-profile .top { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 16px 12px; padding: 18px 0 22px; }
+  .club-profile .ident { display: contents; }
+  .club-profile .logo-sticker { grid-area: 1 / 1; width: 64px; height: 64px; border-radius: 18px; }
+  .club-profile .socials { grid-area: 1 / 2; justify-self: end; padding: 0; }
+  .club-profile .ident > div { grid-area: 2 / 1 / 3 / 3; }
+  .club-profile h1 { font-size: 30px; margin: 6px 0 10px; }
+  .club-profile h1 .bar { display: none; }
+  .club-profile h1 .name-tail { display: block; white-space: normal; }
+  .club-profile .kicker { font-size: 11.5px; }
+  .club-profile .sub-line { gap: 10px; }
+  .club-profile .meta { gap: 4px 14px; }
+  .club-profile h2 { font-size: 21px; }
+
+  .club-profile .mosaic {
+    display: flex; overflow-x: auto; scroll-snap-type: x mandatory;
+    border-radius: 0;
+    margin: 0 calc(var(--gutter) * -1); padding: 0 var(--gutter);
+    scrollbar-width: none;
+  }
+  .club-profile .mosaic button { flex: 0 0 78%; height: 260px; border-radius: 20px; scroll-snap-align: center; }
+  .club-profile .mosaic[data-n='1'] button { flex-basis: 100%; }
+  .club-profile .see-all { position: static; margin-top: 12px; }
+  .club-profile .photos-grid { columns: 2 140px; padding: 0 12px 12px; }
+
+  .club-profile .route { padding-left: 0; }
+  .club-profile .route::before,
+  .club-profile .sec::before,
+  .club-profile .route > .sec:first-child::after { display: none; }
+  .club-profile .sec { padding-bottom: 44px; }
+
+  /* Stats: equal columns so a tile never drops to a row of its own. */
+  .club-profile .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px 0; }
+  .club-profile .stats[data-n='4'] { grid-template-columns: 1fr 1fr; }
+  .club-profile .stat { flex-direction: column; align-items: flex-start; gap: 8px; padding: 0 8px 0 0; margin: 0; }
+  .club-profile .stat:not(:first-child) { padding-left: 18px; } /* also beats the base rule that zeroes the last stat's padding */
+  .club-profile .stats[data-n='4'] .stat:nth-child(odd) { padding-left: 0; }
+  .club-profile .stats[data-n='4'] .stat:nth-child(even) { border-right: 0; }
+  .club-profile .stat b { font-size: 20px; }
+  .club-profile .stat span { display: block; line-height: 1.3; }
+  .club-profile .stat-ic { width: 38px; height: 38px; border-radius: 12px; }
+
+  .club-profile .next { grid-template-columns: 1fr; }
+  .club-profile .next-img { min-height: 190px; border-radius: var(--r-lg) var(--r-lg) 0 0; }
+  /* RSVP gets the full row; Remind me and Share split the next one. */
+  .club-profile .next .actions > * { flex: 1; }
+  .club-profile .next .actions > .btn-primary { flex: 1 0 100%; }
+  .club-profile .next .actions > div > button { width: 100%; }
+  .club-profile .next .actions .btn,
+  .club-profile .next .actions .v1-remind-btn { padding-left: 10px; padding-right: 10px; }
+  .club-profile .next .actions .going { flex: 1 0 100%; text-align: center; }
+
+  .club-profile .upcoming-row-details { grid-template-columns: 1fr; }
+  .club-profile .runs { grid-template-columns: 1fr; }
+  .club-profile .run.latest { grid-template-columns: 1fr; }
+  .club-profile .run.latest .run-img { min-height: 200px; }
+  .club-profile .row { grid-template-columns: 48px minmax(0, 1fr) auto; gap: 12px; padding: 8px 12px 8px 8px; }
+  .club-profile .row img,
+  .club-profile .row-noimg { width: 48px; height: 48px; }
+  .club-profile .prev-row-body { padding: 4px 12px 16px; }
+  .club-profile .last-run-card { width: 70vw; max-width: 250px; }
+  .club-profile .last-run-arrows { display: none; }
+
+  .club-profile .chat { grid-template-columns: 1fr; padding: 24px 22px; }
+  .club-profile .bubbles { display: none; }
+  .club-profile .lock { position: static; transform: rotate(-2deg); width: max-content; margin-bottom: 14px; }
+
+  .club-profile .pchips { gap: 6px; }
+  .club-profile .pchip { padding: 5px 11px; }
+  .club-profile .pchip small { display: none; } /* names only on phones, so a long partner list stays a few rows */
+
+  .club-profile .finish .actions { flex-wrap: nowrap; }
+  .club-profile .finish .actions .btn { flex: 1; padding-left: 10px; padding-right: 10px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .club-profile *,
+  .club-profile *::before,
+  .club-profile *::after { transition: none !important; animation: none !important; }
+  .club-profile .last-run-reel { scroll-behavior: auto; }
+}
+
+/* ─── Coach profile modal (coaches.tsx) ─── */
+/* Coach modal */
+.club-profile .coach-modal-overlay {
+  position: fixed; inset: 0; z-index: 100;
+  background: rgba(10, 10, 10, .55);
+  backdrop-filter: blur(4px);
+  display: flex; align-items: center; justify-content: center;
+  padding: 24px;
+  animation: coach-fade 200ms ease-out;
+}
+@keyframes coach-fade { from { opacity: 0; } to { opacity: 1; } }
+.club-profile .coach-modal {
+  position: relative;
+  width: min(880px, 100%);
+  max-height: 90vh;
+  overflow: hidden;
+  background: #FBF8F2;
+  border-radius: 22px;
+  border: 0.5px solid var(--hairline);
+  display: grid;
+  grid-template-columns: minmax(0, 46%) minmax(0, 54%);
+  box-shadow: 0 40px 90px -30px rgba(10, 10, 10, .6);
+  animation: coach-rise 280ms cubic-bezier(.2,.7,.2,1);
+}
+@keyframes coach-rise {
+  from { transform: translateY(16px) scale(.98); opacity: 0; }
+  to { transform: translateY(0) scale(1); opacity: 1; }
+}
+.club-profile .coach-modal-close {
+  position: absolute; top: 14px; right: 14px; z-index: 10;
+  width: 38px; height: 38px; border-radius: 999px; border: 0; cursor: pointer;
+  background: rgba(10, 10, 10, .5);
+  backdrop-filter: blur(6px);
+  color: var(--bone);
+  display: grid; place-items: center;
+  transition: background-color 160ms ease-out;
+}
+.club-profile .coach-modal-close:hover { background: var(--red); }
+.club-profile .coach-modal-close svg { width: 18px; height: 18px; }
+
+.club-profile .coach-slider {
+  position: relative; height: 100%; min-height: 420px;
+  background: var(--cream); overflow: hidden;
+}
+.club-profile .coach-slides { display: flex; height: 100%; transition: transform 420ms cubic-bezier(.2,.7,.2,1); }
+.club-profile .coach-slide { flex: 0 0 100%; height: 100%; }
+.club-profile .coach-slide img { width: 100%; height: 100%; object-fit: cover; min-height: 420px; }
+.club-profile .coach-slider-empty {
+  width: 100%; height: 100%; min-height: 420px;
+  display: grid; place-items: center;
+  font-family: inherit;
+  font-weight: 600; font-size: 96px; color: var(--bone); background: var(--jet);
+  text-transform: uppercase;
+}
+.club-profile .coach-slider-btn {
+  position: absolute; top: 50%; transform: translateY(-50%); z-index: 5;
+  width: 40px; height: 40px; border-radius: 999px; border: 0; cursor: pointer;
+  background: rgba(251, 248, 242, .85);
+  backdrop-filter: blur(6px);
+  color: var(--jet);
+  display: grid; place-items: center;
+  transition: background-color 160ms ease-out;
+}
+.club-profile .coach-slider-btn:hover { background: var(--bone); }
+.club-profile .coach-slider-btn svg { width: 18px; height: 18px; }
+.club-profile .coach-slider-btn.prev { left: 12px; }
+.club-profile .coach-slider-btn.next { right: 12px; }
+.club-profile .coach-dots {
+  position: absolute; left: 0; right: 0; bottom: 14px; z-index: 5;
+  display: flex; justify-content: center; gap: 7px;
+}
+.club-profile .coach-dot {
+  width: 7px; height: 7px; border-radius: 999px;
+  background: rgba(245, 240, 235, .55); border: 0; padding: 0; cursor: pointer;
+  transition: width 200ms ease-out, background-color 200ms ease-out;
+}
+.club-profile .coach-dot.active { width: 22px; background: var(--bone); }
+
+.club-profile .coach-modal-content {
+  padding: 34px 34px 30px;
+  overflow-y: auto;
+  display: flex; flex-direction: column;
+}
+.club-profile .coach-modal-kicker {
+  display: inline-flex; align-items: center; margin-bottom: 12px;
+  font-family: inherit;
+  font-weight: 600; font-size: 11px; letter-spacing: .22em;
+  text-transform: uppercase; color: var(--red);
+}
+.club-profile .coach-modal-name {
+  margin: 0;
+  font-family: inherit;
+  font-weight: 600; font-size: 30px; line-height: 1.04;
+  letter-spacing: -0.01em; color: var(--jet);
+}
+.club-profile .coach-modal-role {
+  margin: 8px 0 0;
+  font-family: inherit;
+  font-weight: 400;
+  font-size: 17px; line-height: 1.4; color: var(--jet); opacity: .8;
+}
+.club-profile .coach-modal-tags {
+  display: flex; flex-wrap: wrap; gap: 8px;
+  margin-top: 16px;
+}
+.club-profile .coach-tag {
+  display: inline-flex; align-items: center;
+  padding: 6px 12px; border-radius: 999px;
+  border: 0.5px solid var(--hairline-strong);
+  font-family: inherit;
+  font-weight: 500; font-size: 10px; letter-spacing: .1em;
+  text-transform: uppercase; color: var(--jet);
+}
+.club-profile .coach-modal-bio {
+  margin-top: 22px; padding-top: 22px;
+  border-top: 0.5px solid var(--hairline);
+  font-size: 14.5px; line-height: 1.72; color: var(--jet); opacity: .85;
+}
+.club-profile .coach-modal-bio p { margin: 0 0 14px; }
+.club-profile .coach-modal-bio p:last-child { margin-bottom: 0; }
+.club-profile .coach-modal-actions {
+  margin-top: 24px; padding-top: 20px;
+  border-top: 0.5px solid var(--hairline);
+  display: flex; align-items: center; gap: 12px;
+}
+.club-profile .coach-ig-btn {
+  display: inline-flex; align-items: center; gap: 9px;
+  padding: 0 18px; height: 46px; border-radius: 999px; border: 0; cursor: pointer;
+  font-family: inherit;
+  font-weight: 600; font-size: 12px; letter-spacing: .14em; text-transform: uppercase;
+  color: #fff;
+  background: linear-gradient(45deg, #F58529, #DD2A7B 52%, #8134AF);
+  transition: filter 160ms ease-out;
+}
+.club-profile .coach-ig-btn:hover { filter: brightness(1.06); }
+.club-profile .coach-ig-btn svg { width: 18px; height: 18px; }
+.club-profile .coach-modal-handle { display: none; }
+
+@media (max-width: 760px) {
+  .club-profile .coaches { padding: 40px 0; }
+  /* Coaches become an edge-to-edge horizontal swipe carousel. The
+     negative margin + matching padding let cards bleed to the screen
+     edge while the first card still aligns to the section gutter. */
+  .club-profile .coaches-grid {
+    display: flex;
+    grid-template-columns: none;
+    gap: 14px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    margin-left: calc(-1 * max(20px, (100% - var(--container-max)) / 2));
+    margin-right: calc(-1 * max(20px, (100% - var(--container-max)) / 2));
+    padding: 2px max(20px, calc((100% - var(--container-max)) / 2)) 8px;
+  }
+  .club-profile .coaches-grid::-webkit-scrollbar { display: none; }
+  .club-profile .coach-card { flex: 0 0 76%; scroll-snap-align: start; }
+  .club-profile .coach-card:hover { transform: none; }
+
+  .club-profile .coach-modal-overlay { padding: 0; align-items: flex-end; }
+  .club-profile .coach-modal {
+    grid-template-columns: 1fr;
+    /* auto slider + a bounded scroll row. `minmax(0, 1fr)` (not a second
+       `auto`) caps the content row to the leftover sheet height so its
+       overflow-y actually scrolls instead of being clipped by the sheet. */
+    grid-template-rows: auto minmax(0, 1fr);
+    width: 100%;
+    max-width: 100%;
+    max-height: 92vh;
+    border-radius: 22px 22px 0 0;
+    animation: coach-sheet 300ms cubic-bezier(.2,.7,.2,1);
+  }
+  @keyframes coach-sheet {
+    from { transform: translateY(100%); }
+    to { transform: translateY(0); }
+  }
+  /* Fixed slider height (not aspect-ratio): a portrait image inside a grid
+     track triggers a WebKit sizing bug where it overflows its row and the
+     content slides up over it. A flat vh height sidesteps it. */
+  .club-profile .coach-slider { height: 46vh; aspect-ratio: auto; max-height: none; min-height: 0; }
+  .club-profile .coach-slide img, .club-profile .coach-slider-empty { min-height: 0; }
+  .club-profile .coach-modal-handle {
+    display: block;
+    position: absolute; left: 0; right: 0; top: 10px; z-index: 6;
+    width: 42px; height: 5px; margin: 0 auto;
+    border-radius: 999px; background: rgba(245, 240, 235, .7);
+  }
+  /* min-height:0 lets the grid item shrink below its content so it scrolls. */
+  .club-profile .coach-modal-content {
+    padding: 22px 22px 28px;
+    min-height: 0;
+    -webkit-overflow-scrolling: touch;
+  }
+  .club-profile .coach-modal-name { font-size: 26px; }
+}

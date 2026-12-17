@@ -158,12 +158,12 @@ function CoachModal({
   if (!mounted) return null;
 
   // The modal portals to <body> to escape transformed ancestors, so it lands
-  // OUTSIDE the `.club-page` container. All coach-modal CSS (and the design
-  // tokens) are scoped under `.club-page`, so re-establish that scope with a
+  // OUTSIDE the `.club-profile` container. All coach-modal CSS (and the design
+  // tokens) are scoped under `.club-profile`, so re-establish that scope with a
   // wrapping element — it must be an ancestor (not the overlay itself) because
-  // the rules use a descendant combinator (`.club-page .coach-modal-overlay`).
+  // the rules use a descendant combinator (`.club-profile .coach-modal-overlay`).
   return createPortal(
-    <div className="club-page">
+    <div className="club-profile">
     <div
       className="coach-modal-overlay"
       role="dialog"

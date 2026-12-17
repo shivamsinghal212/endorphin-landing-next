@@ -5,6 +5,8 @@ import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import LoginModal from '@/components/LoginModal';
 import JoinClubFormModal from './join-club-form-modal';
+import { AppQr } from './app-qr';
+import { APP_STORE_URL, PLAY_STORE_URL } from '@/lib/store-links';
 import type { JoinFormField } from '@/lib/admin-api';
 
 interface JoinClubModalProps {
@@ -97,6 +99,7 @@ export function JoinClubModal({
       <JoinSuccessModal
         open={isOpen && successStatus !== null}
         status={successStatus ?? 'pending'}
+        slug={slug}
         clubName={clubName}
         onClose={() => {
           onClose();
@@ -113,11 +116,13 @@ export function JoinClubModal({
 function JoinSuccessModal({
   open,
   status,
+  slug,
   clubName,
   onClose,
 }: {
   open: boolean;
   status: 'pending' | 'active';
+  slug: string;
   clubName: string;
   onClose: () => void;
 }) {
@@ -165,7 +170,34 @@ function JoinSuccessModal({
                 : `You’re now a member of ${clubName}. See you on the next run.`}
             </p>
 
-            <button type="button" className="v1lm-btn-primary mt-5" onClick={onClose}>
+            {/* The moment someone joins is the best moment to ask for the
+                install: QR on desktop, one store button on a phone. */}
+            <div className="mt-5 flex items-center gap-4 rounded-2xl bg-[#F5F0EB] p-3 text-left">
+              <div className="hidden w-[92px] shrink-0 rounded-xl bg-white p-2 sm:block [&>svg]:h-auto [&>svg]:w-full">
+                <AppQr slug={slug} src="club_joined_qr" />
+              </div>
+              <div className="min-w-0">
+                <p className="text-sm font-semibold text-[#0A0A0A]">
+                  {pending ? 'Get the app while you wait' : 'Now get the app'}
+                </p>
+                <p className="text-[13px] leading-snug text-[#5E574F]">
+                  RSVP to runs, get reminders and track your training.
+                </p>
+                <a
+                  className="mt-2 inline-block text-[13px] font-semibold text-[#E6232A] sm:hidden"
+                  href={`/get?src=club_joined&club=${encodeURIComponent(slug)}`}
+                  rel="nofollow"
+                >
+                  Get the Endorfin app →
+                </a>
+                <p className="mt-2 hidden gap-3 text-[13px] font-semibold text-[#0A0A0A] sm:flex">
+                  <a className="underline underline-offset-2" href={APP_STORE_URL} target="_blank" rel="noopener noreferrer">App Store</a>
+                  <a className="underline underline-offset-2" href={PLAY_STORE_URL} target="_blank" rel="noopener noreferrer">Google Play</a>
+                </p>
+              </div>
+            </div>
+
+            <button type="button" className="v1lm-btn-primary mt-4" onClick={onClose}>
               Got it
             </button>
           </div>
