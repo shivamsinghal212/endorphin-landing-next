@@ -24,7 +24,7 @@ export function GetAppLink({
   className,
   children,
 }: {
-  slug: string;
+  slug: string | null;
   src: string;
   className?: string;
   children: ReactNode;
@@ -51,7 +51,7 @@ export function StoreLinks() {
 }
 
 // QR + store buttons, for inside the sticky side card.
-export function AppPrompt({ slug, src, ticks }: { slug: string; src: string; ticks: string[] }) {
+export function AppPrompt({ slug, src, ticks }: { slug: string | null; src: string; ticks: string[] }) {
   return (
     <>
       <div className="or">Better on your phone</div>

@@ -8,7 +8,6 @@ import type { DiscoverHit } from '@/components/HeroSearchPanel';
 import LoginModal from '@/components/LoginModal';
 import { useClubOnboard } from '@/lib/use-club-onboard';
 import { useImgFallback } from '@/lib/img-fallback';
-import RaceCard from '@/components/RaceCard';
 import type { RaceCardData } from '@/lib/race-card-data';
 import { APP_STORE_URL, PLAY_STORE_URL } from '@/lib/store-links';
 import { Icon, appHref } from './[slug]/app-prompts';
@@ -163,7 +162,13 @@ function cityGroupId(g: CityGroup): string {
 // Event link mirrors page.tsx's eventHref. Races are standalone events with
 // no club, so they link to /running-events/{slug}; club events link under
 // their club. Null only for a club event missing its club slug.
-function eventHref(hit: DiscoverHit): string | null {
+// What a run card reads. Races from /events (RaceCardData) are mapped onto it.
+type RunHit = Pick<
+  DiscoverHit,
+  'kind' | 'id' | 'slug' | 'title' | 'imageUrl' | 'startTime' | 'locationName' | 'city' | 'distanceKm' | 'clubSlug' | 'clubName'
+>;
+
+function eventHref(hit: RunHit): string | null {
   if (hit.kind === 'race') return `/running-events/${hit.slug || hit.id}`;
   if (!hit.clubSlug) return null;
   return `/clubs/${hit.clubSlug}/events/${hit.slug || hit.id}`;
@@ -322,84 +327,6 @@ function EventRail({
       <div className={isOpen ? 'v1c-exp-grid' : 'v1c-exp-scroller v1c-exp-evlist'}>
         {hits.map((h) => (
           <EventCard key={h.id} hit={h} clubLogo={h.clubSlug ? clubLogos[h.clubSlug] : null} />
-        ))}
-      </div>
-    </section>
-  );
-}
-
-/**
- * Every upcoming race, in the rails' visual language.
- *
- * This replaces the old /running-events page body, which was a second full
- * design (cream ground, its own hero and ribbon) stacked under the dark
- * rails and read as two pages glued together. What had to survive was the
- * SEO, not the styling: the rails only show 12 races, and this grid is the
- * SSR'd link to all ~250 detail pages.
- *
- * Filtering hides cards with the `hidden` attribute rather than dropping
- * them from the tree, so every anchor stays in the served HTML whatever
- * chip is selected.
- */
-function AllRacesSection({ races }: { races: RaceCardData[] }) {
-  const [city, setCity] = useState<CityGroup | 'All'>('All');
-
-  const counts = useMemo(() => {
-    const m = new Map<CityGroup, number>();
-    for (const r of races) {
-      const g = cityGroupOf(r.locationName ?? null);
-      m.set(g, (m.get(g) ?? 0) + 1);
-    }
-    return m;
-  }, [races]);
-
-  const chips = useMemo(
-    () => CITY_GROUPS.filter((g) => (counts.get(g) ?? 0) > 0),
-    [counts],
-  );
-
-  return (
-    <section className="v1c-exp-rail">
-      <div className="v1c-exp-rail-head">
-        <h2 className="v1c-exp-rail-title">All upcoming races</h2>
-        <span className="v1c-exp-seeall" aria-hidden>
-          {races.length}
-        </span>
-      </div>
-
-      <div className="v1c-exp-citychips" role="group" aria-label="Filter races by city">
-        <button
-          type="button"
-          className={`v1c-exp-citychip ${city === 'All' ? 'is-active' : ''}`}
-          aria-pressed={city === 'All'}
-          onClick={() => setCity('All')}
-        >
-          All India <span className="v1c-exp-chipn">{races.length}</span>
-        </button>
-        {chips.map((g) => (
-          <button
-            key={g}
-            type="button"
-            className={`v1c-exp-citychip ${city === g ? 'is-active' : ''}`}
-            aria-pressed={city === g}
-            onClick={() => setCity(g)}
-          >
-            {g} <span className="v1c-exp-chipn">{counts.get(g)}</span>
-          </button>
-        ))}
-      </div>
-
-      {/* One scrolling row, not a grid: ~250 cards stacked into rows turned
-          the page into a wall. Every card is still in the DOM and SSR'd —
-          this is a horizontal scroller, NOT lazy-loaded infinite scroll,
-          which would drop most of the race links out of the served HTML. */}
-      <div className="v1c-exp-scroller v1c-exp-evlist">
-        {races.map((r) => (
-          <RaceCard
-            key={r.id}
-            r={r}
-            hidden={city !== 'All' && cityGroupOf(r.locationName ?? null) !== city}
-          />
         ))}
       </div>
     </section>
@@ -689,6 +616,7 @@ function ClubsSearchBar({
   includeRaces = false,
   baseCity = '',
   directory = false,
+  light = false,
 }: {
   filters: ClubSearchFilters;
   showFilters: boolean;
@@ -707,8 +635,10 @@ function ClubsSearchBar({
   includeRaces?: boolean;
   // The geo-derived default city; a city equal to this is not a user filter.
   baseCity?: string;
-  // The /clubs directory: club quick chips, light panel, club filters first.
+  // The /clubs directory: club quick chips, club filters first.
   directory?: boolean;
+  // Light filters panel, for the pages on the light design.
+  light?: boolean;
 }) {
   // City and date window live in the panel now, so they count toward the
   // badge — otherwise an active city filter would be invisible from the bar.
@@ -929,8 +859,8 @@ function ClubsSearchBar({
 
       <Dialog.Root open={showFilters} onOpenChange={(o) => (o ? onToggleFilters() : onCloseFilters())}>
         <Dialog.Portal>
-          <Dialog.Overlay className={`v1c-fmodal-overlay${directory ? ' cd-fmodal-overlay' : ''}`} />
-          <Dialog.Content className={`v1c-fmodal${directory ? ' cd-fmodal' : ''}`} aria-describedby={undefined}>
+          <Dialog.Overlay className={`v1c-fmodal-overlay${light ? ' cd-fmodal-overlay' : ''}`} />
+          <Dialog.Content className={`v1c-fmodal${light ? ' cd-fmodal' : ''}`} aria-describedby={undefined}>
             <header className="v1c-fmodal-head">
               <Dialog.Title className="v1c-fmodal-title">
                 Filters{activeFilterCount ? <span className="v1c-fmodal-count">{activeFilterCount}</span> : null}
@@ -1063,10 +993,13 @@ function DirRunCard({
   hit,
   clubLogo,
   hidden,
+  note,
 }: {
-  hit: DiscoverHit;
+  hit: RunHit;
   clubLogo?: string | null;
   hidden?: boolean;
+  // A second meta line (a race's distances and price).
+  note?: string;
 }) {
   const { isFailed, imgProps } = useImgFallback();
   const href = eventHref(hit);
@@ -1082,6 +1015,8 @@ function DirRunCard({
     place,
     hit.distanceKm != null ? `${hit.distanceKm}K` : '',
   ].filter(Boolean).join(' · ');
+  // Race banners are landscape, club flyers are posters.
+  const cls = hit.kind === 'race' ? 'cd-run is-wide' : 'cd-run';
 
   const inner = (
     <>
@@ -1117,27 +1052,38 @@ function DirRunCard({
           <span className="cd-sr">{fmtRunDay(hit.startTime)} · </span>
           {meta}
         </span>
+        {note && <span className="cd-run-meta">{note}</span>}
       </span>
     </>
   );
 
   return href ? (
-    <Link href={href} className="cd-run" hidden={hidden}>{inner}</Link>
+    <Link href={href} className={cls} hidden={hidden}>{inner}</Link>
   ) : (
-    <div className="cd-run" hidden={hidden}>{inner}</div>
+    <div className={cls} hidden={hidden}>{inner}</div>
   );
 }
 
 // The app prompt that sits in the club grid like one more (wider) card.
-function DirAppTile() {
+function DirAppTile({ races = false }: { races?: boolean }) {
+  const src = races ? 'events_tile' : 'clubs_tile';
   return (
     <div className="cd-tile" id="get-app">
       <div className="cd-tile-copy">
-        <h3>
-          The run is at 6 am. <b>The reminder is in the app.</b>
-        </h3>
-        <p>Join a club here, then get its runs, chat and reminders on your phone.</p>
-        <a className="btn btn-primary only-mobile" href={appHref(null, 'clubs_tile')} rel="nofollow">
+        {races ? (
+          <>
+            <h3>Race day is weeks away. <b>The training starts in the app.</b></h3>
+            <p>Track every run, see your fastest 5K and 10K, and find a club to train with.</p>
+          </>
+        ) : (
+          <>
+            <h3>
+              The run is at 6 am. <b>The reminder is in the app.</b>
+            </h3>
+            <p>Join a club here, then get its runs, chat and reminders on your phone.</p>
+          </>
+        )}
+        <a className="btn btn-primary only-mobile" href={appHref(null, src)} rel="nofollow">
           <Icon id="i-phone" />Get the app
         </a>
         <div className="only-desktop">
@@ -1152,14 +1098,25 @@ function DirAppTile() {
         </div>
       </div>
       <div className="qr only-desktop">
-        <AppQr src="clubs_tile_qr" />
+        <AppQr src={`${src}_qr`} />
         <small>Scan to install</small>
       </div>
     </div>
   );
 }
 
-function DirClubsByCity({ clubs, startCity }: { clubs: DiscoverHit[]; startCity: CityGroup }) {
+function DirClubsByCity({
+  clubs,
+  startCity,
+  heading,
+  tile = true,
+}: {
+  clubs: DiscoverHit[];
+  startCity: CityGroup;
+  heading?: ReactNode;
+  // The app prompt card. Off where the page already has one.
+  tile?: boolean;
+}) {
   const [active, setActive] = useState<CityGroup>(startCity);
   const [showAll, setShowAll] = useState(false);
 
@@ -1177,7 +1134,7 @@ function DirClubsByCity({ clubs, startCity }: { clubs: DiscoverHit[]; startCity:
 
   return (
     <section className="sec" id="clubs">
-      <h2>Pick your <span className="hl">city</span></h2>
+      <h2>{heading ?? <>Pick your <span className="hl">city</span></>}</h2>
       <div className="cd-chips" role="tablist" aria-label="Run clubs by city">
         {CITY_GROUPS.map((g) => (
           <button
@@ -1215,7 +1172,7 @@ function DirClubsByCity({ clubs, startCity }: { clubs: DiscoverHit[]; startCity:
             {clubsIn.length ? (
               <div className="cd-clubs">
                 {clubsIn.slice(0, DIR_CLUBS_SHOWN).map((c) => <DirClubCard key={c.id} c={c} />)}
-                {isActive && <DirAppTile />}
+                {isActive && tile && <DirAppTile />}
                 {clubsIn.slice(DIR_CLUBS_SHOWN).map((c) => (
                   <DirClubCard key={c.id} c={c} hidden={!(isActive && showAll)} />
                 ))}
@@ -1243,6 +1200,91 @@ function DirClubsByCity({ clubs, startCity }: { clubs: DiscoverHit[]; startCity:
               Run clubs in {active}<Icon id="i-arrow-right" />
             </Link>
           )}
+        </div>
+      )}
+    </section>
+  );
+}
+
+const DIR_RACES_SHOWN = 6;
+
+function raceHit(r: RaceCardData): RunHit {
+  return {
+    kind: 'race', id: r.id, slug: r.slug ?? null, title: r.title,
+    imageUrl: r.imageUrl ?? null, startTime: r.startTime, locationName: r.locationName ?? null,
+    city: null, distanceKm: null, clubSlug: null, clubName: null,
+  };
+}
+
+// "5K / 10K / HM · ₹799"
+function raceNote(r: RaceCardData): string {
+  const cats = (r.distanceCategories ?? []).map((c) => (c.categoryName || '').trim()).filter(Boolean);
+  const dist = cats.length > 3 ? `${cats.slice(0, 3).join(' / ')} +${cats.length - 3}` : cats.join(' / ');
+  const price = r.priceMin == null ? '' : r.priceMin === 0 ? 'Free' : `₹${r.priceMin.toLocaleString('en-IN')}`;
+  return [dist, price].filter(Boolean).join(' · ');
+}
+
+/**
+ * Every upcoming race, filtered by city.
+ *
+ * All of them are in the served HTML (the ones not shown carry `hidden`):
+ * this grid is the crawl path to every /running-events/{slug} page, so it
+ * must not lazy-load or drop cards.
+ */
+function DirRaces({ races }: { races: RaceCardData[] }) {
+  const counts = useMemo(() => {
+    const m = new Map<CityGroup, number>();
+    for (const r of races) {
+      const g = cityGroupOf(r.locationName ?? null);
+      m.set(g, (m.get(g) ?? 0) + 1);
+    }
+    return m;
+  }, [races]);
+  // Opens on all of India: a city with two races would look empty.
+  const [city, setCity] = useState<CityGroup | 'All'>('All');
+  const [showAll, setShowAll] = useState(false);
+
+  const inCity = (r: RaceCardData) => city === 'All' || cityGroupOf(r.locationName ?? null) === city;
+  const matching = races.filter(inCity);
+  // The first few sit above the app prompt, the rest below it.
+  const top = new Set(matching.slice(0, DIR_RACES_SHOWN).map((r) => r.id));
+  const tabs: (CityGroup | 'All')[] = ['All', ...CITY_GROUPS.filter((g) => (counts.get(g) ?? 0) > 0)];
+  const where = city === 'All' ? '' : city === 'Others' ? ' in other cities' : ` in ${city}`;
+
+  return (
+    <section className="sec" id="races">
+      <h2>Races coming <span className="hl">up</span></h2>
+      <div className="cd-chips" role="group" aria-label="Filter races by city">
+        {tabs.map((g) => (
+          <button
+            key={g}
+            type="button"
+            className="cd-chip"
+            aria-pressed={city === g}
+            onClick={() => {
+              setCity(g);
+              setShowAll(false);
+            }}
+          >
+            {g === 'All' ? 'All India' : g}
+            <span>{g === 'All' ? races.length : counts.get(g)}</span>
+          </button>
+        ))}
+      </div>
+      <div className="cd-runs">
+        {races.filter((r) => top.has(r.id)).map((r) => (
+          <DirRunCard key={r.id} hit={raceHit(r)} note={raceNote(r)} />
+        ))}
+        <DirAppTile races />
+        {races.filter((r) => !top.has(r.id)).map((r) => (
+          <DirRunCard key={r.id} hit={raceHit(r)} note={raceNote(r)} hidden={!(showAll && inCity(r))} />
+        ))}
+      </div>
+      {matching.length > DIR_RACES_SHOWN && (
+        <div className="cd-more">
+          <button type="button" className="btn" aria-expanded={showAll} onClick={() => setShowAll((s) => !s)}>
+            {showAll ? 'Show fewer' : `See all ${matching.length} races${where}`}
+          </button>
         </div>
       )}
     </section>
@@ -1319,7 +1361,12 @@ function DirRuns({
 }
 
 function ClubsDirectory({
+  variant,
   clubs,
+  allRaces,
+  racesAround,
+  upcomingRaces,
+  searchRaces,
   eventsAround,
   aroundCity,
   eventsWeekend,
@@ -1334,7 +1381,13 @@ function ClubsDirectory({
   onClearSearch,
   onRetrySearch,
 }: {
+  // 'clubs' leads with the club directory, 'running-events' with the races.
+  variant: 'clubs' | 'running-events';
   clubs: DiscoverHit[];
+  allRaces: RaceCardData[];
+  racesAround: DiscoverHit[];
+  upcomingRaces: number;
+  searchRaces: DiscoverHit[];
   eventsAround: DiscoverHit[];
   aroundCity: string | null;
   eventsWeekend: DiscoverHit[];
@@ -1361,6 +1414,15 @@ function ClubsDirectory({
   // Open on the visitor's own city when it is one of the tabs.
   const geoGroup = cityGroupOf(geoCity);
   const startCity: CityGroup = geoGroup === 'Others' ? 'Delhi NCR' : geoGroup;
+  const races = variant === 'running-events';
+  // The soonest races near the visitor first, then the soonest anywhere.
+  const posters = races
+    ? [...racesAround, ...allRaces.map(raceHit)]
+        .filter((r, i, all) => r.imageUrl && !isFailed(r.imageUrl) && all.findIndex((x) => x.id === r.id) === i)
+        .slice(0, 3)
+    : [];
+  // The list's own count first, so the hero agrees with the city chips.
+  const raceCount = allRaces.length || upcomingRaces;
 
   // A club filter (kind of club, verified) only reaches the clubs query: the
   // API cannot filter runs by club tag. So with one on, keep only the runs
@@ -1376,26 +1438,56 @@ function ClubsDirectory({
       <nav className="crumbs" aria-label="Breadcrumb">
         <Link href="/">Home</Link>
         <span aria-hidden="true">/</span>
-        <span aria-current="page">Run clubs</span>
+        <span aria-current="page">{races ? 'Running events' : 'Run clubs'}</span>
       </nav>
 
       <section className="cd-hero">
         <div className="cd-hero-copy">
-          {weekendTotal > 0 && <span className="marker">{weekendTotal} club runs this weekend</span>}
-          <h1>Run clubs in <span className="sq">India</span></h1>
-          <p className="cd-lede">
-            {clubs.length} clubs across {cityCount} cities. Find one near you, see when it runs next, and show up.
-          </p>
+          {races ? (
+            <>
+              {raceCount > 0 && <span className="marker">{raceCount} races coming up</span>}
+              <h1>Running events in <span className="sq">India</span></h1>
+              <p className="cd-lede">
+                Marathons, half marathons, 10Ks and 5Ks, plus the club runs in between. Pick one, register, and
+                start training.
+              </p>
+            </>
+          ) : (
+            <>
+              {weekendTotal > 0 && <span className="marker">{weekendTotal} club runs this weekend</span>}
+              <h1>Run clubs in <span className="sq">India</span></h1>
+              <p className="cd-lede">
+                {clubs.length} clubs across {cityCount} cities. Find one near you, see when it runs next, and show up.
+              </p>
+            </>
+          )}
           {searchBar}
         </div>
-        <div className="cd-wall">
-          {wall.map((c) => (
+        {/* Races: the next three as a fan of posters. Clubs: the logo wall. */}
+        <div className={races ? 'cd-wall cd-posters' : 'cd-wall'}>
+          {posters.map((r) => (
+            <Link key={r.id} href={eventHref(r)!} className="cd-poster">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={r.imageUrl!} alt="" {...imgProps(r.imageUrl!)} />
+              <span className="cal" aria-hidden="true">
+                <em>{fmtIst(r.startTime, { weekday: 'short' })}</em>
+                <b>{fmtIst(r.startTime, { day: 'numeric' })}</b>
+                <span>{fmtIst(r.startTime, { month: 'short' })}</span>
+              </span>
+              <b>{r.title}</b>
+              <span>
+                <span className="cd-sr">{fmtRunDay(r.startTime)}, </span>
+                {r.locationName || r.city || 'India'}
+              </span>
+            </Link>
+          ))}
+          {!races && wall.map((c) => (
             <Link key={c.id} href={`/clubs/${c.slug}`} className="cd-sticker" aria-label={c.title}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={c.imageUrl!} alt="" {...imgProps(c.imageUrl!)} />
             </Link>
           ))}
-          {pinned && (
+          {!races && pinned && (
             <Link href={`/clubs/${pinned.slug}`} className="cd-pin">
               <span className="cd-pin-when">
                 {fmtRunDay(pinned.nextEvent!.startTime)}, {fmtTimeShort(pinned.nextEvent!.startTime)}
@@ -1411,7 +1503,7 @@ function ClubsDirectory({
       </section>
 
       {committedSearch ? (
-        <section className="cd-results" id="clubs">
+        <section className="cd-results" id={races ? 'races' : 'clubs'}>
           <div className="cd-runs-head">
             <h2>
               {searchStatus === 'fallback' ? 'Nothing matched' : 'Results'}
@@ -1437,7 +1529,16 @@ function ClubsDirectory({
           )}
           {searchStatus === 'ok' && (
             <>
-              {searchClubs.length > 0 && (
+              {searchRaces.length > 0 && (
+                <>
+                  <h3 className="cd-sub">Races</h3>
+                  <div className="cd-runs">
+                    {searchRaces.map((h) => <DirRunCard key={h.id} hit={h} />)}
+                  </div>
+                </>
+              )}
+              {/* /clubs answers with clubs first; here they follow the runs. */}
+              {!races && searchClubs.length > 0 && (
                 <>
                   <h3 className="cd-sub">Clubs</h3>
                   <div className="cd-clubs">
@@ -1455,14 +1556,37 @@ function ClubsDirectory({
                   </div>
                 </>
               )}
+              {races && searchClubs.length > 0 && (
+                <>
+                  <h3 className="cd-sub">Clubs</h3>
+                  <div className="cd-clubs">
+                    {searchClubs.map((c) => <DirClubCard key={c.id} c={c} />)}
+                  </div>
+                </>
+              )}
             </>
           )}
           <div className="cd-onboard-solo"><OnboardClubBanner /></div>
         </section>
       ) : (
         <div className="route">
-          <DirClubsByCity clubs={clubs} startCity={startCity} />
-          <DirRuns weekend={eventsWeekend} upcoming={eventsAround} aroundCity={aroundCity} clubLogos={clubLogos} />
+          {races ? (
+            <>
+              <DirRaces races={allRaces} />
+              <DirRuns weekend={eventsWeekend} upcoming={eventsAround} aroundCity={aroundCity} clubLogos={clubLogos} />
+              <DirClubsByCity
+                clubs={clubs}
+                startCity={startCity}
+                heading={<>Find a club to train <span className="hl">with</span></>}
+                tile={false}
+              />
+            </>
+          ) : (
+            <>
+              <DirClubsByCity clubs={clubs} startCity={startCity} />
+              <DirRuns weekend={eventsWeekend} upcoming={eventsAround} aroundCity={aroundCity} clubLogos={clubLogos} />
+            </>
+          )}
           <section className="sec"><OnboardClubBanner /></section>
         </div>
       )}
@@ -1809,15 +1933,22 @@ export default function ClubsView({
       includeRaces={includeRaces}
       baseCity={baseCity}
       directory={variant === 'clubs' && !cityName}
+      light={!cityName}
     />
   );
 
-  // The national /clubs page has its own (light) layout; the search state
-  // above is shared with it.
-  if (variant === 'clubs' && !cityName) {
+  // The national pages (/clubs, /running-events) have their own light
+  // layout; the search state above is shared with it. City pages keep the
+  // layout below.
+  if (!cityName) {
     return (
       <ClubsDirectory
+        variant={variant}
         clubs={clubs}
+        allRaces={allRaces}
+        racesAround={racesAround}
+        upcomingRaces={upcomingRaces}
+        searchRaces={searchRaces}
         eventsAround={eventsAround}
         aroundCity={aroundCity}
         eventsWeekend={eventsWeekend}
@@ -2072,18 +2203,13 @@ export default function ClubsView({
                       />
                     </>
                   );
-                  // /running-events closes with the full race grid — the
-                  // rails are a preview, this is every race and every link.
-                  const allRacesSection =
-                    allRaces.length > 0 ? <AllRacesSection key="all" races={allRaces} /> : null;
                   // City pages lead with the (compact, one-row) events rail so
                   // it isn't buried under the full club grid.
                   if (cityName) return <>{eventRails}{clubsRail}</>;
-                  return variant === 'clubs' ? (
-                    <>{clubsRail}{eventRails}</>
-                  ) : (
-                    <>{eventRails}{allRacesSection}{clubsRail}</>
-                  );
+                  // ponytail: only city pages reach this layout now (the national
+                  // pages return ClubsDirectory above); the non-city branches
+                  // left in it are dead and can go with the next cleanup here.
+                  return <>{clubsRail}{eventRails}</>;
                 })()}
               </div>
             </section>

@@ -1,5 +1,7 @@
 import type { Metadata } from 'next';
 import ClubsExperiencesPage from '../clubs/clubs-experiences-page';
+import '../clubs/[slug]/club-profile.css';
+import '../clubs/clubs-directory.css';
 import { API_BASE } from '@/lib/api';
 import { eventPath } from '@/lib/event-path';
 import { eventAttendance, safeEndDate } from '@/lib/event-schema';
@@ -92,7 +94,10 @@ async function getRaces(token: string | null): Promise<ApiEvent[]> {
     }
 
     const cutoff = Date.now() - 86400000;
+    // The API can return one event on two pages (rows shift while we page).
+    const seen = new Set<string>();
     return collected
+      .filter((e) => !seen.has(e.id) && seen.add(e.id))
       .filter((e) => e.startTime && new Date(e.startTime).getTime() >= cutoff)
       .sort((a, b) => new Date(a.startTime).getTime() - new Date(b.startTime).getTime());
   } catch {

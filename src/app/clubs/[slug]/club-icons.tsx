@@ -46,6 +46,10 @@ export function ClubIcons() {
           <circle fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" cx="18" cy="6" r="2.5" />
           <path fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" d="M8.5 18H15a3.5 3.5 0 0 0 0-7H9a3.5 3.5 0 0 1 0-7h6.5" />
         </symbol>
+        <symbol id="i-tag" viewBox="0 0 24 24">
+          <path fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" d="M11.2 3.5H5a1.5 1.5 0 0 0-1.5 1.5v6.2a2 2 0 0 0 .6 1.4l7.3 7.3a2 2 0 0 0 2.8 0l5.7-5.7a2 2 0 0 0 0-2.8l-7.3-7.3a2 2 0 0 0-1.4-.6Z" />
+          <circle fill="currentColor" cx="8" cy="8" r="1.3" />
+        </symbol>
         <symbol id="i-cal" viewBox="0 0 24 24">
           <rect fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" x="4" y="5.5" width="16" height="15" rx="3" />
           <path fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" d="M4 10.5h16M8.5 3.5v4M15.5 3.5v4" />

@@ -2,8 +2,7 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from 'react';
-import { createPortal } from 'react-dom';
+import { useCallback, useEffect, useRef, useState, useTransition } from 'react';
 import ReactMarkdown from 'react-markdown';
 import posthog from 'posthog-js';
 import LoginModal from '@/components/LoginModal';
@@ -16,6 +15,7 @@ import { eventPath, registrationClosed } from '@/lib/event-path';
 import { buildEventNarrative } from '@/lib/event-seo';
 import { useMyRegistrations } from '@/lib/runner-hooks';
 import type { DistanceCategory, Event } from '@/lib/api';
+import { AppPrompt, Finish, GetAppLink, Icon, appHref } from '@/app/clubs/[slug]/app-prompts';
 
 // Pin to IST so SSR (UTC) and client render identical text (avoids hydration
 // mismatch). Mirrors RaceDetailView.
@@ -43,13 +43,13 @@ function titleCase(s: string): string {
   return s.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
 }
 
-// ── tiny inline icons for the meta pills ──────────────────────────────────
-const I = {
-  cal: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="4" width="18" height="18" rx="2" /><path d="M16 2v4M8 2v4M3 10h18" /></svg>,
-  pin: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21 10c0 7-9 12-9 12s-9-5-9-12a9 9 0 0118 0z" /><circle cx="12" cy="10" r="3" /></svg>,
-  tag: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 01-2.83 0L2 12V2h10l8.59 8.59a2 2 0 010 2.82z" /><path d="M7 7h.01" /></svg>,
-  ppl: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M23 21v-2a4 4 0 00-3-3.87" /></svg>,
-};
+// Organiser markdown sits under this page's own h1 and section h2s, so its
+// top-level headings are rendered one level down.
+const MD = { h1: 'h3', h2: 'h3' } as const;
+
+function fmtIn(iso: string, opts: Intl.DateTimeFormatOptions) {
+  return new Date(iso).toLocaleString('en-GB', { ...opts, timeZone: IST });
+}
 
 export default function ExperienceDetailView({
   event,
@@ -61,15 +61,22 @@ export default function ExperienceDetailView({
   reminderIsSet: boolean;
 }) {
   const router = useRouter();
-  const rootRef = useRef<HTMLDivElement | null>(null);
-  const [mounted, setMounted] = useState(false);
   const [loginOpen, setLoginOpen] = useState(false);
+  // "About" is folded to a few lines with a Read more button. The whole text
+  // is always in the HTML (the fold is CSS), so search engines read all of it.
+  const aboutRef = useRef<HTMLDivElement | null>(null);
+  const [aboutOpen, setAboutOpen] = useState(false);
+  // null until measured; false = short enough to show whole, with no button.
+  const [aboutLong, setAboutLong] = useState<boolean | null>(null);
+  useEffect(() => {
+    const el = aboutRef.current;
+    // 40px of slack: folding away a line or two is not worth a button.
+    if (el) setAboutLong(el.scrollHeight > el.clientHeight + 40);
+  }, []);
   const [isFinalizingLogin, startLoginRefresh] = useTransition();
   const pendingInternalPathRef = useRef<string | null>(null);
   const pendingUrlRef = useRef<string | null>(null);
   const postLoginRef = useRef(false);
-
-  useEffect(() => setMounted(true), []);
 
   useEffect(() => {
     posthog.capture('experience_viewed', {
@@ -81,27 +88,11 @@ export default function ExperienceDetailView({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [event.id]);
 
-  // Reveal-on-scroll: toggle `.in` on `.rv` elements as they enter view.
-  useEffect(() => {
-    const root = rootRef.current;
-    if (!root) return;
-    const els = Array.from(root.querySelectorAll<HTMLElement>('.rv'));
-    if (typeof IntersectionObserver === 'undefined' ||
-        window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      els.forEach((el) => el.classList.add('in'));
-      return;
-    }
-    const io = new IntersectionObserver(
-      (entries) => entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }),
-      { rootMargin: '-8% 0px' },
-    );
-    els.forEach((el) => io.observe(el));
-    return () => io.disconnect();
-  }, []);
-
   const showCoupon = event.hasCoupon && event.couponDiscountPercent != null;
   const dateStr = fmtFullDate(event.startTime);
-  const timeStr = fmtTime(event.startTime);
+  // ponytail: exactly midnight is how a date-only event arrives, so no time is shown for it.
+  const rawTime = fmtTime(event.startTime);
+  const timeStr = /^12:00\s?am$/i.test(rawTime) ? '' : rawTime;
   const priceStr = fmtPrice(event.priceMin, event.currency) || 'Free';
   // "From"/"onwards" only make sense when ticket prices actually differ.
   const hasPriceRange = new Set(event.distanceCategories.map((d) => d.discountedPrice ?? d.price).filter((p) => p != null)).size > 1;
@@ -132,7 +123,7 @@ export default function ExperienceDetailView({
   const cta = couponCta(event);
   const heroCtaLabel = showCoupon && cta.intent === 'login'
     ? `Register at ${event.couponDiscountPercent}% off`
-    : 'Register →';
+    : 'Register';
 
   const handleRegisterClick = useCallback(
     (e: React.MouseEvent) => {
@@ -166,25 +157,25 @@ export default function ExperienceDetailView({
     }
   }, [isFinalizingLogin, router]);
 
-  // Shared Register control (hero + end CTA + sticky use variants of this).
-  const registerNode = (className: string) => {
+  // The Register control, used in the header, the side card and the phone bar.
+  const registerNode = (source: string) => {
     if (isAlreadyRegistered) {
       return (
-        <Link href={`/me/registrations/${myActiveRegistration!.id}`} className="exd-btn exd-btn-booked">
-          ✓ Show ticket
+        <Link href={`/me/registrations/${myActiveRegistration!.id}`} className="btn ev-booked">
+          <Icon id="i-check" />Show ticket
         </Link>
       );
     }
     if (event.eventSourceType === 'organizer' && registrationClosed(event)) {
-      return <span className={`${className} exd-btn-disabled`}>Registration closed</span>;
+      return <button type="button" className="btn" disabled>Registration closed</button>;
     }
     if (event.eventSourceType === 'organizer') {
       return (
         <Link
           href={eventPath(event, '/register')}
-          className={className}
+          className="btn btn-primary"
           onClick={(e) => {
-            posthog.capture('experience_register_clicked', { event_id: event.id, event_slug: event.slug, source: 'detail' });
+            posthog.capture('experience_register_clicked', { event_id: event.id, event_slug: event.slug, source });
             if (!isAuthed) {
               e.preventDefault();
               pendingInternalPathRef.current = eventPath(event, '/register');
@@ -192,22 +183,37 @@ export default function ExperienceDetailView({
             }
           }}
         >
-          Register →
+          Register
         </Link>
       );
     }
     if (event.registrationUrl) {
       return (
-        <a className={className} href={event.registrationUrl} target="_blank" rel="noopener noreferrer" onClick={handleRegisterClick}>
+        <a className="btn btn-primary" href={event.registrationUrl} target="_blank" rel="noopener noreferrer" onClick={handleRegisterClick}>
           {heroCtaLabel}
         </a>
       );
     }
-    return <span className={`${className} exd-btn-disabled`}>Registration TBD</span>;
+    return <button type="button" className="btn" disabled>Registration TBD</button>;
   };
 
+  const isExperience = event.category === 'experience';
+  const kind = isExperience ? 'experience' : 'run';
+  const venue = event.venueName || event.locationName;
+  const closes = event.registrationEndDate ? `Booking closes ${fmtFullDate(event.registrationEndDate)}` : null;
+  const booked = event.totalTicketsSold ?? 0;
+  // Up to four tiles; ones without a value are left out.
+  const facts = [
+    { icon: 'i-cal', value: fmtIn(event.startTime, { weekday: 'short', day: 'numeric', month: 'short' }), label: 'Date' },
+    { icon: 'i-shoe', value: timeStr, label: 'Start' },
+    { icon: 'i-tag', value: priceStr, label: hasPriceRange ? 'Entry from' : 'Entry' },
+    isAlreadyRegistered
+      ? { icon: 'i-check', value: "You're in", label: 'Registered' }
+      : { icon: 'i-people', value: booked > 0 ? booked.toLocaleString('en-IN') : '', label: 'Booked' },
+  ].filter((f) => f.value);
+
   return (
-    <div className="exd" ref={rootRef}>
+    <div className="club-profile">
       {showCoupon && (
         <CouponTopStrip
           couponCode={event.couponCode ?? null}
@@ -217,290 +223,289 @@ export default function ExperienceDetailView({
         />
       )}
 
-      {/* ═══ HERO ═══ */}
-      <section className="exd-section exd-hero">
-        <div className="exd-blob exd-blob-magenta exd-blob-1" aria-hidden />
-        <div className="exd-blob exd-blob-purple exd-blob-2" aria-hidden />
-        <div className="exd-wrap">
-          <div className="rv">
-            <span className="exd-eyebrow">{event.category === 'experience' ? 'Experience' : 'Run'}{event.eventType ? ` · ${titleCase(event.eventType)}` : ''}</span>
-            <h1 className="exd-title"><span className="chroma-i">{event.title}</span></h1>
+      <div className="wrap">
+        <nav className="crumbs" aria-label="Breadcrumb">
+          <Link href="/">Home</Link>
+          <span aria-hidden="true">/</span>
+          <Link href="/running-events">Running events</Link>
+          <span aria-hidden="true">/</span>
+          <span aria-current="page">{event.title}</span>
+        </nav>
+
+        <section className="ev-top">
+          <span className="pill">
+            {isExperience ? 'Experience' : 'Run'}
+            {event.eventType ? ` · ${titleCase(event.eventType)}` : ''}
+          </span>
+          <h1>{event.title}</h1>
+          <div className="sub-line">
+            <span className="marker">{[dateStr, timeStr].filter(Boolean).join(' · ')}</span>
             {event.organizerName && (
-              <p className="exd-byline">By <strong>{event.organizerName}</strong></p>
+              <span className="ev-host">
+                {event.organizerLogoUrl && (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={event.organizerLogoUrl} alt="" width={56} height={56} />
+                )}
+                <span>by <b>{event.organizerName}</b></span>
+              </span>
+            )}
+            {event.ngoName && (
+              <span className="ev-host"><span>Proceeds to <b>{event.ngoName}</b></span></span>
+            )}
+          </div>
+          <div className="actions">
+            {registerNode('detail')}
+            <ReminderButton
+              eventType="race"
+              eventId={event.id}
+              eventStartTime={event.startTime}
+              eventTitle={event.title}
+              initialIsSet={reminderIsSet}
+              isAuthed={isAuthed}
+            />
+            {closes && <span className="going">{closes}</span>}
+          </div>
+        </section>
+
+        {cover && (
+          // The whole banner, with a blurred copy of itself filling the sides.
+          <div className="ev-flyer rd-flyer">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img className="ev-flyer-bg" src={cover} alt="" aria-hidden="true" />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img className="ev-flyer-fg" src={cover} alt={event.title} fetchPriority="high" {...imgProps(cover)} />
+            <div className="cal" aria-hidden="true">
+              <em>{fmtIn(event.startTime, { weekday: 'short' })}</em>
+              <b>{fmtIn(event.startTime, { day: 'numeric' })}</b>
+              <span>{fmtIn(event.startTime, { month: 'short' })}</span>
+            </div>
+          </div>
+        )}
+        {gallery.length > 0 && (
+          <div className="rd-gallery">
+            {gallery.map((url) => (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img key={url} src={url} alt="" loading="lazy" {...imgProps(url)} />
+            ))}
+          </div>
+        )}
+
+        <div className="cols">
+          <div className="route">
+            <section className="sec">
+              <div className="stats" data-n={facts.length} aria-label="Event details">
+                {facts.map((f) => (
+                  <div className="stat" key={f.label}>
+                    <div className="stat-ic"><Icon id={f.icon} /></div>
+                    <div>
+                      <b>{f.value}</b>
+                      <span>{f.label}</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </section>
+
+            <section className="sec about rd-about">
+              <h2>About this <span className="hl">{kind}</span></h2>
+              <div
+                ref={aboutRef}
+                id="about-text"
+                className={`rd-prose${!aboutOpen && aboutLong !== false ? ' rd-fold' : ''}${aboutLong ? ' is-long' : ''}`}
+              >
+                <ReactMarkdown components={MD}>{buildEventNarrative(event)}</ReactMarkdown>
+              </div>
+              {aboutLong && (
+                <button
+                  type="button"
+                  className="btn btn-sm rd-more"
+                  aria-expanded={aboutOpen}
+                  aria-controls="about-text"
+                  onClick={() => {
+                    // Folding a long text back up would leave the reader far below it.
+                    if (aboutOpen) aboutRef.current?.closest('section')?.scrollIntoView({ block: 'start' });
+                    setAboutOpen((o) => !o);
+                  }}
+                >
+                  {aboutOpen ? 'Show less' : 'Read more'}
+                </button>
+              )}
+            </section>
+
+            {event.distanceCategories.length > 0 && (
+              <section className="sec hot">
+                {/* Runs sell distances, not "tickets". */}
+                <h2>
+                  {isExperience ? <>Pick your <span className="sq">ticket</span></> : <>Pick your <span className="sq">distance</span></>}
+                </h2>
+                <div className="rd-tix">
+                  {event.distanceCategories.map((d) => {
+                    const price = hasAnyPrice(event.distanceCategories)
+                      ? fmtPrice(d.discountedPrice ?? d.price, d.currency || event.currency)
+                      : null;
+                    const was =
+                      d.discountedPrice != null && d.price != null && d.price !== d.discountedPrice
+                        ? fmtPrice(d.price, d.currency || event.currency)
+                        : null;
+                    return (
+                      <div key={d.id} className="rd-tic">
+                        <b>{d.categoryName}</b>
+                        {(price || (d.inclusions && d.inclusions.length > 0)) && (
+                          <div className="rd-tic-stub">
+                            {price && <span className="rd-tic-price">{price}{was && <s>{was}</s>}</span>}
+                            {d.inclusions && d.inclusions.length > 0 && (
+                              <ul className="ticks">
+                                {d.inclusions.map((inc, i) => <li key={i}><Icon id="i-check" />{inc}</li>)}
+                              </ul>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </section>
             )}
 
-            <div className="exd-meta">
-              <span className="exd-pill">{I.cal}<b>{dateStr}</b> · {timeStr}</span>
-              {(event.venueName || event.locationName) && (
-                <span className="exd-pill">{I.pin}<b>{event.venueName || event.locationName}</b></span>
-              )}
-              <span className="exd-pill">{I.tag}{hasPriceRange && 'From '}<b>{priceStr}</b></span>
-              {event.ngoName && (
-                <span className="exd-pill">❤️&nbsp;Proceeds to <b>{event.ngoName}</b></span>
-              )}
-              {isAlreadyRegistered ? (
-                <span className="exd-pill">{I.ppl}<b>You&rsquo;re in</b></span>
-              ) : (event.totalTicketsSold ?? 0) > 0 ? (
-                <span className="exd-pill">{I.ppl}<b>{event.totalTicketsSold!.toLocaleString('en-IN')}</b> booked</span>
-              ) : null}
-            </div>
+            {venue && (
+              <section className="sec">
+                <h2>Where it <span className="hl">{isExperience ? 'happens' : 'starts'}</span></h2>
+                <div className="ev-where">
+                  <div className="stat-ic"><Icon id="i-pin" /></div>
+                  <div>
+                    <b>{venue}</b>
+                    {event.locationAddress && <span>{event.locationAddress}</span>}
+                  </div>
+                  {mapUrl && (
+                    <a className="btn btn-sm" href={mapUrl} target="_blank" rel="noopener noreferrer nofollow">Open in Maps</a>
+                  )}
+                </div>
+              </section>
+            )}
 
-            <div className="exd-cta-row">
-              {registerNode('exd-btn exd-btn-red')}
-              <ReminderButton
-                eventType="race"
-                eventId={event.id}
-                eventStartTime={event.startTime}
-                eventTitle={event.title}
-                initialIsSet={reminderIsSet}
-                isAuthed={isAuthed}
-              />
-              {event.registrationEndDate && (
-                <span className="exd-cta-meta">Booking closes {fmtFullDate(event.registrationEndDate)}</span>
-              )}
-            </div>
-          </div>
-
-          {cover && (
-            <div className="exd-cover rv">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={cover} alt={event.title} {...imgProps(cover)} />
-            </div>
-          )}
-          {gallery.length > 0 && (
-            <div className="exd-gallery rv">
-              {gallery.map((url) => (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img key={url} src={url} alt="" {...imgProps(url)} />
-              ))}
-            </div>
-          )}
-        </div>
-      </section>
-
-      {/* ═══ ABOUT ═══ */}
-      <section className="exd-section">
-        <div className="exd-wrap rv">
-          <div className="exd-section-h"><h2 className="exd-h2">About this {event.category === 'experience' ? 'experience' : 'run'}</h2></div>
-          <div className="exd-card">
-            <div className="exd-prose"><ReactMarkdown>{buildEventNarrative(event)}</ReactMarkdown></div>
-          </div>
-        </div>
-      </section>
-
-      {/* ═══ TICKETS / REGISTRATION ═══ */}
-      {event.distanceCategories.length > 0 && (
-        <section className="exd-section">
-          <div className="exd-wrap rv">
-            <div className="exd-section-h">
-              {/* Runs sell distances, not "tickets" — label them as
-                  Registration and list the distances (e.g. "3K / 6K"). */}
-              <h2 className="exd-h2">{event.category === 'experience' ? 'Tickets' : 'Distance'}</h2>
-              <span className="exd-section-meta">
-                {event.category === 'experience'
-                  ? `${event.distanceCategories.length} ${event.distanceCategories.length === 1 ? 'type' : 'types'}`
-                  : event.distanceCategories.map((d) => d.categoryName).join(' / ')}
-              </span>
-            </div>
-            <div className="exd-tickets">
-              {event.distanceCategories.map((d) => {
-                const price = hasAnyPrice(event.distanceCategories)
-                  ? fmtPrice(d.discountedPrice ?? d.price, d.currency || event.currency)
-                  : null;
-                const was =
-                  d.discountedPrice != null && d.price != null && d.price !== d.discountedPrice
-                    ? fmtPrice(d.price, d.currency || event.currency)
-                    : null;
-                return (
-                  <div key={d.id} className="exd-ticket">
-                    <div className="exd-ticket-name">{d.categoryName}</div>
-                    {price && (
-                      <div className="exd-ticket-price">{price}{was && <span className="exd-ticket-was">{was}</span>}</div>
-                    )}
-                    {d.inclusions && d.inclusions.length > 0 && (
-                      <div className="exd-ticket-incl">
-                        {d.inclusions.map((inc, i) => <span key={i} className="exd-incl-pill">{inc}</span>)}
-                      </div>
+            {event.ngoName && (
+              <section className="sec">
+                <h2>Where your money <span className="sq">goes</span></h2>
+                <div className="ev-club">
+                  {event.ngoLogoUrl ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img className="logo-sticker rd-logo" src={event.ngoLogoUrl} alt={`${event.ngoName} logo`} loading="lazy" />
+                  ) : (
+                    <em className="logo-sticker rd-logo" aria-hidden>{event.ngoName.charAt(0).toUpperCase()}</em>
+                  )}
+                  <div>
+                    <b>
+                      {event.donationPercent != null
+                        ? `${event.donationPercent}% of proceeds support ${event.ngoName}`
+                        : `Proceeds support ${event.ngoName}`}
+                    </b>
+                    {event.donationNoteMd && (
+                      <div className="rd-prose"><ReactMarkdown components={MD}>{event.donationNoteMd}</ReactMarkdown></div>
                     )}
                   </div>
-                );
-              })}
-            </div>
-          </div>
-        </section>
-      )}
-
-      {/* ═══ LOCATION ═══ */}
-      {(event.venueName || event.locationName) && (
-        <section className="exd-section">
-          <div className="exd-wrap rv">
-            <div className="exd-section-h"><h2 className="exd-h2">Where</h2></div>
-            <div className="exd-card">
-              <div className="exd-venue-name">{event.venueName || event.locationName}</div>
-              {event.locationAddress && <div className="exd-venue-addr">{event.locationAddress}</div>}
-              {mapUrl && (
-                <div style={{ marginTop: 16 }}>
-                  <a className="exd-btn exd-btn-ghost" href={mapUrl} target="_blank" rel="noopener noreferrer">Open in Google Maps ↗</a>
+                  {event.ngoUrl && (
+                    <a className="btn btn-sm" href={event.ngoUrl} target="_blank" rel="noopener noreferrer">Visit {event.ngoName}</a>
+                  )}
                 </div>
-              )}
-            </div>
-          </div>
-        </section>
-      )}
-
-      {/* ═══ WHERE YOUR MONEY GOES (charity) ═══ */}
-      {event.ngoName && (
-        <section className="exd-section">
-          <div className="exd-wrap rv">
-            <div className="exd-section-h"><h2 className="exd-h2">Where your money goes</h2></div>
-            <div className="exd-card exd-org">
-              <div
-                className="exd-org-av"
-                style={event.ngoLogoUrl ? { overflow: 'hidden', background: '#fff', padding: 6 } : undefined}
-              >
-                {event.ngoLogoUrl ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={event.ngoLogoUrl}
-                    alt={`${event.ngoName} logo`}
-                    style={{ width: '100%', height: '100%', objectFit: 'contain' }}
-                  />
-                ) : (
-                  event.ngoName.charAt(0).toUpperCase()
-                )}
-              </div>
-              <div style={{ flex: 1, minWidth: 0 }}>
-                <div className="exd-org-name">
-                  {event.donationPercent != null
-                    ? `${event.donationPercent}% of proceeds support ${event.ngoName}`
-                    : `Proceeds support ${event.ngoName}`}
-                </div>
-                {event.donationNoteMd && (
-                  <div className="exd-prose exd-org-meta"><ReactMarkdown>{event.donationNoteMd}</ReactMarkdown></div>
-                )}
-              </div>
-              {event.ngoUrl && (
-                <a className="exd-btn exd-btn-ghost" href={event.ngoUrl} target="_blank" rel="noopener noreferrer">Visit {event.ngoName} ↗</a>
-              )}
-            </div>
-          </div>
-        </section>
-      )}
-
-      {/* ═══ ORGANISER ═══ */}
-      {event.organizerName && (
-        <section className="exd-section">
-          <div className="exd-wrap rv">
-            <div className="exd-section-h"><h2 className="exd-h2">Organiser</h2></div>
-            <div className="exd-card exd-org">
-              <div
-                className="exd-org-av"
-                style={event.organizerLogoUrl ? { overflow: 'hidden', background: '#fff', padding: 6 } : undefined}
-              >
-                {event.organizerLogoUrl ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={event.organizerLogoUrl}
-                    alt={`${event.organizerName} logo`}
-                    style={{ width: '100%', height: '100%', objectFit: 'contain' }}
-                  />
-                ) : (
-                  event.organizerName.charAt(0).toUpperCase()
-                )}
-              </div>
-              <div style={{ flex: 1, minWidth: 0 }}>
-                <div className="exd-org-name">{event.organizerName}</div>
-                <div className="exd-org-meta">
-                  {event.organizerEmail && <a href={`mailto:${event.organizerEmail}`}>{event.organizerEmail}</a>}
-                  {event.organizerPhone && (<>{event.organizerEmail ? ' · ' : ''}<a href={`tel:${event.organizerPhone}`}>{event.organizerPhone}</a></>)}
-                </div>
-              </div>
-              {event.website && (
-                <a className="exd-btn exd-btn-ghost" href={event.website} target="_blank" rel="noopener noreferrer">Website ↗</a>
-              )}
-            </div>
-          </div>
-        </section>
-      )}
-
-      {/* ═══ TERMS / REFUND ═══ */}
-      {(event.refundPolicyMd || event.termsMd) && (
-        <section className="exd-section">
-          <div className="exd-wrap rv">
-            <div className="exd-card" style={{ paddingTop: 4, paddingBottom: 4 }}>
-              {event.refundPolicyMd && (
-                <details className="exd-disclosure">
-                  <summary><span>Refund policy</span><span className="exd-disclosure-icon" aria-hidden>+</span></summary>
-                  <div className="exd-prose exd-disclosure-body"><ReactMarkdown>{event.refundPolicyMd}</ReactMarkdown></div>
-                </details>
-              )}
-              {event.termsMd && (
-                <details className="exd-disclosure">
-                  <summary><span>Terms &amp; conditions</span><span className="exd-disclosure-icon" aria-hidden>+</span></summary>
-                  <div className="exd-prose exd-disclosure-body"><ReactMarkdown>{event.termsMd}</ReactMarkdown></div>
-                </details>
-              )}
-            </div>
-          </div>
-        </section>
-      )}
-
-      {/* ═══ END CTA ═══ */}
-      <section className="exd-end">
-        <div className="exd-blob exd-blob-red exd-blob-3" aria-hidden />
-        <div className="exd-wrap rv">
-          <h2>Save your <span className="chroma-i">spot.</span></h2>
-          <p>
-            {event.registrationEndDate
-              ? `Booking closes ${fmtFullDate(event.registrationEndDate)}.`
-              : 'Limited tickets — grab yours now.'}
-          </p>
-          <div className="exd-cta-row">{registerNode('exd-btn exd-btn-red')}</div>
-        </div>
-      </section>
-
-      {/* ═══ MOBILE STICKY BAR (portaled to body) ═══ */}
-      {mounted &&
-        createPortal(
-          <div className="exd-sticky-bar">
-            <div>
-              <div className="exd-sticky-price">{priceStr}{hasPriceRange && <small> onwards</small>}</div>
-              {event.registrationEndDate ? (
-                <div className="exd-sticky-deadline">
-                  Closes {new Date(event.registrationEndDate).toLocaleString('en-GB', { day: 'numeric', month: 'short', timeZone: IST })}
-                </div>
-              ) : (event.venueName || event.locationName) ? (
-                <div className="exd-sticky-deadline">{event.venueName || event.locationName}</div>
-              ) : null}
-            </div>
-            {isAlreadyRegistered ? (
-              <Link className="exd-sticky-cta" href={`/me/registrations/${myActiveRegistration!.id}`}>✓ Show ticket</Link>
-            ) : event.eventSourceType === 'organizer' && registrationClosed(event) ? (
-              <span className="exd-sticky-cta exd-sticky-cta-disabled">Registration closed</span>
-            ) : event.eventSourceType === 'organizer' ? (
-              <Link
-                className="exd-sticky-cta"
-                href={eventPath(event, '/register')}
-                onClick={(e) => {
-                  if (!isAuthed) {
-                    e.preventDefault();
-                    pendingInternalPathRef.current = eventPath(event, '/register');
-                    setLoginOpen(true);
-                  }
-                }}
-              >
-                Register →
-              </Link>
-            ) : event.registrationUrl ? (
-              <a className="exd-sticky-cta" href={event.registrationUrl} target="_blank" rel="noopener noreferrer" onClick={handleRegisterClick}>
-                {heroCtaLabel}
-              </a>
-            ) : (
-              <span className="exd-sticky-cta exd-sticky-cta-disabled">Registration TBD</span>
+              </section>
             )}
-          </div>,
-          document.body,
-        )}
+
+            {event.organizerName && (
+              <section className="sec">
+                <h2>Organised <span className="hl">by</span></h2>
+                <div className="ev-club">
+                  {event.organizerLogoUrl ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img className="logo-sticker rd-logo" src={event.organizerLogoUrl} alt={`${event.organizerName} logo`} loading="lazy" />
+                  ) : (
+                    <em className="logo-sticker rd-logo" aria-hidden>{event.organizerName.charAt(0).toUpperCase()}</em>
+                  )}
+                  <div>
+                    <b>{event.organizerName}</b>
+                    {(event.organizerEmail || event.organizerPhone) && (
+                      <span className="rd-contact">
+                        {event.organizerEmail && <a href={`mailto:${event.organizerEmail}`}>{event.organizerEmail}</a>}
+                        {event.organizerPhone && (<>{event.organizerEmail ? ' · ' : ''}<a href={`tel:${event.organizerPhone}`}>{event.organizerPhone}</a></>)}
+                      </span>
+                    )}
+                  </div>
+                  {event.website && (
+                    <a className="btn btn-sm" href={event.website} target="_blank" rel="noopener noreferrer">Website</a>
+                  )}
+                </div>
+              </section>
+            )}
+
+            {(event.refundPolicyMd || event.termsMd) && (
+              <section className="sec">
+                <h2>Good to <span className="sq">know</span></h2>
+                <div className="faq rd-faq">
+                  {event.refundPolicyMd && (
+                    <details>
+                      <summary>Refund policy</summary>
+                      <div className="rd-prose"><ReactMarkdown components={MD}>{event.refundPolicyMd}</ReactMarkdown></div>
+                    </details>
+                  )}
+                  {event.termsMd && (
+                    <details>
+                      <summary>Terms &amp; conditions</summary>
+                      <div className="rd-prose"><ReactMarkdown components={MD}>{event.termsMd}</ReactMarkdown></div>
+                    </details>
+                  )}
+                </div>
+              </section>
+            )}
+
+            <section className="sec hot">
+              <div className="chat ev-app">
+                <div>
+                  <h3>Signed up? Now train for it.<br /><b>Track every run in the app.</b></h3>
+                  <p>Log your runs, watch your 5K and 10K times drop, and find a club to train with before race day.</p>
+                  <GetAppLink slug={null} src="race_teaser" className="btn btn-primary">
+                    <Icon id="i-phone" />Get the app
+                  </GetAppLink>
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <aside className="side" id="get-app">
+            <div className="card">
+              <div className="when">
+                <i />
+                {[fmtIn(event.startTime, { weekday: 'short', day: 'numeric', month: 'short' }), timeStr].filter(Boolean).join(', ')}
+              </div>
+              <h3>{event.title}</h3>
+              <p className="where">{venue || 'Venue to be announced'}</p>
+              <p className="rd-price">{hasPriceRange && 'From '}<b>{priceStr}</b></p>
+              {registerNode('side')}
+              <p className="fine">{closes ?? (event.organizerName ? `Organised by ${event.organizerName}` : 'Limited spots')}</p>
+              <AppPrompt
+                slug={null}
+                src="race_side_qr"
+                ticks={['Track every run', 'Your fastest 5K and 10K', 'Clubs to train with']}
+              />
+            </div>
+          </aside>
+        </div>
+
+        <Finish src="race_finish_qr" />
+      </div>
+
+      <div className="mbar rd-mbar">
+        <div>
+          <b>{priceStr}{hasPriceRange && <small> onwards</small>}</b>
+          {event.registrationEndDate ? (
+            <span>Closes {fmtIn(event.registrationEndDate, { day: 'numeric', month: 'short' })}</span>
+          ) : venue ? (
+            <span>{venue}</span>
+          ) : null}
+        </div>
+        {registerNode('bar')}
+        <a className="btn btn-jet" href={appHref(null, 'race_bar')} rel="nofollow" aria-label="Get the Endorfin app">
+          <Icon id="i-phone" />
+        </a>
+      </div>
 
       <LoginModal
         open={loginOpen || isFinalizingLogin}

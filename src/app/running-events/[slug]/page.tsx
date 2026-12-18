@@ -10,6 +10,10 @@ import { eventAttendance, safeEndDate } from '@/lib/event-schema';
 import { extractCity } from '@/lib/cities';
 import { RunnerProviders } from './register/_components/runner-providers';
 import ExperienceDetailView from './ExperienceDetailView';
+import { ClubIcons } from '@/app/clubs/[slug]/club-icons';
+// Same light design as the club pages; race-only pieces in experience-detail.css.
+import '@/app/clubs/[slug]/club-profile.css';
+import '@/app/clubs/[slug]/events/[eventSlug]/event-detail.css';
 import './experience-detail.css';
 import {
   buildEventTitle,
@@ -210,7 +214,11 @@ export default async function RaceDetailPage({ params }: PageProps) {
   };
 
   return (
-    <main id="main-content" className="overflow-x-hidden">
+    // overflow-x-clip, not -hidden: hidden would turn <main> into a scroll
+    // container and stop the side card from sticking. The bottom padding on
+    // small screens keeps the footer clear of the fixed bar.
+    <main id="main-content" className="overflow-x-clip max-[960px]:pb-[76px]">
+      <ClubIcons />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{

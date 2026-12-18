@@ -358,9 +358,9 @@ export default async function ClubsExperiencesPage({
   const eventsJsonLd = buildEventsJsonLd([...racesAround, ...eventsAround, ...eventsWeekend]);
   const breadcrumbJsonLd = buildBreadcrumbJsonLd(variant);
 
-  // /clubs wears the club page's light design (.club-profile);
-  // /running-events keeps the dark rails.
-  const isDirectory = variant === 'clubs';
+  // Both pages wear the club page's light design (.club-profile). The app
+  // link's `src` says which page sent the install.
+  const src = variant === 'clubs' ? 'clubs' : 'events';
   const view = (
     <ClubsView
       clubs={clubs}
@@ -378,13 +378,9 @@ export default async function ClubsExperiencesPage({
 
   return (
     // overflow-x: clip (not hidden) — `hidden` makes <main> a scroll container,
-    // which breaks `position: sticky` on the search dock inside. The bottom
-    // padding on /clubs clears its fixed phone bar.
-    <main
-      id="main-content"
-      className={isDirectory ? 'max-[960px]:pb-[76px]' : undefined}
-      style={{ overflowX: 'clip' }}
-    >
+    // which breaks `position: sticky` inside. The bottom padding clears the
+    // fixed phone bar.
+    <main id="main-content" className="max-[960px]:pb-[76px]" style={{ overflowX: 'clip' }}>
       {jsonLd && (
         <script
           type="application/ld+json"
@@ -402,23 +398,23 @@ export default async function ClubsExperiencesPage({
         />
       )}
       <Header />
-      {isDirectory ? (
-        <div className="club-profile">
-          <ClubIcons />
-          {view}
-          <div className="wrap cd-finish">
-            <Finish src="clubs_finish_qr" />
-          </div>
-          <div className="mbar">
-            <a className="btn" href="#clubs">Find a club</a>
-            <a className="btn btn-jet" href={appHref(null, 'clubs_bar')} rel="nofollow">
-              <Icon id="i-phone" />Get the app
-            </a>
-          </div>
+      <div className="club-profile">
+        <ClubIcons />
+        {view}
+        <div className="wrap cd-finish">
+          <Finish src={`${src}_finish_qr`} />
         </div>
-      ) : (
-        <div className="v1-clubs-page">{view}</div>
-      )}
+        <div className="mbar">
+          {variant === 'clubs' ? (
+            <a className="btn" href="#clubs">Find a club</a>
+          ) : (
+            <a className="btn" href="#races">Find a race</a>
+          )}
+          <a className="btn btn-jet" href={appHref(null, `${src}_bar`)} rel="nofollow">
+            <Icon id="i-phone" />Get the app
+          </a>
+        </div>
+      </div>
       <Footer />
     </main>
   );
