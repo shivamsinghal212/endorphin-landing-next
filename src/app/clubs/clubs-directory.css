@@ -476,10 +476,13 @@
    ponytail: cropped to 16:9, which most banners already are. Go back to a
    blurred backdrop behind a contained image if odd-shaped covers look cut. */
 .club-profile .cd-run.is-wide .cd-run-media { aspect-ratio: 16 / 9; }
-/* A race without a banner shows its name, clear of the date sticker. */
-.club-profile .cd-run.is-wide .cd-run-blank { padding: 16px 16px 16px 72px; }
-.club-profile .cd-run.is-wide .cal { top: 10px; left: 10px; width: 50px; }
-.club-profile .cd-run.is-wide .cal b { font-size: 19px; }
+/* A race without a banner shows its name. */
+.club-profile .cd-run.is-wide .cd-run-blank { padding: 16px; }
+/* The date, as text: a sticker on these busy banners gets lost. */
+.club-profile .cd-run-date {
+  font-size: 12.5px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase;
+  color: var(--red);
+}
 /* The app prompt keeps two columns in the two-column phone grid too. */
 .club-profile .cd-runs .cd-tile { grid-column: span 2; }
 

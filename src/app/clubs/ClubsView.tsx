@@ -1009,14 +1009,18 @@ function DirRunCard({
   const loc = hit.locationName || '';
   const city = hit.city || '';
   const place = loc && city && !loc.toLowerCase().includes(city.toLowerCase()) ? `${loc}, ${city}` : loc || city;
+  // ponytail: exactly midnight is how a date-only event arrives, so no time is shown for it.
+  const clock = /^12:00\s?am$/i.test(time) ? '' : time;
+  // Race banners are landscape and full of their own text, so a date sticker
+  // on top gets lost and hides the banner. Races carry the date as a line of
+  // text instead; club flyers (posters) keep the sticker.
+  const wide = hit.kind === 'race';
   const meta = [
-    // ponytail: exactly midnight is how a date-only event arrives, so no time is shown for it.
-    /^12:00\s?am$/i.test(time) ? '' : time,
+    wide ? '' : clock,
     place,
     hit.distanceKm != null ? `${hit.distanceKm}K` : '',
   ].filter(Boolean).join(' · ');
-  // Race banners are landscape, club flyers are posters.
-  const cls = hit.kind === 'race' ? 'cd-run is-wide' : 'cd-run';
+  const cls = wide ? 'cd-run is-wide' : 'cd-run';
 
   const inner = (
     <>
@@ -1027,7 +1031,7 @@ function DirRunCard({
         ) : (
           <span className="cd-run-blank" aria-hidden>{hit.title}</span>
         )}
-        {hit.startTime && (
+        {hit.startTime && !wide && (
           <span className="cal" aria-hidden="true">
             <em>{fmtIst(hit.startTime, { weekday: 'short' })}</em>
             <b>{fmtIst(hit.startTime, { day: 'numeric' })}</b>
@@ -1036,6 +1040,9 @@ function DirRunCard({
         )}
       </span>
       <span className="cd-run-body">
+        {wide && hit.startTime && (
+          <span className="cd-run-date">{[fmtRunDay(hit.startTime), clock].filter(Boolean).join(' · ')}</span>
+        )}
         {club && (
           <span className="cd-run-club">
             {clubLogo ? (
@@ -1049,7 +1056,7 @@ function DirRunCard({
         )}
         <h3>{hit.title}</h3>
         <span className="cd-run-meta">
-          <span className="cd-sr">{fmtRunDay(hit.startTime)} · </span>
+          {!wide && <span className="cd-sr">{fmtRunDay(hit.startTime)} · </span>}
           {meta}
         </span>
         {note && <span className="cd-run-meta">{note}</span>}
