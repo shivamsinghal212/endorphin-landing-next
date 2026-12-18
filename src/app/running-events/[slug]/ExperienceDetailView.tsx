@@ -274,11 +274,6 @@ export default function ExperienceDetailView({
             <img className="ev-flyer-bg" src={cover} alt="" aria-hidden="true" />
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img className="ev-flyer-fg" src={cover} alt={event.title} fetchPriority="high" {...imgProps(cover)} />
-            <div className="cal" aria-hidden="true">
-              <em>{fmtIn(event.startTime, { weekday: 'short' })}</em>
-              <b>{fmtIn(event.startTime, { day: 'numeric' })}</b>
-              <span>{fmtIn(event.startTime, { month: 'short' })}</span>
-            </div>
           </div>
         )}
         {gallery.length > 0 && (
