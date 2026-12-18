@@ -809,7 +809,7 @@ function About({ club }: { club: Club }) {
   return (
     <section className="sec about">
       <h2>
-        About the <span className="sq">club</span>
+        About the <span className="hl">club</span>
         {club.establishedYear && <small>Since {club.establishedYear}</small>}
       </h2>
       {paragraphs.map((p, i) => <p key={i}>{p}</p>)}
@@ -938,7 +938,7 @@ function CommentsSay({ events }: { events: ClubEvent[] }) {
 
   return (
     <section className="sec">
-      <h2>What people are <span className="sq">saying</span></h2>
+      <h2>What people are <span className="hl">saying</span></h2>
       <div className="says">
         {quotes.map((q, i) => (
           <blockquote className="say" key={i}>
@@ -1013,7 +1013,7 @@ function BrandsStrip({ collaborations }: { collaborations: Club['collaborations'
 function LedBy({ admins }: { admins: ClubAdminPerson[] }) {
   return (
     <section className="sec">
-      <h2>Led <span className="sq">by</span></h2>
+      <h2>Led <span className="hl">by</span></h2>
       <div className="leds">
         {admins.map((admin, i) => (
           <div className="led" key={i}>

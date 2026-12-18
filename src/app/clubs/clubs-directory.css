@@ -1,0 +1,481 @@
+/* ─── /clubs directory ───
+   The national club list, in the club page's design. Everything here builds
+   on club-profile.css (tokens, .wrap, .btn, .route/.sec, .sq, .cal, .qr,
+   .finish, .mbar) and lives under the same .club-profile root. Markup is in
+   ClubsView.tsx (the Dir* components). The search bar and the "list your
+   club" form are the existing shared components, restyled here for a light
+   page: their own rules in globals.css are scoped to .v1-clubs-page. */
+
+.club-profile .cd-sr {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip-path: inset(50%); white-space: nowrap;
+}
+
+/* ─── Hero ─── */
+.club-profile .cd-hero {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 24px 48px;
+  padding: 26px 0 56px;
+}
+.club-profile .cd-hero-copy {
+  flex: 1 1 440px; min-width: 0;
+  display: flex; flex-direction: column; align-items: flex-start; gap: 18px;
+}
+.club-profile .cd-hero h1 {
+  font-size: clamp(38px, 6vw, 60px); line-height: 1.06; letter-spacing: -0.035em;
+  margin: 0;
+}
+.club-profile .cd-lede { font-size: 17px; color: var(--ink-2); max-width: 44ch; }
+
+/* Search (ClubsSearchBar) */
+.club-profile .v1c-search { width: 100%; max-width: 520px; display: flex; flex-direction: column; gap: 12px; }
+.club-profile .v1c-search-bar {
+  display: flex; align-items: center; gap: 10px;
+  padding: 6px 6px 6px 20px;
+  background: var(--card);
+  border: 1.5px solid var(--ink); border-radius: 999px;
+  box-shadow: 0 3px 0 var(--ink);
+}
+.club-profile .v1c-search-bar:focus-within { border-color: var(--red); box-shadow: 0 3px 0 var(--red-deep); }
+.club-profile .v1c-search-field { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; }
+.club-profile .v1c-search-ic { display: flex; color: var(--ink-2); }
+.club-profile .v1c-search-input {
+  flex: 1; min-width: 0;
+  border: 0; background: transparent;
+  font: inherit; font-weight: 500; color: var(--ink);
+  padding: 10px 0;
+}
+.club-profile .v1c-search-input:focus-visible { outline: 0; }
+.club-profile .v1c-search-input::placeholder { color: var(--ink-2); font-weight: 400; }
+.club-profile .v1c-search-submit {
+  width: 44px; height: 44px; flex: none;
+  display: grid; place-items: center;
+  border-radius: 50%;
+  background: var(--red); color: #fff;
+  transition: transform 0.12s;
+}
+.club-profile .v1c-search-submit:hover { transform: translateX(2px); }
+.club-profile .v1c-search-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.club-profile .v1c-search-chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 13px; font-weight: 500;
+  padding: 11px 16px;
+  background: var(--card);
+  border: 1px solid var(--line-strong); border-radius: 999px;
+}
+.club-profile .v1c-search-chip:hover { border-color: var(--ink); }
+.club-profile .v1c-search-chip.is-active { background: var(--ink); border-color: var(--ink); color: #fff; }
+
+/* Sticker wall: the seven biggest clubs' logos, plus one real next run. */
+.club-profile .cd-wall { position: relative; flex: none; width: 460px; height: 380px; }
+.club-profile .cd-sticker {
+  position: absolute; display: block;
+  transition: transform 0.25s;
+}
+.club-profile .cd-sticker img {
+  width: 100%; height: 100%; object-fit: cover;
+  border-radius: 22px; background: #0A0A0A;
+  border: 4px solid #fff;
+  box-shadow: 0 8px 22px rgba(10, 10, 10, 0.16);
+}
+.club-profile .cd-sticker:hover { transform: rotate(0deg) scale(1.05); z-index: 2; }
+.club-profile .cd-sticker:nth-child(1) { left: 150px; top: 106px; width: 136px; height: 136px; transform: rotate(-4deg); z-index: 1; }
+.club-profile .cd-sticker:nth-child(1) img { border-radius: 30px; border-width: 5px; box-shadow: 0 12px 30px rgba(10, 10, 10, 0.2); }
+.club-profile .cd-sticker:nth-child(2) { left: 16px; top: 44px; width: 104px; height: 104px; transform: rotate(6deg); }
+.club-profile .cd-sticker:nth-child(3) { left: 318px; top: 22px; width: 98px; height: 98px; transform: rotate(-7deg); }
+.club-profile .cd-sticker:nth-child(4) { left: 330px; top: 164px; width: 90px; height: 90px; transform: rotate(8deg); }
+.club-profile .cd-sticker:nth-child(5) { left: 26px; top: 196px; width: 94px; height: 94px; transform: rotate(-8deg); }
+.club-profile .cd-sticker:nth-child(6) { left: 176px; top: 0; width: 84px; height: 84px; transform: rotate(3deg); }
+.club-profile .cd-sticker:nth-child(7) { left: 118px; top: 276px; width: 84px; height: 84px; transform: rotate(5deg); }
+.club-profile .cd-pin {
+  position: absolute; left: 226px; top: 290px; width: 234px; z-index: 1;
+  display: flex; flex-direction: column;
+  padding: 12px 14px;
+  background: var(--card);
+  border: 1.5px solid var(--ink); border-radius: 16px;
+  box-shadow: 0 3px 0 var(--ink);
+  transform: rotate(2deg);
+  font-size: 12.5px; color: var(--ink-2);
+  transition: transform 0.15s;
+}
+.club-profile .cd-pin:hover { transform: rotate(0deg) translateY(-2px); }
+
+/* Wall motion: each sticker pops on in turn (--d), then drifts about 10px
+   (--x/--y over --t) so the wall never sits dead still. The run card slides
+   in last, drifts too, and its green dot pulses like a "live" light. These animate the
+   standalone scale/translate properties, so the rotate() in each sticker's
+   transform, and the hover transform, keep working alongside them. */
+.club-profile .cd-sticker {
+  animation:
+    cd-pop 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) var(--d, 0s) both,
+    cd-drift var(--t, 6s) ease-in-out calc(var(--d, 0s) + 0.6s) infinite alternate;
+}
+.club-profile .cd-sticker:hover { animation-play-state: running, paused; }
+.club-profile .cd-sticker:nth-child(1) { --d: 0.05s; --t: 5.4s; --x: 3px; --y: -10px; }
+.club-profile .cd-sticker:nth-child(2) { --d: 0.17s; --t: 4.6s; --x: -4px; --y: 11px; }
+.club-profile .cd-sticker:nth-child(3) { --d: 0.29s; --t: 5s; --x: 4px; --y: -12px; }
+.club-profile .cd-sticker:nth-child(4) { --d: 0.41s; --t: 4.2s; --x: -3px; --y: 10px; }
+.club-profile .cd-sticker:nth-child(5) { --d: 0.23s; --t: 5.2s; --x: 4px; --y: -11px; }
+.club-profile .cd-sticker:nth-child(6) { --d: 0.35s; --t: 4.4s; --x: -3px; --y: 10px; }
+.club-profile .cd-sticker:nth-child(7) { --d: 0.47s; --t: 4.8s; --x: 3px; --y: -10px; }
+.club-profile .cd-pin {
+  --x: -3px; --y: -9px;
+  animation:
+    cd-pin-in 0.5s ease-out 0.7s both,
+    cd-drift 5.6s ease-in-out 1.3s infinite alternate;
+}
+.club-profile .cd-pin:hover { animation-play-state: running, paused; }
+.club-profile .cd-pin-when::before { animation: cd-live 2.2s ease-out 1.4s infinite; }
+@keyframes cd-pop { from { opacity: 0; scale: 0.5; } }
+@keyframes cd-drift { to { translate: var(--x, 0) var(--y, -10px); } }
+@keyframes cd-pin-in { from { opacity: 0; translate: 0 18px; } }
+@keyframes cd-live {
+  from { box-shadow: 0 0 0 0 rgba(7, 160, 57, 0.55); }
+  70%, to { box-shadow: 0 0 0 8px rgba(7, 160, 57, 0); }
+}
+.club-profile .cd-pin b,
+.club-profile .cd-pin > span:last-child { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.club-profile .cd-pin b { font-size: 14px; font-weight: 600; line-height: 1.3; color: var(--ink); margin-top: 4px; }
+.club-profile .cd-pin-when {
+  display: flex; align-items: center; gap: 6px;
+  font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+  color: #067A2D;
+}
+.club-profile .cd-pin-when::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--green); }
+
+/* ─── Pick your city ─── */
+.club-profile .cd-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 22px; }
+.club-profile .cd-chip {
+  flex: none;
+  display: inline-flex; align-items: center; gap: 8px;
+  font-size: 14px; font-weight: 600; line-height: 1;
+  padding: 13px 16px;
+  background: var(--card);
+  border: 1.5px solid var(--line-strong); border-radius: 999px;
+}
+.club-profile .cd-chip span { font-weight: 500; opacity: 0.7; }
+.club-profile .cd-chip:hover { border-color: var(--ink); }
+.club-profile .cd-chip[aria-selected='true'] {
+  background: var(--ink); border-color: var(--ink); color: #fff;
+  box-shadow: 0 3px 0 #555;
+}
+
+.club-profile .cd-clubs,
+.club-profile .cd-runs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.club-profile .cd-runs[hidden],
+.club-profile .cd-club[hidden],
+.club-profile .cd-run[hidden] { display: none; }
+
+.club-profile .cd-club,
+.club-profile .cd-run {
+  min-width: 0;
+  background: var(--card);
+  border: 1px solid var(--line); border-radius: 20px;
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+.club-profile a.cd-club:hover,
+.club-profile a.cd-run:hover { transform: translateY(-3px); box-shadow: 0 12px 26px rgba(10, 10, 10, 0.12); }
+
+.club-profile .cd-club { display: flex; flex-direction: column; gap: 14px; padding: 18px; }
+.club-profile .cd-logo {
+  width: 68px; height: 68px; flex: none;
+  border-radius: 17px; object-fit: cover; background: #0A0A0A;
+  border: 3px solid #fff;
+  box-shadow: 0 6px 16px rgba(10, 10, 10, 0.18);
+  transform: rotate(-4deg);
+}
+.club-profile .cd-club:nth-child(3n + 2) .cd-logo { transform: rotate(3deg); }
+.club-profile .cd-club:nth-child(3n) .cd-logo { transform: rotate(-2deg); }
+.club-profile .cd-logo.is-blank { display: grid; place-items: center; color: #fff; font-weight: 600; }
+.club-profile .cd-club-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.club-profile .cd-club-name,
+.club-profile .cd-run h3 {
+  font-size: 16px; font-weight: 600; letter-spacing: -0.01em; line-height: 1.3;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.club-profile .cd-tick { display: inline; vertical-align: -2px; margin-left: 5px; color: var(--blue); }
+.club-profile .cd-club-sub,
+.club-profile .cd-club-meta,
+.club-profile .cd-club-next,
+.club-profile .cd-run-meta { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.club-profile .cd-club-sub { font-size: 13px; color: var(--ink-2); }
+.club-profile .cd-club-meta { font-size: 12.5px; font-weight: 500; color: var(--ink-2); margin-top: 2px; }
+/* Kind-of-club chips. One row only: a chip that would wrap is clipped away
+   whole, so a long tag never leaves half a pill or a second row. */
+.club-profile .cd-club-tags {
+  display: flex; flex-wrap: wrap; gap: 6px;
+  height: 25px; overflow: hidden;
+  margin-top: 8px;
+}
+.club-profile .cd-club-tags span {
+  height: 25px; padding: 0 10px;
+  display: inline-flex; align-items: center;
+  font-size: 12px; font-weight: 500; white-space: nowrap; color: var(--ink-2);
+  background: var(--bone); border-radius: 999px;
+}
+.club-profile .cd-club-next {
+  margin-top: auto; padding-top: 10px;
+  font-size: 12.5px; font-weight: 600; line-height: 1.45; color: #067A2D;
+  /* Up to two lines: "Next event", the date and the place rarely fit on one. */
+  white-space: normal;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+}
+.club-profile .cd-club-next::before {
+  content: ''; display: inline-block; width: 7px; height: 7px; border-radius: 50%;
+  background: var(--green); margin-right: 6px; vertical-align: 1px;
+}
+
+/* App prompt, sitting in the club grid as a double-width card. */
+.club-profile .cd-tile {
+  grid-column: span 2; min-width: 0;
+  display: flex; align-items: center; gap: 20px;
+  padding: 22px 24px;
+  background: var(--slab); color: #fff;
+  border-radius: 20px;
+  scroll-margin-top: calc(var(--nav-h, 68px) + 16px);
+}
+.club-profile .cd-tile-copy { flex: 1; min-width: 0; }
+.club-profile .cd-tile h3 { font-size: 21px; font-weight: 600; letter-spacing: -0.015em; line-height: 1.25; }
+.club-profile .cd-tile h3 b { color: var(--sun); font-weight: 600; }
+.club-profile .cd-tile p { margin: 8px 0 16px; font-size: 14px; color: rgba(255, 255, 255, 0.75); max-width: 36ch; }
+.club-profile .cd-tile-stores { display: flex; gap: 8px; }
+.club-profile .cd-tile-stores .btn,
+.club-profile .cd-tile-stores .btn:hover { border-color: #fff; box-shadow: 0 3px 0 rgba(255, 255, 255, 0.35); }
+.club-profile .cd-tile .qr {
+  flex: none; width: 124px;
+  padding: 10px 10px 6px;
+  background: #fff; border-radius: 14px;
+  transform: rotate(4deg);
+  text-align: center;
+}
+.club-profile .cd-tile .qr small { display: block; margin-top: 5px; font-size: 10.5px; font-weight: 600; color: #0A0A0A; }
+
+.club-profile .cd-more { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px; margin-top: 26px; }
+.club-profile .cd-citylink {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 14px; font-weight: 600;
+  padding: 10px 0;
+}
+.club-profile .cd-citylink:hover { color: var(--red); }
+
+/* ─── Club runs ─── */
+.club-profile .cd-runs-head {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px;
+  margin-bottom: 20px;
+}
+.club-profile .cd-runs-head h2 { margin: 0; }
+.club-profile .cd-seg { display: inline-flex; padding: 4px; background: var(--cream); border-radius: 999px; }
+.club-profile .cd-seg button {
+  font-size: 13px; font-weight: 600; line-height: 1;
+  padding: 12px 16px; border-radius: 999px;
+  color: var(--ink-2);
+}
+.club-profile .cd-seg button[aria-pressed='true'] {
+  background: var(--card); color: var(--ink);
+  box-shadow: 0 1px 2px rgba(10, 10, 10, 0.14);
+}
+
+.club-profile .cd-run { display: flex; flex-direction: column; overflow: hidden; }
+.club-profile .cd-run-media { position: relative; display: block; aspect-ratio: 4 / 5; background: #0A0A0A; }
+.club-profile .cd-run-media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.club-profile .cd-run-blank {
+  position: absolute; inset: 0;
+  display: grid; place-items: center; padding: 56px 20px 20px;
+  text-align: center; color: #fff; font-weight: 600; line-height: 1.3;
+}
+.club-profile .cd-run .cal { top: 12px; left: 12px; width: 56px; }
+.club-profile .cd-run .cal b { font-size: 22px; }
+.club-profile .cd-run-body { display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 14px 16px 16px; }
+.club-profile .cd-run-club {
+  display: flex; align-items: center; gap: 8px; min-width: 0;
+  font-size: 12.5px; font-weight: 500; color: var(--ink-2);
+}
+.club-profile .cd-run-club img,
+.club-profile .cd-run-mono {
+  width: 22px; height: 22px; flex: none;
+  border-radius: 50%; object-fit: cover; background: #0A0A0A;
+}
+.club-profile .cd-run-mono { display: grid; place-items: center; color: #fff; font-size: 9px; font-weight: 600; }
+.club-profile .cd-run-club > span:last-child { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.club-profile .cd-run-meta { font-size: 13px; color: var(--ink-2); }
+
+/* ─── Filters dialog ───
+   The search bar's filter panel, light for this page. Radix portals it to
+   <body>, outside .club-profile, so it carries its own tokens and font and
+   out-ranks the dark .v1c-fmodal rules in globals.css with a second class. */
+.cd-fmodal-overlay.v1c-fmodal-overlay { background: rgba(10, 10, 10, 0.45); }
+.cd-fmodal.v1c-fmodal {
+  --ink: #0A0A0A; --ink-2: #5E574F; --ink-3: #8A8278;
+  --paper: #FBF8F4; --bone: #F5F0EB;
+  --red: #E6232A; --red-deep: #B3151B; --sun: #FFD84D;
+  --line: rgba(10, 10, 10, 0.10); --line-strong: rgba(10, 10, 10, 0.18);
+  max-width: 520px;
+  background: var(--paper); color: var(--ink);
+  border: 1.5px solid var(--ink); border-radius: 24px;
+  box-shadow: 0 24px 60px rgba(10, 10, 10, 0.3);
+  font-family: var(--font-poppins), system-ui, sans-serif;
+}
+.cd-fmodal .v1c-fmodal-head { padding: 20px 22px 12px; border-bottom: 0; }
+.cd-fmodal .v1c-fmodal-title {
+  font-family: inherit; font-size: 22px; font-weight: 600;
+  letter-spacing: -0.02em; text-transform: none;
+  color: var(--ink);
+}
+.cd-fmodal .v1c-fmodal-count {
+  min-width: 26px; height: 24px;
+  background: var(--sun); color: var(--ink);
+  border-radius: 6px 12px 8px 10px;
+  font-size: 13px; letter-spacing: 0;
+  transform: rotate(-3deg);
+}
+.cd-fmodal .v1c-fmodal-close {
+  width: 40px; height: 40px;
+  background: #fff; color: var(--ink);
+  border: 1px solid var(--line-strong);
+}
+.cd-fmodal .v1c-fmodal-close:hover { background: var(--bone); color: var(--ink); }
+.cd-fmodal .v1c-fmodal-body { gap: 22px; padding: 8px 22px 24px; }
+.cd-fmodal .v1c-search-fgroup { gap: 0; }
+.cd-fmodal.v1c-fmodal .v1c-search-flabel {
+  font-family: inherit; font-size: 12px; font-weight: 600; letter-spacing: 0.08em;
+  color: var(--ink-3);
+}
+.cd-fmodal.v1c-fmodal .v1c-search-fgroup .v1c-search-tags { margin-top: 10px; }
+.cd-fmodal.v1c-fmodal .v1c-search-tag {
+  padding: 10px 15px;
+  background: #fff; color: var(--ink);
+  border: 1px solid var(--line-strong);
+  font-size: 13.5px;
+}
+.cd-fmodal.v1c-fmodal .v1c-search-tag:hover { border-color: var(--ink); color: var(--ink); }
+.cd-fmodal.v1c-fmodal .v1c-search-tag.is-active { background: var(--ink); border-color: var(--ink); color: #fff; }
+.cd-fmodal.v1c-fmodal .v1c-search-cityinput {
+  margin-top: 12px; padding: 12px 16px;
+  background: #fff; color: var(--ink);
+  border: 1px solid var(--line-strong); border-radius: 999px;
+}
+.cd-fmodal.v1c-fmodal .v1c-search-cityinput::placeholder { color: var(--ink-3); }
+.cd-fmodal.v1c-fmodal .v1c-search-cityinput:focus { background: #fff; border-color: var(--ink); }
+/* Splits the club filters from the ones that narrow club runs. */
+.cd-fmodal .cd-fsplit {
+  display: flex; align-items: center; gap: 12px;
+  margin: 4px 0 -4px;
+  font-size: 16px; font-weight: 600; letter-spacing: -0.01em;
+}
+.cd-fmodal .cd-fsplit::after { content: ''; flex: 1; border-top: 1.5px dashed var(--line-strong); }
+.cd-fmodal .v1c-fmodal-foot {
+  gap: 16px;
+  padding: 14px 22px calc(16px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--line);
+}
+.cd-fmodal .v1c-fmodal-clear {
+  padding: 12px 4px;
+  border: 0; border-radius: 0;
+  color: var(--ink);
+  font-size: 14px; font-weight: 600;
+  text-decoration: underline; text-underline-offset: 4px;
+}
+.cd-fmodal .v1c-fmodal-clear:hover:not(:disabled) { color: var(--red); }
+.cd-fmodal .v1c-fmodal-clear:disabled { opacity: 0.35; }
+.cd-fmodal .v1c-fmodal-apply {
+  padding: 15px 20px;
+  background: var(--red); color: #fff;
+  border: 1.5px solid var(--red-deep);
+  box-shadow: 0 3px 0 var(--red-deep);
+  font-size: 14.5px;
+  transition: transform 0.12s, box-shadow 0.12s;
+}
+.cd-fmodal .v1c-fmodal-apply:hover { filter: none; transform: translateY(1px); box-shadow: 0 2px 0 var(--red-deep); }
+@media (max-width: 600px) {
+  .cd-fmodal.v1c-fmodal { max-width: none; border-width: 1.5px 0 0; border-radius: 24px 24px 0 0; }
+}
+
+/* ─── Search results ─── */
+.club-profile .cd-results { scroll-margin-top: calc(var(--nav-h, 68px) + 16px); }
+.club-profile .cd-sub { font-size: 17px; font-weight: 600; margin: 30px 0 14px; }
+.club-profile .cd-state { padding: 24px 0; color: var(--ink-2); }
+.club-profile .cd-retry { font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.club-profile .cd-onboard-solo { margin-top: 56px; }
+
+/* ─── "Don't see your club here?" (OnboardClubBanner) ─── */
+.club-profile .v1c-onboard-card {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 20px 40px;
+  padding: 26px 28px;
+  background: var(--card);
+  border: 1.5px dashed var(--line-strong); border-radius: var(--r-lg);
+}
+.club-profile .v1c-onboard-copy { flex: 1 1 320px; min-width: 0; }
+.club-profile .v1c-onboard-title { margin-bottom: 6px; }
+.club-profile .v1c-red { color: var(--red); }
+.club-profile .v1c-onboard-sub { font-size: 14.5px; color: var(--ink-2); max-width: 48ch; }
+.club-profile .v1c-onboard-form { flex: 1 1 360px; min-width: 0; display: flex; flex-wrap: wrap; gap: 10px; }
+.club-profile .v1c-onboard-input-wrap {
+  flex: 1 1 200px; min-width: 0;
+  display: flex; align-items: center; gap: 4px;
+  padding: 0 16px;
+  background: var(--paper);
+  border: 1.5px solid var(--ink); border-radius: 999px;
+}
+.club-profile .v1c-onboard-input-wrap:focus-within { border-color: var(--red); }
+.club-profile .v1c-onboard-input-prefix { font-weight: 600; color: var(--ink-2); }
+.club-profile .v1c-onboard-input {
+  flex: 1; min-width: 0;
+  border: 0; background: transparent;
+  font: inherit; font-size: 14.5px; font-weight: 500; color: var(--ink);
+  padding: 13px 0;
+}
+.club-profile .v1c-onboard-input:focus-visible { outline: 0; }
+.club-profile .v1c-onboard-input::placeholder { color: var(--ink-2); font-weight: 400; }
+.club-profile .v1c-onboard-submit {
+  display: inline-flex; align-items: center; justify-content: center;
+  padding: 14px 20px;
+  font-weight: 600; font-size: 14px; line-height: 1; white-space: nowrap;
+  background: var(--ink); color: var(--paper);
+  border: 1.5px solid var(--ink); border-radius: 999px;
+  box-shadow: 0 3px 0 #555;
+  transition: transform 0.12s, box-shadow 0.12s;
+}
+.club-profile .v1c-onboard-submit:hover:not(:disabled) { transform: translateY(1px); box-shadow: 0 2px 0 #555; }
+.club-profile .v1c-onboard-submit:disabled { opacity: 0.55; cursor: not-allowed; }
+.club-profile .v1c-onboard-thanks { flex: 1 1 360px; display: flex; flex-direction: column; gap: 4px; font-size: 14.5px; color: var(--ink-2); }
+.club-profile .v1c-onboard-thanks strong { color: var(--ink); font-weight: 600; }
+.club-profile .v1c-onboard-thanks a { text-decoration: underline; text-underline-offset: 3px; }
+.club-profile .v1c-onboard-error { flex: 1 0 100%; font-size: 13.5px; color: var(--red-deep); }
+
+.club-profile .cd-finish { margin-top: 64px; }
+
+@media (max-width: 1000px) {
+  .club-profile .cd-clubs,
+  .club-profile .cd-runs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 640px) {
+  .club-profile .cd-hero { padding: 20px 0 40px; }
+  /* The wall is laid out in fixed pixels, so it is scaled as one piece. */
+  .club-profile .cd-wall { zoom: 0.72; }
+  .club-profile .cd-chips {
+    flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none;
+    margin-right: calc(-1 * var(--gutter)); padding: 0 var(--gutter) 6px 0;
+  }
+  .club-profile .cd-chips::-webkit-scrollbar { display: none; }
+  .club-profile .cd-clubs { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .club-profile .cd-club { flex-direction: row; align-items: center; }
+  .club-profile .cd-club-next { margin-top: 0; padding-top: 4px; }
+  .club-profile .cd-tile { grid-column: auto; }
+  .club-profile .cd-runs { gap: 12px; }
+  .club-profile .cd-run-body { padding: 12px 12px 14px; }
+  .club-profile .v1c-onboard-card { padding: 22px 20px; }
+  .club-profile .v1c-onboard-submit { flex: 1 0 100%; }
+  .club-profile .cd-finish { margin-top: 48px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .club-profile .cd-sticker,
+  .club-profile .cd-pin,
+  .club-profile .cd-club,
+  .club-profile .cd-run,
+  .club-profile .v1c-search-submit,
+  .club-profile .v1c-onboard-submit { transition: none; }
+  .club-profile .cd-sticker,
+  .club-profile .cd-pin,
+  .club-profile .cd-pin-when::before { animation: none; }
+}

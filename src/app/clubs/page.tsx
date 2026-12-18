@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import type { JoinFormField } from '@/lib/admin-api';
 import ClubsExperiencesPage from './clubs-experiences-page';
+import './[slug]/club-profile.css';
+import './clubs-directory.css';
 
 // ─── Re-exported types (consumed by /clubs/[slug] and /run-clubs/[city]) ──
 // Kept here because moving them to a separate file is a larger refactor;

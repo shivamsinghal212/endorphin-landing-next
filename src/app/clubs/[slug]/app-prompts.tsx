@@ -8,8 +8,8 @@ import { AppQr } from './app-qr';
 // Smart app link (middleware.ts): a phone goes straight to its store, and
 // `src` arrives as the Play Store install referrer. Links to it carry
 // rel="nofollow": for a crawler it is only a redirect to the home page.
-export function appHref(slug: string, src: string) {
-  return `/get?src=${src}&club=${encodeURIComponent(slug)}`;
+export function appHref(slug: string | null, src: string) {
+  return `/get?src=${src}${slug ? `&club=${encodeURIComponent(slug)}` : ''}`;
 }
 
 export function Icon({ id }: { id: string }) {
@@ -69,18 +69,31 @@ export function AppPrompt({ slug, src, ticks }: { slug: string; src: string; tic
   );
 }
 
-export function Finish({ club, src }: { club: Club; src: string }) {
+// Without a club (the clubs list) the copy talks about every club.
+export function Finish({ club, src }: { club?: Club; src: string }) {
   return (
     <section className="finish">
       <div className="checker" aria-hidden="true" />
       <div className="finish-in">
         <div>
           <p className="kicker">Finish line</p>
-          <h2>
-            Get run reminders.<br />
-            <span>Join the club.</span>
-          </h2>
-          <p>Install Endorfin to RSVP to {club.name} runs, get reminders, and track your training.</p>
+          {club ? (
+            <>
+              <h2>
+                Get run reminders.<br />
+                <span>Join the club.</span>
+              </h2>
+              <p>Install Endorfin to RSVP to {club.name} runs, get reminders, and track your training.</p>
+            </>
+          ) : (
+            <>
+              <h2>
+                Every club. Every run.<br />
+                <span>In your pocket.</span>
+              </h2>
+              <p>Join clubs, RSVP in a tap and get a reminder before every run. Free on iPhone and Android.</p>
+            </>
+          )}
           <div className="actions">
             <a className="btn" href={APP_STORE_URL} target="_blank" rel="noopener noreferrer" aria-label="Download Endorfin on the App Store">
               <svg className="btn-icon" aria-hidden="true"><use href="#i-apple" /></svg>App Store
@@ -91,7 +104,7 @@ export function Finish({ club, src }: { club: Club; src: string }) {
           </div>
         </div>
         <div className="qr">
-          <AppQr slug={club.slug} src={src} />
+          <AppQr slug={club?.slug} src={src} />
           <small>Scan with your phone</small>
         </div>
       </div>

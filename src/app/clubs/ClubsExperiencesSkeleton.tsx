@@ -1,20 +1,12 @@
-// Shared instant skeleton for the national /clubs and /experiences routes.
-// Next renders this (via each route's loading.tsx) as the Suspense fallback
-// while the page does its dynamic server work — reads the session cookie,
-// resolves edge geo, and fans out the club + events fetches — so the visitor
-// sees the page shell immediately instead of a blank tab.
+// Instant skeleton for /clubs and the pages under it (club, club event).
+// Next renders this (via loading.tsx) as the Suspense fallback while the page
+// does its dynamic server work, so the visitor sees the nav at once instead
+// of a blank tab.
 //
-// Deliberately a pure, static server component: it reuses the real layout
-// classes (.v1-nav, .v1-hero, .v1c-natl, .v1c-exp …) so it's pixel-aligned
-// with the real page, and renders the genuinely-static chrome verbatim (nav,
-// hero kicker/H1) so those don't flash when the real tree commits. Only the
-// data-driven bits — the "N clubs listed" count, the search bar, and the rail
-// cards — are shimmer placeholders. Nothing here touches cookies/headers or
-// useSearchParams, so the fallback stays statically prerenderable.
-//
-// `active` controls which nav item is marked current and the rail order, so
-// the skeleton matches whichever route mounted it (/clubs leads with the
-// by-city clubs rail; /experiences leads with the club-events rails).
+// A pure, static server component: the nav shell reuses the real header's
+// classes so the fixed bar doesn't jump, and the body is an empty block in
+// the light pages' background colour. Nothing here touches cookies/headers,
+// so the fallback stays statically prerenderable.
 
 // Endorfin logo mark — copied from HeaderClient so the nav shell matches.
 const LogoMark = () => (
@@ -26,51 +18,6 @@ const LogoMark = () => (
   </svg>
 );
 
-// One rail of shimmering card placeholders. `cards` controls how many show.
-function SkeletonRail({ cards = 5 }: { cards?: number }) {
-  return (
-    <section className="v1c-exp-rail">
-      <div className="v1c-exp-rail-head">
-        <span className="v1c-sk v1c-sk-railtitle" />
-      </div>
-      <div className="v1c-exp-scroller" aria-hidden="true">
-        {Array.from({ length: cards }).map((_, i) => (
-          <div key={i} className="v1c-exp-card">
-            <div className="v1c-sk v1c-sk-media" />
-            <div className="v1c-sk v1c-sk-line" style={{ width: '85%', marginTop: 14 }} />
-            <div className="v1c-sk v1c-sk-line" style={{ width: '55%', marginTop: 8 }} />
-          </div>
-        ))}
-      </div>
-    </section>
-  );
-}
-
-// The by-city clubs rail placeholder — adds the city chip row above the cards.
-function SkeletonClubsRail() {
-  return (
-    <div className="v1c-exp-rail">
-      <div className="v1c-exp-rail-head">
-        <span className="v1c-sk v1c-sk-railtitle" />
-      </div>
-      <div className="v1c-exp-citychips" aria-hidden="true">
-        {Array.from({ length: 6 }).map((_, i) => (
-          <span key={i} className="v1c-sk v1c-sk-chip" />
-        ))}
-      </div>
-      <div className="v1c-exp-scroller" aria-hidden="true">
-        {Array.from({ length: 5 }).map((_, i) => (
-          <div key={i} className="v1c-exp-card">
-            <div className="v1c-sk v1c-sk-media" />
-            <div className="v1c-sk v1c-sk-line" style={{ width: '80%', marginTop: 14 }} />
-            <div className="v1c-sk v1c-sk-line" style={{ width: '50%', marginTop: 8 }} />
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
-
 // Mirrors HeaderClient's nav, which collapsed to a single primary entry when
 // /experiences was retired. The skeleton kept advertising "Experiences" — a
 // nav link to a route that now 308s away.
@@ -81,15 +28,6 @@ export default function ClubsExperiencesSkeleton({
 }: {
   active: 'clubs' | 'experiences';
 }) {
-  // /clubs leads with the by-city directory; /experiences leads with events.
-  const clubsRail = <SkeletonClubsRail key="clubs" />;
-  const eventRails = (
-    <>
-      <SkeletonRail key="around" cards={5} />
-      <SkeletonRail key="weekend" cards={5} />
-    </>
-  );
-
   return (
     <>
       {/* Static nav shell — same classes as the real header so it's
@@ -129,47 +67,9 @@ export default function ClubsExperiencesSkeleton({
         </div>
       </nav>
 
-      <div className="v1-clubs-page" aria-busy="true">
-        {/* Hero — static text rendered verbatim (no flash on commit); only
-            the live "clubs listed" count is a placeholder. */}
-        <section className="v1-hero v1c-hero-natl">
-          <div className="v1-hero-bg" aria-hidden="true" />
-          <div className="container">
-            <div className="v1-hero-topline is-compact">
-              <span className="v1-hero-kicker">Run clubs &amp; events · India</span>
-              <span className="v1c-sk v1c-sk-meta" />
-            </div>
-            {/* Deliberately a <div>, not an <h1>. Streaming ships both this
-                skeleton and the resolved page in one HTML response, so an
-                <h1> here gave raw-HTML consumers (AI crawlers, social
-                scrapers) two <h1>s on /clubs. Styled identically, so there
-                is no visual change on commit. */}
-            <div className="v1c-search-h1">
-              Run <span className="accent">Clubs</span> in India
-            </div>
-          </div>
-        </section>
-
-        <div className="v1c-natl">
-          {/* Search dock — placeholder for the search bar. */}
-          <div className="v1c-searchdock">
-            <div className="container">
-              <div className="v1c-sk v1c-sk-searchbar" aria-hidden="true" />
-            </div>
-          </div>
-
-          {/* Discovery rails — order matches the active route. */}
-          <section className="v1c-exp">
-            <div className="v1c-container">
-              {active === 'clubs' ? (
-                <>{clubsRail}{eventRails}</>
-              ) : (
-                <>{eventRails}{clubsRail}</>
-              )}
-            </div>
-          </section>
-        </div>
-      </div>
+      {/* The pages under /clubs are light. A plain paper block (inline, so it
+          needs no stylesheet) avoids a dark flash before they render. */}
+      <div aria-busy="true" style={{ background: '#FBF8F4', minHeight: '100vh' }} />
     </>
   );
 }

@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import * as Dialog from '@radix-ui/react-dialog';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import posthog from 'posthog-js';
 import type { DiscoverHit } from '@/components/HeroSearchPanel';
 import LoginModal from '@/components/LoginModal';
@@ -10,6 +10,9 @@ import { useClubOnboard } from '@/lib/use-club-onboard';
 import { useImgFallback } from '@/lib/img-fallback';
 import RaceCard from '@/components/RaceCard';
 import type { RaceCardData } from '@/lib/race-card-data';
+import { APP_STORE_URL, PLAY_STORE_URL } from '@/lib/store-links';
+import { Icon, appHref } from './[slug]/app-prompts';
+import { AppQr } from './[slug]/app-qr';
 
 // ─── small utilities ────────────────────────
 
@@ -69,7 +72,7 @@ function OnboardClubBanner() {
         </h2>
         <p className="v1c-onboard-sub">
           Drop your Instagram handle and our team will reach out to get your club
-          onboarded — verified listing, member tools, the works.
+          onboarded: a verified listing, member tools, the works.
         </p>
       </div>
       {f.submitted ? (
@@ -539,6 +542,14 @@ const DISTANCE_CHIPS: { key: DistanceKey; label: string; min: number | null; max
 // Filters panel). Order matches the row: longest first.
 const QUICK_DISTANCES: DistanceKey[] = ['half', '10k', '5k'];
 
+// On the /clubs directory the quick chips describe a club, not a race
+// distance. The most common real club tags, with fuller labels than the panel.
+const DIRECTORY_QUICK_TAGS: { tag: string; label: string }[] = [
+  { tag: 'social-run', label: 'Social runs' },
+  { tag: 'marathon-training', label: 'Marathon training' },
+  { tag: 'women-only', label: 'Women only' },
+];
+
 // Club tag filters revealed behind the "Filters" control. Tags are matched
 // against clubs.tags by the API (strict, multi). Picked by real club counts
 // (e.g. social-run 29, pickleball 22, marathon-training 13) — the old `trail`
@@ -677,6 +688,7 @@ function ClubsSearchBar({
   onClearFilters,
   includeRaces = false,
   baseCity = '',
+  directory = false,
 }: {
   filters: ClubSearchFilters;
   showFilters: boolean;
@@ -695,6 +707,8 @@ function ClubsSearchBar({
   includeRaces?: boolean;
   // The geo-derived default city; a city equal to this is not a user filter.
   baseCity?: string;
+  // The /clubs directory: club quick chips, light panel, club filters first.
+  directory?: boolean;
 }) {
   // City and date window live in the panel now, so they count toward the
   // badge — otherwise an active city filter would be invisible from the bar.
@@ -708,6 +722,133 @@ function ClubsSearchBar({
     (filters.distance ? 1 : 0) +
     filters.tags.length +
     (filters.verified ? 1 : 0);
+
+  const cityGroup = (
+    <div className="v1c-search-fgroup" role="group" aria-label="City">
+      <span className="v1c-search-flabel">City</span>
+      <div className="v1c-search-tags">
+        {SEARCH_CITIES.map((c) => {
+          const active = filters.city === c.value;
+          return (
+            <button
+              key={c.value || 'all'}
+              type="button"
+              className={`v1c-search-tag ${active ? 'is-active' : ''}`}
+              aria-pressed={active}
+              onClick={() => onCityChange(c.value)}
+            >
+              {c.label}
+            </button>
+          );
+        })}
+      </div>
+      {/* Free text so anywhere in India is reachable, not just the
+          seven presets — discover accepts any city string. */}
+      <input
+        className="v1c-search-cityinput"
+        type="text"
+        value={isCustomCity(filters.city) ? filters.city : ''}
+        placeholder="Or type any city…"
+        onChange={(e) => onCityChange(e.target.value)}
+        aria-label="Filter by a city not listed above"
+        autoComplete="address-level2"
+        spellCheck={false}
+      />
+    </div>
+  );
+  const whenGroup = (
+    <div className="v1c-search-fgroup" role="group" aria-label="When">
+      <span className="v1c-search-flabel">When</span>
+      <div className="v1c-search-tags">
+        {WINDOW_CHIPS.map((w) => {
+          const active = filters.window === w.key;
+          return (
+            <button
+              key={w.key}
+              type="button"
+              className={`v1c-search-tag ${active ? 'is-active' : ''}`}
+              aria-pressed={active}
+              onClick={() => onWindowToggle(w.key)}
+            >
+              {w.label}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+  const typeGroup = (
+    <div className="v1c-search-fgroup" role="group" aria-label="Event type">
+      <span className="v1c-search-flabel">{directory ? 'Type of run' : 'Type'}</span>
+      <div className="v1c-search-tags">
+        {TYPE_CHIPS.map((t) => {
+          const active = filters.types.includes(t.key);
+          return (
+            <button
+              key={t.key}
+              type="button"
+              className={`v1c-search-tag ${active ? 'is-active' : ''}`}
+              aria-pressed={active}
+              onClick={() => onTypeToggle(t.key)}
+            >
+              {t.label}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+  const distanceGroup = (
+    <div className="v1c-search-fgroup" role="group" aria-label="Event distance">
+      <span className="v1c-search-flabel">Distance</span>
+      <div className="v1c-search-tags">
+        {DISTANCE_CHIPS.map((d) => {
+          const active = filters.distance === d.key;
+          return (
+            <button
+              key={d.key}
+              type="button"
+              className={`v1c-search-tag ${active ? 'is-active' : ''}`}
+              aria-pressed={active}
+              onClick={() => onDistanceToggle(d.key)}
+            >
+              {d.label}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+  const clubsGroup = (
+    <div className="v1c-search-fgroup" role="group" aria-label="Club filters">
+      <span className="v1c-search-flabel">{directory ? 'Kind of club' : 'Clubs'}</span>
+      <div className="v1c-search-tags">
+        {SEARCH_TAGS.map((t) => {
+          const active = filters.tags.includes(t.tag);
+          return (
+            <button
+              key={t.tag}
+              type="button"
+              className={`v1c-search-tag ${active ? 'is-active' : ''}`}
+              aria-pressed={active}
+              onClick={() => onTagToggle(t.tag)}
+            >
+              {t.label}
+            </button>
+          );
+        })}
+        <button
+          type="button"
+          className={`v1c-search-tag ${filters.verified ? 'is-active' : ''}`}
+          aria-pressed={filters.verified}
+          onClick={onVerifiedToggle}
+        >
+          Verified
+        </button>
+      </div>
+    </div>
+  );
+
   return (
     <div className="v1c-search">
       <form
@@ -744,22 +885,37 @@ function ClubsSearchBar({
         </button>
       </form>
 
-      <div className="v1c-search-chips" role="group" aria-label="Distance filters">
-        {QUICK_DISTANCES.map((key) => {
-          const d = DISTANCE_CHIPS.find((x) => x.key === key)!;
-          const active = filters.distance === d.key;
-          return (
-            <button
-              key={d.key}
-              type="button"
-              className={`v1c-search-chip ${active ? 'is-active' : ''}`}
-              aria-pressed={active}
-              onClick={() => onDistanceToggle(d.key)}
-            >
-              {d.label}
-            </button>
-          );
-        })}
+      <div className="v1c-search-chips" role="group" aria-label={directory ? 'Club filters' : 'Distance filters'}>
+        {directory
+          ? DIRECTORY_QUICK_TAGS.map((q) => {
+              const active = filters.tags.includes(q.tag);
+              return (
+                <button
+                  key={q.tag}
+                  type="button"
+                  className={`v1c-search-chip ${active ? 'is-active' : ''}`}
+                  aria-pressed={active}
+                  onClick={() => onTagToggle(q.tag)}
+                >
+                  {q.label}
+                </button>
+              );
+            })
+          : QUICK_DISTANCES.map((key) => {
+              const d = DISTANCE_CHIPS.find((x) => x.key === key)!;
+              const active = filters.distance === d.key;
+              return (
+                <button
+                  key={d.key}
+                  type="button"
+                  className={`v1c-search-chip ${active ? 'is-active' : ''}`}
+                  aria-pressed={active}
+                  onClick={() => onDistanceToggle(d.key)}
+                >
+                  {d.label}
+                </button>
+              );
+            })}
         <button
           type="button"
           className={`v1c-search-chip v1c-search-filters-btn ${showFilters || activeFilterCount ? 'is-active' : ''}`}
@@ -773,8 +929,8 @@ function ClubsSearchBar({
 
       <Dialog.Root open={showFilters} onOpenChange={(o) => (o ? onToggleFilters() : onCloseFilters())}>
         <Dialog.Portal>
-          <Dialog.Overlay className="v1c-fmodal-overlay" />
-          <Dialog.Content className="v1c-fmodal" aria-describedby={undefined}>
+          <Dialog.Overlay className={`v1c-fmodal-overlay${directory ? ' cd-fmodal-overlay' : ''}`} />
+          <Dialog.Content className={`v1c-fmodal${directory ? ' cd-fmodal' : ''}`} aria-describedby={undefined}>
             <header className="v1c-fmodal-head">
               <Dialog.Title className="v1c-fmodal-title">
                 Filters{activeFilterCount ? <span className="v1c-fmodal-count">{activeFilterCount}</span> : null}
@@ -787,125 +943,24 @@ function ClubsSearchBar({
             </header>
 
             <div className="v1c-fmodal-body">
-              <div className="v1c-search-fgroup" role="group" aria-label="City">
-                <span className="v1c-search-flabel">City</span>
-                <div className="v1c-search-tags">
-                  {SEARCH_CITIES.map((c) => {
-                    const active = filters.city === c.value;
-                    return (
-                      <button
-                        key={c.value || 'all'}
-                        type="button"
-                        className={`v1c-search-tag ${active ? 'is-active' : ''}`}
-                        aria-pressed={active}
-                        onClick={() => onCityChange(c.value)}
-                      >
-                        {c.label}
-                      </button>
-                    );
-                  })}
-                </div>
-                {/* Free text so anywhere in India is reachable, not just the
-                    seven presets — discover accepts any city string. */}
-                <input
-                  className="v1c-search-cityinput"
-                  type="text"
-                  value={isCustomCity(filters.city) ? filters.city : ''}
-                  placeholder="Or type any city…"
-                  onChange={(e) => onCityChange(e.target.value)}
-                  aria-label="Filter by a city not listed above"
-                  autoComplete="address-level2"
-                  spellCheck={false}
-                />
-              </div>
-
-              <div className="v1c-search-fgroup" role="group" aria-label="When">
-                <span className="v1c-search-flabel">When</span>
-                <div className="v1c-search-tags">
-                  {WINDOW_CHIPS.map((w) => {
-                    const active = filters.window === w.key;
-                    return (
-                      <button
-                        key={w.key}
-                        type="button"
-                        className={`v1c-search-tag ${active ? 'is-active' : ''}`}
-                        aria-pressed={active}
-                        onClick={() => onWindowToggle(w.key)}
-                      >
-                        {w.label}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              <div className="v1c-search-fgroup" role="group" aria-label="Event type">
-                <span className="v1c-search-flabel">Type</span>
-                <div className="v1c-search-tags">
-                  {TYPE_CHIPS.map((t) => {
-                    const active = filters.types.includes(t.key);
-                    return (
-                      <button
-                        key={t.key}
-                        type="button"
-                        className={`v1c-search-tag ${active ? 'is-active' : ''}`}
-                        aria-pressed={active}
-                        onClick={() => onTypeToggle(t.key)}
-                      >
-                        {t.label}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              <div className="v1c-search-fgroup" role="group" aria-label="Event distance">
-                <span className="v1c-search-flabel">Distance</span>
-                <div className="v1c-search-tags">
-                  {DISTANCE_CHIPS.map((d) => {
-                    const active = filters.distance === d.key;
-                    return (
-                      <button
-                        key={d.key}
-                        type="button"
-                        className={`v1c-search-tag ${active ? 'is-active' : ''}`}
-                        aria-pressed={active}
-                        onClick={() => onDistanceToggle(d.key)}
-                      >
-                        {d.label}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              <div className="v1c-search-fgroup" role="group" aria-label="Club filters">
-                <span className="v1c-search-flabel">Clubs</span>
-                <div className="v1c-search-tags">
-                  {SEARCH_TAGS.map((t) => {
-                    const active = filters.tags.includes(t.tag);
-                    return (
-                      <button
-                        key={t.tag}
-                        type="button"
-                        className={`v1c-search-tag ${active ? 'is-active' : ''}`}
-                        aria-pressed={active}
-                        onClick={() => onTagToggle(t.tag)}
-                      >
-                        {t.label}
-                      </button>
-                    );
-                  })}
-                  <button
-                    type="button"
-                    className={`v1c-search-tag ${filters.verified ? 'is-active' : ''}`}
-                    aria-pressed={filters.verified}
-                    onClick={onVerifiedToggle}
-                  >
-                    Verified
-                  </button>
-                </div>
-              </div>
+              {directory ? (
+                <>
+                  {cityGroup}
+                  {clubsGroup}
+                  <p className="cd-fsplit">Their runs</p>
+                  {whenGroup}
+                  {typeGroup}
+                  {distanceGroup}
+                </>
+              ) : (
+                <>
+                  {cityGroup}
+                  {whenGroup}
+                  {typeGroup}
+                  {distanceGroup}
+                  {clubsGroup}
+                </>
+              )}
             </div>
 
             <footer className="v1c-fmodal-foot">
@@ -928,6 +983,493 @@ function ClubsSearchBar({
   );
 }
 
+// ─── /clubs directory (light design, shared with the club page) ──
+// The national /clubs page only: /running-events and /run-clubs/[city] keep
+// the rails above. Styles: clubs-directory.css on top of club-profile.css,
+// both loaded by clubs/page.tsx under the .club-profile root.
+
+const DIR_CLUBS_SHOWN = 6;
+const DIR_RUNS_SHOWN = 4;
+
+function fmtIst(iso: string | null | undefined, opts: Intl.DateTimeFormatOptions) {
+  if (!iso) return '';
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime()) ? '' : d.toLocaleString('en-GB', { ...opts, timeZone: IST });
+}
+
+// "Sat 19 Dec"
+function fmtRunDay(iso?: string | null) {
+  const w = fmtIst(iso, { weekday: 'short' });
+  return w ? `${w} ${fmtDayShort(iso)}` : '';
+}
+
+// Tags that say nothing on a list of run clubs.
+const DULL_TAGS = new Set(['running', 'community', 'fitness', 'india']);
+const TAG_CAPS: Record<string, string> = { hyrox: 'HYROX', mma: 'MMA' };
+
+// What kind of club it is, from its tags: "social-run" → "Social run". City
+// tags and the ones every club carries are dropped (the city is on the card).
+function clubChips(c: DiscoverHit): string[] {
+  const city = (c.city || '').toLowerCase();
+  return (c.tags ?? [])
+    .filter((tag) => !DULL_TAGS.has(tag) && tag !== city && cityGroupOf(tag) === 'Others')
+    .slice(0, 3)
+    .map((tag) => TAG_CAPS[tag] ?? (tag[0].toUpperCase() + tag.slice(1)).replace(/-/g, ' '));
+}
+
+function DirClubCard({ c, hidden }: { c: DiscoverHit; hidden?: boolean }) {
+  const { isFailed, imgProps } = useImgFallback();
+  if (!c.slug) return null;
+  const img = c.imageUrl;
+  const members = formatMembers(c.members);
+  const next = fmtRunDay(c.nextEvent?.startTime);
+  const chips = clubChips(c);
+  return (
+    <Link href={`/clubs/${c.slug}`} className="cd-club" hidden={hidden}>
+      {img && !isFailed(img) ? (
+        // alt="": the club's name sits right beside its logo.
+        // eslint-disable-next-line @next/next/no-img-element
+        <img className="cd-logo" src={img} alt="" loading="lazy" {...imgProps(img)} />
+      ) : (
+        <span className="cd-logo is-blank" aria-hidden>{initials(c.title)}</span>
+      )}
+      <span className="cd-club-body">
+        <span className="cd-club-name">
+          {c.title}
+          {c.isVerified && <VerifiedTick className="cd-tick" />}
+        </span>
+        {c.subtitle && <span className="cd-club-sub">{c.subtitle}</span>}
+        <span className="cd-club-meta">
+          {c.city}
+          {members && <> · {members} members</>}
+        </span>
+        {chips.length > 0 && (
+          <span className="cd-club-tags">
+            {chips.map((chip) => <span key={chip}>{chip}</span>)}
+          </span>
+        )}
+        {next && (
+          <span className="cd-club-next">
+            Next event · {next}
+            {c.nextEvent?.locationName ? `, ${c.nextEvent.locationName}` : ''}
+          </span>
+        )}
+      </span>
+    </Link>
+  );
+}
+
+function DirRunCard({
+  hit,
+  clubLogo,
+  hidden,
+}: {
+  hit: DiscoverHit;
+  clubLogo?: string | null;
+  hidden?: boolean;
+}) {
+  const { isFailed, imgProps } = useImgFallback();
+  const href = eventHref(hit);
+  const img = hit.imageUrl;
+  const club = hit.clubName || '';
+  const time = fmtTimeShort(hit.startTime);
+  const loc = hit.locationName || '';
+  const city = hit.city || '';
+  const place = loc && city && !loc.toLowerCase().includes(city.toLowerCase()) ? `${loc}, ${city}` : loc || city;
+  const meta = [
+    // ponytail: exactly midnight is how a date-only event arrives, so no time is shown for it.
+    /^12:00\s?am$/i.test(time) ? '' : time,
+    place,
+    hit.distanceKm != null ? `${hit.distanceKm}K` : '',
+  ].filter(Boolean).join(' · ');
+
+  const inner = (
+    <>
+      <span className="cd-run-media">
+        {img && !isFailed(img) ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={img} alt="" loading="lazy" {...imgProps(img)} />
+        ) : (
+          <span className="cd-run-blank" aria-hidden>{hit.title}</span>
+        )}
+        {hit.startTime && (
+          <span className="cal" aria-hidden="true">
+            <em>{fmtIst(hit.startTime, { weekday: 'short' })}</em>
+            <b>{fmtIst(hit.startTime, { day: 'numeric' })}</b>
+            <span>{fmtIst(hit.startTime, { month: 'short' })}</span>
+          </span>
+        )}
+      </span>
+      <span className="cd-run-body">
+        {club && (
+          <span className="cd-run-club">
+            {clubLogo ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={clubLogo} alt="" loading="lazy" />
+            ) : (
+              <span className="cd-run-mono" aria-hidden>{initials(club)}</span>
+            )}
+            <span>{club}</span>
+          </span>
+        )}
+        <h3>{hit.title}</h3>
+        <span className="cd-run-meta">
+          <span className="cd-sr">{fmtRunDay(hit.startTime)} · </span>
+          {meta}
+        </span>
+      </span>
+    </>
+  );
+
+  return href ? (
+    <Link href={href} className="cd-run" hidden={hidden}>{inner}</Link>
+  ) : (
+    <div className="cd-run" hidden={hidden}>{inner}</div>
+  );
+}
+
+// The app prompt that sits in the club grid like one more (wider) card.
+function DirAppTile() {
+  return (
+    <div className="cd-tile" id="get-app">
+      <div className="cd-tile-copy">
+        <h3>
+          The run is at 6 am. <b>The reminder is in the app.</b>
+        </h3>
+        <p>Join a club here, then get its runs, chat and reminders on your phone.</p>
+        <a className="btn btn-primary only-mobile" href={appHref(null, 'clubs_tile')} rel="nofollow">
+          <Icon id="i-phone" />Get the app
+        </a>
+        <div className="only-desktop">
+          <div className="cd-tile-stores">
+            <a className="btn btn-sm" href={APP_STORE_URL} target="_blank" rel="noopener noreferrer" aria-label="Download Endorfin on the App Store">
+              <svg className="btn-icon" aria-hidden="true"><use href="#i-apple" /></svg>App Store
+            </a>
+            <a className="btn btn-sm" href={PLAY_STORE_URL} target="_blank" rel="noopener noreferrer" aria-label="Get Endorfin on Google Play">
+              <svg className="btn-icon" aria-hidden="true"><use href="#i-google-play" /></svg>Google Play
+            </a>
+          </div>
+        </div>
+      </div>
+      <div className="qr only-desktop">
+        <AppQr src="clubs_tile_qr" />
+        <small>Scan to install</small>
+      </div>
+    </div>
+  );
+}
+
+function DirClubsByCity({ clubs, startCity }: { clubs: DiscoverHit[]; startCity: CityGroup }) {
+  const [active, setActive] = useState<CityGroup>(startCity);
+  const [showAll, setShowAll] = useState(false);
+
+  const byGroup = useMemo(() => {
+    const m: Record<CityGroup, DiscoverHit[]> = {
+      'Delhi NCR': [], Mumbai: [], Bangalore: [], Pune: [], Hyderabad: [], Chennai: [], Others: [],
+    };
+    for (const c of clubs) m[cityGroupOf(c.city)].push(c);
+    return m;
+  }, [clubs]);
+
+  const list = byGroup[active];
+  const cityHref = CITY_GROUP_HREF[active];
+  const where = active === 'Others' ? 'other cities' : active;
+
+  return (
+    <section className="sec" id="clubs">
+      <h2>Pick your <span className="hl">city</span></h2>
+      <div className="cd-chips" role="tablist" aria-label="Run clubs by city">
+        {CITY_GROUPS.map((g) => (
+          <button
+            key={g}
+            type="button"
+            role="tab"
+            id={`cd-citytab-${cityGroupId(g)}`}
+            aria-selected={active === g}
+            aria-controls={`cd-citypanel-${cityGroupId(g)}`}
+            className="cd-chip"
+            onClick={() => {
+              setActive(g);
+              setShowAll(false);
+            }}
+          >
+            {g}
+            <span>{byGroup[g].length}</span>
+          </button>
+        ))}
+      </div>
+      {/* Every city's clubs are in the HTML: inactive panels and the cards
+          past the first few carry `hidden`. That keeps every /clubs/{slug}
+          link crawlable from this page, as the old by-city rail did. */}
+      {CITY_GROUPS.map((g) => {
+        const clubsIn = byGroup[g];
+        const isActive = active === g;
+        return (
+          <div
+            key={g}
+            role="tabpanel"
+            id={`cd-citypanel-${cityGroupId(g)}`}
+            aria-labelledby={`cd-citytab-${cityGroupId(g)}`}
+            hidden={!isActive}
+          >
+            {clubsIn.length ? (
+              <div className="cd-clubs">
+                {clubsIn.slice(0, DIR_CLUBS_SHOWN).map((c) => <DirClubCard key={c.id} c={c} />)}
+                {isActive && <DirAppTile />}
+                {clubsIn.slice(DIR_CLUBS_SHOWN).map((c) => (
+                  <DirClubCard key={c.id} c={c} hidden={!(isActive && showAll)} />
+                ))}
+              </div>
+            ) : (
+              <p className="cd-state">No clubs listed in {g} yet.</p>
+            )}
+          </div>
+        );
+      })}
+      {(list.length > DIR_CLUBS_SHOWN || cityHref) && (
+        <div className="cd-more">
+          {list.length > DIR_CLUBS_SHOWN && (
+            <button
+              type="button"
+              className="btn"
+              aria-expanded={showAll}
+              onClick={() => setShowAll((s) => !s)}
+            >
+              {showAll ? 'Show fewer' : `See all ${list.length} clubs in ${where}`}
+            </button>
+          )}
+          {cityHref && (
+            <Link href={cityHref} className="cd-citylink">
+              Run clubs in {active}<Icon id="i-arrow-right" />
+            </Link>
+          )}
+        </div>
+      )}
+    </section>
+  );
+}
+
+type DirWindow = 'weekend' | 'upcoming';
+
+function DirRuns({
+  weekend,
+  upcoming,
+  aroundCity,
+  clubLogos,
+}: {
+  weekend: DiscoverHit[];
+  upcoming: DiscoverHit[];
+  aroundCity: string | null;
+  clubLogos: Record<string, string>;
+}) {
+  const [win, setWin] = useState<DirWindow>(weekend.length ? 'weekend' : 'upcoming');
+  const [showAll, setShowAll] = useState(false);
+  if (!weekend.length && !upcoming.length) return null;
+
+  const lists: { key: DirWindow; label: string; hits: DiscoverHit[] }[] = [
+    { key: 'weekend', label: 'This weekend', hits: weekend },
+    { key: 'upcoming', label: aroundCity ? `Upcoming in ${aroundCity}` : 'Upcoming', hits: upcoming },
+  ];
+  const shown = lists.find((l) => l.key === win)!.hits;
+
+  return (
+    <section className="sec hot" id="runs">
+      <div className="cd-runs-head">
+        <h2>Club runs you can <span className="sq">join</span></h2>
+        {weekend.length > 0 && upcoming.length > 0 && (
+          <div className="cd-seg" role="group" aria-label="When">
+            {lists.map((l) => (
+              <button
+                key={l.key}
+                type="button"
+                aria-pressed={win === l.key}
+                onClick={() => {
+                  setWin(l.key);
+                  setShowAll(false);
+                }}
+              >
+                {l.label}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+      {/* Both lists stay in the HTML so every event link is crawlable. */}
+      {lists.map((l) => (
+        <div key={l.key} className="cd-runs" hidden={win !== l.key}>
+          {l.hits.map((h, i) => (
+            <DirRunCard
+              key={h.id}
+              hit={h}
+              clubLogo={h.clubSlug ? clubLogos[h.clubSlug] : null}
+              hidden={i >= DIR_RUNS_SHOWN && !(win === l.key && showAll)}
+            />
+          ))}
+        </div>
+      ))}
+      {shown.length > DIR_RUNS_SHOWN && (
+        <div className="cd-more">
+          <button type="button" className="btn" aria-expanded={showAll} onClick={() => setShowAll((s) => !s)}>
+            {showAll ? 'Show fewer' : `See all ${shown.length} runs`}
+          </button>
+        </div>
+      )}
+    </section>
+  );
+}
+
+function ClubsDirectory({
+  clubs,
+  eventsAround,
+  aroundCity,
+  eventsWeekend,
+  weekendTotal,
+  geoCity,
+  clubLogos,
+  searchBar,
+  committedSearch,
+  searchStatus,
+  searchEvents,
+  searchClubs,
+  onClearSearch,
+  onRetrySearch,
+}: {
+  clubs: DiscoverHit[];
+  eventsAround: DiscoverHit[];
+  aroundCity: string | null;
+  eventsWeekend: DiscoverHit[];
+  weekendTotal: number;
+  geoCity: string | null;
+  clubLogos: Record<string, string>;
+  // The existing search bar and its state, owned by ClubsView.
+  searchBar: ReactNode;
+  committedSearch: ClubSearchFilters | null;
+  searchStatus: 'idle' | 'loading' | 'ok' | 'fallback' | 'error';
+  searchEvents: DiscoverHit[];
+  searchClubs: DiscoverHit[];
+  onClearSearch: () => void;
+  onRetrySearch: () => void;
+}) {
+  const { isFailed, imgProps } = useImgFallback();
+  const cityCount = useMemo(
+    () => new Set(clubs.map((c) => (c.city || '').trim().toLowerCase()).filter(Boolean)).size,
+    [clubs],
+  );
+  // `clubs` arrives biggest-first, so the wall shows the best-known logos.
+  const wall = clubs.filter((c) => c.slug && c.imageUrl && !isFailed(c.imageUrl)).slice(0, 7);
+  const pinned = clubs.find((c) => c.slug && c.nextEvent?.startTime);
+  // Open on the visitor's own city when it is one of the tabs.
+  const geoGroup = cityGroupOf(geoCity);
+  const startCity: CityGroup = geoGroup === 'Others' ? 'Delhi NCR' : geoGroup;
+
+  // A club filter (kind of club, verified) only reaches the clubs query: the
+  // API cannot filter runs by club tag. So with one on, keep only the runs
+  // hosted by the clubs that matched.
+  // ponytail: filtered from the first 24 upcoming runs per city; ask the API
+  // for runs by club id if matching clubs' later runs go missing.
+  const byClubFilter = Boolean(committedSearch && (committedSearch.tags.length || committedSearch.verified));
+  const matchedSlugs = new Set(searchClubs.map((c) => c.slug));
+  const resultRuns = byClubFilter ? searchEvents.filter((e) => matchedSlugs.has(e.clubSlug)) : searchEvents;
+
+  return (
+    <div className="wrap">
+      <nav className="crumbs" aria-label="Breadcrumb">
+        <Link href="/">Home</Link>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">Run clubs</span>
+      </nav>
+
+      <section className="cd-hero">
+        <div className="cd-hero-copy">
+          {weekendTotal > 0 && <span className="marker">{weekendTotal} club runs this weekend</span>}
+          <h1>Run clubs in <span className="sq">India</span></h1>
+          <p className="cd-lede">
+            {clubs.length} clubs across {cityCount} cities. Find one near you, see when it runs next, and show up.
+          </p>
+          {searchBar}
+        </div>
+        <div className="cd-wall">
+          {wall.map((c) => (
+            <Link key={c.id} href={`/clubs/${c.slug}`} className="cd-sticker" aria-label={c.title}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={c.imageUrl!} alt="" {...imgProps(c.imageUrl!)} />
+            </Link>
+          ))}
+          {pinned && (
+            <Link href={`/clubs/${pinned.slug}`} className="cd-pin">
+              <span className="cd-pin-when">
+                {fmtRunDay(pinned.nextEvent!.startTime)}, {fmtTimeShort(pinned.nextEvent!.startTime)}
+              </span>
+              <b>{pinned.nextEvent!.title}</b>
+              <span>
+                {pinned.title}
+                {pinned.nextEvent!.locationName ? `, ${pinned.nextEvent!.locationName}` : ''}
+              </span>
+            </Link>
+          )}
+        </div>
+      </section>
+
+      {committedSearch ? (
+        <section className="cd-results" id="clubs">
+          <div className="cd-runs-head">
+            <h2>
+              {searchStatus === 'fallback' ? 'Nothing matched' : 'Results'}
+              {committedSearch.q ? <> for &ldquo;{committedSearch.q}&rdquo;</> : null}
+              {committedSearch.city ? <> in {cityLabelOf(committedSearch.city)}</> : null}
+            </h2>
+            <button type="button" className="btn btn-sm" onClick={onClearSearch}>Clear search</button>
+          </div>
+          {searchStatus === 'loading' && <p className="cd-state">Searching…</p>}
+          {searchStatus === 'error' && (
+            <p className="cd-state">
+              Couldn&rsquo;t load results.{' '}
+              <button type="button" className="cd-retry" onClick={onRetrySearch}>Try again</button>
+            </p>
+          )}
+          {/* The shared search falls back to a Mumbai listing when nothing
+              matches. Here that reads as a wrong answer, so say so plainly. */}
+          {searchStatus === 'fallback' && (
+            <p className="cd-state">
+              No clubs or runs fit that search.
+              {committedSearch.city ? ' Try another city in Filters, or clear the search.' : ' Try fewer filters, or clear the search.'}
+            </p>
+          )}
+          {searchStatus === 'ok' && (
+            <>
+              {searchClubs.length > 0 && (
+                <>
+                  <h3 className="cd-sub">Clubs</h3>
+                  <div className="cd-clubs">
+                    {searchClubs.map((c) => <DirClubCard key={c.id} c={c} />)}
+                  </div>
+                </>
+              )}
+              {resultRuns.length > 0 && (
+                <>
+                  <h3 className="cd-sub">{byClubFilter ? 'Runs by these clubs' : 'Club runs'}</h3>
+                  <div className="cd-runs">
+                    {resultRuns.map((h) => (
+                      <DirRunCard key={h.id} hit={h} clubLogo={h.clubSlug ? clubLogos[h.clubSlug] : null} />
+                    ))}
+                  </div>
+                </>
+              )}
+            </>
+          )}
+          <div className="cd-onboard-solo"><OnboardClubBanner /></div>
+        </section>
+      ) : (
+        <div className="route">
+          <DirClubsByCity clubs={clubs} startCity={startCity} />
+          <DirRuns weekend={eventsWeekend} upcoming={eventsAround} aroundCity={aroundCity} clubLogos={clubLogos} />
+          <section className="sec"><OnboardClubBanner /></section>
+        </div>
+      )}
+    </div>
+  );
+}
+
 // ─── Main view ──────────────────────────────
 
 export default function ClubsView({
@@ -939,6 +1481,7 @@ export default function ClubsView({
   geoCity = null,
   aroundCity = null,
   eventsWeekend = [],
+  weekendTotal = 0,
   cityName,
   variant = 'clubs',
 }: {
@@ -965,6 +1508,9 @@ export default function ClubsView({
   // soonest-upcoming lists, titled without a city.
   aroundCity?: string | null;
   eventsWeekend?: DiscoverHit[];
+  // How many club events this weekend nationally (the list above is capped).
+  // 0 hides the count. Only the /clubs directory shows it.
+  weekendTotal?: number;
   // When set, the view scopes to a single city (/run-clubs/[city]): same
   // compact layout as /clubs, but the H1 names the city, search opens scoped
   // to it, and the by-city rail becomes a grid of every club in the city.
@@ -1069,11 +1615,11 @@ export default function ClubsView({
     () => applySearch({ verified: !searchFilters.verified }),
     [applySearch, searchFilters.verified],
   );
-  // Reset only the modal's facets (type/distance/club tags/verified); the
-  // free-text query, city, and date window live outside the modal and stay.
+  // Reset everything the panel holds, which is everything its badge counts;
+  // only the free-text query stays.
   const clearFilters = useCallback(
-    () => applySearch({ types: [], distance: '', tags: [], verified: false }),
-    [applySearch],
+    () => applySearch({ city: baseCity, window: '', types: [], distance: '', tags: [], verified: false }),
+    [applySearch, baseCity],
   );
   const clearSearch = useCallback(() => {
     setSearchFilters({ q: '', city: baseCity, window: '', types: [], distance: '', tags: [], verified: false });
@@ -1137,11 +1683,24 @@ export default function ClubsView({
     const fallbackRacesUrl = `${DISCOVER}?kind=race&city=Mumbai&dateFrom=${istTodayFloor()}&sort=upcoming&limit=24`;
     const fallbackClubsUrl = `${DISCOVER}?kind=club&city=Mumbai&limit=24`;
 
-    const getItems = (url: string): Promise<DiscoverHit[]> =>
-      fetch(url, { signal: ctrl.signal })
-        .then((r) => (r.ok ? r.json() : { items: [] }))
+    // One failed request is tolerated (an NCR search makes several), so each
+    // resolves to []. `failed` vs `sent` tells "all of them failed" (offline,
+    // API down) apart from "nothing matched".
+    let sent = 0;
+    let failed = 0;
+    const getItems = (url: string): Promise<DiscoverHit[]> => {
+      sent += 1;
+      return fetch(url, { signal: ctrl.signal })
+        .then((r) => {
+          if (!r.ok) throw new Error(String(r.status));
+          return r.json();
+        })
         .then((j) => (j.items ?? []) as DiscoverHit[])
-        .catch(() => [] as DiscoverHit[]);
+        .catch(() => {
+          failed += 1;
+          return [] as DiscoverHit[];
+        });
+    };
 
     // Fan out one request per city, merge + dedupe. Single-city selections
     // collapse to a single request, so this is a no-op for them.
@@ -1166,6 +1725,10 @@ export default function ClubsView({
       try {
         const [ev, rc, cl] = await Promise.all([fetchEvents(), fetchRaces(), fetchClubs()]);
         if (ctrl.signal.aborted) return;
+        if (failed === sent) {
+          setSearchStatus('error');
+          return;
+        }
         if (ev.length === 0 && rc.length === 0 && cl.length === 0) {
           const [fev, frc, fcl] = await Promise.all([
             getItems(fallbackEventsUrl),
@@ -1228,6 +1791,50 @@ export default function ClubsView({
 
   const totalClubs = clubs.length;
 
+  const searchBar = (
+    <ClubsSearchBar
+      filters={searchFilters}
+      showFilters={showFilters}
+      onQChange={onQChange}
+      onSubmit={submitSearch}
+      onCityChange={onCityChange}
+      onWindowToggle={onWindowToggle}
+      onTypeToggle={onTypeToggle}
+      onDistanceToggle={onDistanceToggle}
+      onTagToggle={onTagToggle}
+      onVerifiedToggle={onVerifiedToggle}
+      onToggleFilters={() => setShowFilters((s) => !s)}
+      onCloseFilters={() => setShowFilters(false)}
+      onClearFilters={clearFilters}
+      includeRaces={includeRaces}
+      baseCity={baseCity}
+      directory={variant === 'clubs' && !cityName}
+    />
+  );
+
+  // The national /clubs page has its own (light) layout; the search state
+  // above is shared with it.
+  if (variant === 'clubs' && !cityName) {
+    return (
+      <ClubsDirectory
+        clubs={clubs}
+        eventsAround={eventsAround}
+        aroundCity={aroundCity}
+        eventsWeekend={eventsWeekend}
+        weekendTotal={weekendTotal}
+        geoCity={geoCity}
+        clubLogos={clubLogoBySlug}
+        searchBar={searchBar}
+        committedSearch={committedSearch}
+        searchStatus={searchStatus}
+        searchEvents={searchEvents}
+        searchClubs={searchClubs}
+        onClearSearch={clearSearch}
+        onRetrySearch={submitSearch}
+      />
+    );
+  }
+
   return (
     <>
       {/* Hero — reuses the homepage's .v1-hero classes so /clubs and /
@@ -1286,23 +1893,7 @@ export default function ClubsView({
           <span ref={dockSentinelRef} aria-hidden="true" className="v1c-searchdock-sentinel" />
           <div className={`v1c-searchdock${dockStuck ? ' is-stuck' : ''}`}>
             <div className="container">
-              <ClubsSearchBar
-                filters={searchFilters}
-                showFilters={showFilters}
-                onQChange={onQChange}
-                onSubmit={submitSearch}
-                onCityChange={onCityChange}
-                onWindowToggle={onWindowToggle}
-                onTypeToggle={onTypeToggle}
-                onDistanceToggle={onDistanceToggle}
-                onTagToggle={onTagToggle}
-                onVerifiedToggle={onVerifiedToggle}
-                onToggleFilters={() => setShowFilters((s) => !s)}
-                onCloseFilters={() => setShowFilters(false)}
-                onClearFilters={clearFilters}
-                includeRaces={includeRaces}
-                baseCity={baseCity}
-              />
+              {searchBar}
             </div>
           </div>
 

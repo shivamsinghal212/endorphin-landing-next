@@ -6,6 +6,8 @@ import type { DiscoverHit } from '@/components/HeroSearchPanel';
 import type { RaceCardData } from '@/lib/race-card-data';
 import { eventPlaceJsonLd } from '@/lib/event-seo';
 import { safeEndDate } from '@/lib/event-schema';
+import { ClubIcons } from './[slug]/club-icons';
+import { Finish, Icon, appHref } from './[slug]/app-prompts';
 
 // Shared body for the two national directory routes — /clubs and
 // /running-events. Identical data + layout; `variant` decides rail order
@@ -85,15 +87,20 @@ async function getAllClubs(): Promise<DiscoverHit[]> {
  * page is unaffected.
  */
 export async function getEvents(kind: string, query: string): Promise<DiscoverHit[]> {
+  return (await getEventsPage(kind, query)).items;
+}
+
+// Same fetch, keeping `total`: how many events match, not just the page.
+async function getEventsPage(kind: string, query: string): Promise<DiscoverPage> {
   try {
     const res = await fetch(`${API}/discover/smart?kind=${kind}&${query}`, {
       next: { revalidate: 900 },
     });
-    if (!res.ok) return [];
+    if (!res.ok) return { items: [], total: 0 };
     const j = (await res.json()) as DiscoverPage;
-    return j.items ?? [];
+    return { items: j.items ?? [], total: Number(j.total) || 0 };
   } catch {
-    return [];
+    return { items: [], total: 0 };
   }
 }
 
@@ -336,12 +343,13 @@ export default async function ClubsExperiencesPage({
   // Resolve the visitor's city from Vercel edge geo (IP-based). The page is
   // already dynamic (reads the session cookie), so headers() is free here.
   const { city: geoCity } = await getRequestGeo();
-  const [clubs, around, eventsWeekend, upcomingRaces] = await Promise.all([
+  const [clubs, around, weekend, upcomingRaces] = await Promise.all([
     getAllClubs(),
     getEventsAroundYou(geoCity, includeRaces),
-    getEvents('club_event', 'eventsWindow=this_weekend&sort=upcoming&limit=12'),
+    getEventsPage('club_event', 'eventsWindow=this_weekend&sort=upcoming&limit=12'),
     includeRaces ? getUpcomingRaceCount(istTodayFloor()) : Promise.resolve(0),
   ]);
+  const eventsWeekend = weekend.items;
   const eventsAround = around.clubEvents;
   const racesAround = around.races;
   const aroundCity = around.city;
@@ -350,10 +358,33 @@ export default async function ClubsExperiencesPage({
   const eventsJsonLd = buildEventsJsonLd([...racesAround, ...eventsAround, ...eventsWeekend]);
   const breadcrumbJsonLd = buildBreadcrumbJsonLd(variant);
 
+  // /clubs wears the club page's light design (.club-profile);
+  // /running-events keeps the dark rails.
+  const isDirectory = variant === 'clubs';
+  const view = (
+    <ClubsView
+      clubs={clubs}
+      eventsAround={eventsAround}
+      racesAround={racesAround}
+      allRaces={races}
+      upcomingRaces={upcomingRaces}
+      geoCity={geoCity}
+      aroundCity={aroundCity}
+      eventsWeekend={eventsWeekend}
+      weekendTotal={weekend.total}
+      variant={variant}
+    />
+  );
+
   return (
     // overflow-x: clip (not hidden) — `hidden` makes <main> a scroll container,
-    // which breaks `position: sticky` on the search dock inside.
-    <main id="main-content" style={{ overflowX: 'clip' }}>
+    // which breaks `position: sticky` on the search dock inside. The bottom
+    // padding on /clubs clears its fixed phone bar.
+    <main
+      id="main-content"
+      className={isDirectory ? 'max-[960px]:pb-[76px]' : undefined}
+      style={{ overflowX: 'clip' }}
+    >
       {jsonLd && (
         <script
           type="application/ld+json"
@@ -371,19 +402,23 @@ export default async function ClubsExperiencesPage({
         />
       )}
       <Header />
-      <div className="v1-clubs-page">
-        <ClubsView
-          clubs={clubs}
-          eventsAround={eventsAround}
-          racesAround={racesAround}
-          allRaces={races}
-          upcomingRaces={upcomingRaces}
-          geoCity={geoCity}
-          aroundCity={aroundCity}
-          eventsWeekend={eventsWeekend}
-          variant={variant}
-        />
-      </div>
+      {isDirectory ? (
+        <div className="club-profile">
+          <ClubIcons />
+          {view}
+          <div className="wrap cd-finish">
+            <Finish src="clubs_finish_qr" />
+          </div>
+          <div className="mbar">
+            <a className="btn" href="#clubs">Find a club</a>
+            <a className="btn btn-jet" href={appHref(null, 'clubs_bar')} rel="nofollow">
+              <Icon id="i-phone" />Get the app
+            </a>
+          </div>
+        </div>
+      ) : (
+        <div className="v1-clubs-page">{view}</div>
+      )}
       <Footer />
     </main>
   );
