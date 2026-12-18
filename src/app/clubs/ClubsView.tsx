@@ -993,13 +993,13 @@ function DirRunCard({
   hit,
   clubLogo,
   hidden,
-  note,
+  race,
 }: {
   hit: RunHit;
   clubLogo?: string | null;
   hidden?: boolean;
-  // A second meta line (a race's distances and price).
-  note?: string;
+  // A race's distances and entry price, for the card's footer.
+  race?: { dists: string[]; price: string };
 }) {
   const { isFailed, imgProps } = useImgFallback();
   const href = eventHref(hit);
@@ -1055,11 +1055,21 @@ function DirRunCard({
           </span>
         )}
         <h3>{hit.title}</h3>
-        <span className="cd-run-meta">
-          {!wide && <span className="cd-sr">{fmtRunDay(hit.startTime)} · </span>}
-          {meta}
-        </span>
-        {note && <span className="cd-run-meta">{note}</span>}
+        {(meta || !wide) && (
+          <span className="cd-run-meta">
+            {wide ? <Icon id="i-pin" /> : <span className="cd-sr">{fmtRunDay(hit.startTime)} · </span>}
+            {meta}
+          </span>
+        )}
+        {race && (race.dists.length > 0 || race.price) && (
+          <span className="cd-run-foot">
+            {/* One row: a chip that does not fit is clipped away whole. */}
+            <span className="cd-run-dists">
+              {race.dists.map((d) => <span key={d}>{d}</span>)}
+            </span>
+            {race.price && <b>{race.price}</b>}
+          </span>
+        )}
       </span>
     </>
   );
@@ -1223,12 +1233,18 @@ function raceHit(r: RaceCardData): RunHit {
   };
 }
 
-// "5K / 10K / HM · ₹799"
-function raceNote(r: RaceCardData): string {
-  const cats = (r.distanceCategories ?? []).map((c) => (c.categoryName || '').trim()).filter(Boolean);
-  const dist = cats.length > 3 ? `${cats.slice(0, 3).join(' / ')} +${cats.length - 3}` : cats.join(' / ');
+// Distances as short chips (the API's "M" is a marathon), and the lowest price.
+function raceFacts(r: RaceCardData): { dists: string[]; price: string } {
+  const dists = [
+    ...new Set(
+      (r.distanceCategories ?? [])
+        .map((c) => (c.categoryName || '').trim())
+        .filter(Boolean)
+        .map((c) => (c.toUpperCase() === 'M' ? 'Marathon' : c)),
+    ),
+  ];
   const price = r.priceMin == null ? '' : r.priceMin === 0 ? 'Free' : `₹${r.priceMin.toLocaleString('en-IN')}`;
-  return [dist, price].filter(Boolean).join(' · ');
+  return { dists, price };
 }
 
 /**
@@ -1280,11 +1296,11 @@ function DirRaces({ races }: { races: RaceCardData[] }) {
       </div>
       <div className="cd-runs">
         {races.filter((r) => top.has(r.id)).map((r) => (
-          <DirRunCard key={r.id} hit={raceHit(r)} note={raceNote(r)} />
+          <DirRunCard key={r.id} hit={raceHit(r)} race={raceFacts(r)} />
         ))}
         <DirAppTile races />
         {races.filter((r) => !top.has(r.id)).map((r) => (
-          <DirRunCard key={r.id} hit={raceHit(r)} note={raceNote(r)} hidden={!(showAll && inCity(r))} />
+          <DirRunCard key={r.id} hit={raceHit(r)} race={raceFacts(r)} hidden={!(showAll && inCity(r))} />
         ))}
       </div>
       {matching.length > DIR_RACES_SHOWN && (
