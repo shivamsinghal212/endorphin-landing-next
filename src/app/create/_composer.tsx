@@ -319,8 +319,16 @@ export function EventComposer() {
   useEffect(() => {
     if (!hydrated) return;
     try {
-      if (!window.sessionStorage.getItem(STUDIO_EVENT_GO_KEY)) return;
+      const go = window.sessionStorage.getItem(STUDIO_EVENT_GO_KEY);
+      if (!go) return;
       window.sessionStorage.removeItem(STUDIO_EVENT_GO_KEY);
+      // The look picked there, drawn as a cover: held like a photo chosen before sign-in.
+      if (go.startsWith('data:image/jpeg;base64,')) {
+        const bytes = Uint8Array.from(atob(go.slice(go.indexOf(',') + 1)), (ch) => ch.charCodeAt(0));
+        const file = new File([bytes], 'cover.jpg', { type: 'image/jpeg' });
+        pendingCoverRef.current = file;
+        setPendingCoverPreview(URL.createObjectURL(file));
+      }
     } catch {
       return;
     }

@@ -1128,7 +1128,7 @@
   box-sizing: border-box;
   padding: 22px;
   border-radius: 26px;
-  background: #FCD667;
+  container-type: inline-size;
 }
 .hm .ho-top {
   display: flex;
@@ -1143,14 +1143,108 @@
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 4;
   margin: auto 0 0;
-  padding: 8px 6px 2px 0;
-  font-size: 44px;
-  font-weight: 700;
-  font-style: italic;
+  /* The bottom leaves room for the tail of a g or y. */
+  padding: 8px 6px .16em 0;
+  /* As big as the longest word allows, so words stay whole. --w: that word's width in em. */
+  font-size: clamp(14px, calc((100cqi - 8px) / var(--w, 5)), var(--max, 44px));
   letter-spacing: -.045em;
   line-height: 1.05;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
+}
+.hm .ho-f-sporty {
   font-family: var(--font-poppins-italic), var(--font-poppins), sans-serif;
+  font-weight: 700;
+  font-style: italic;
+}
+.hm .ho-f-clean {
+  font-family: var(--font-poppins), sans-serif;
+  font-weight: 600;
+}
+/* Read on <html>, because chrome.css swaps --font-oswald for Poppins inside .hm. */
+html {
+  --font-tall: var(--font-oswald);
+}
+.hm .ho-f-tall {
+  font-family: var(--font-tall), sans-serif;
+  font-weight: 600;
+}
+.hm .ho-f-classic {
+  font-family: var(--font-instrument-serif), Georgia, serif;
+  font-weight: 400;
+  font-style: italic;
+}
+.hm .ho-name.ho-f-tall,
+.hm .ho-name.ho-f-classic {
+  --max: 52px;
+  letter-spacing: -.01em;
+}
+.hm .ho-pick {
+  display: flex;
+  flex-wrap: wrap;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.hm .ho-pick legend {
+  padding: 0;
+}
+.hm .ho-pick label {
+  position: relative;
+  cursor: pointer;
+}
+.hm .ho-pick input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.hm .ho-sw {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+}
+.hm .ho-sw:first-of-type {
+  margin-left: -5px;
+}
+.hm .ho-sw span {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgba(18,21,21,.14);
+}
+.hm .ho-sw input:checked + span {
+  outline: 2px solid #121515;
+  outline-offset: 2px;
+}
+.hm .ho-pick-f {
+  display: grid;
+  grid-template-columns: repeat(4,minmax(0,1fr));
+  gap: 6px;
+}
+.hm .ho-pick-f span {
+  display: grid;
+  place-items: center;
+  height: 44px;
+  border: 1px solid #83888F;
+  border-radius: 14px;
+  font-size: 15px;
+}
+.hm .ho-pick-f .ho-f-classic {
+  font-size: 18px;
+}
+.hm .ho-pick-f input:checked + span {
+  border-color: #121515;
+  background: #121515;
+  color: #fff;
+}
+.hm .ho-pick input:focus-visible + span {
+  outline: 3px solid #1F5BFF;
+  outline-offset: 2px;
 }
 .hm .ho-line {
   margin-top: 14px;
@@ -1275,9 +1369,6 @@
     padding: 18px;
     border-radius: 18px;
   }
-  .hm .ho-name {
-    font-size: 38px;
-  }
   .hm .ho-go {
     margin-top: 12px;
   }
@@ -1285,6 +1376,9 @@
 @media (max-width:350px) {
   .hm .ho-h {
     font-size: 20px;
+  }
+  .hm .ho-pick-f {
+    grid-template-columns: repeat(2,minmax(0,1fr));
   }
 }
 @media (prefers-reduced-motion:reduce) {
