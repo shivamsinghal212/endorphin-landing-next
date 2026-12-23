@@ -271,7 +271,7 @@ export default function ExperienceDetailView({
           // The whole banner, with a blurred copy of itself filling the sides.
           <div className="ev-flyer rd-flyer">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img className="ev-flyer-bg" src={cover} alt="" aria-hidden="true" />
+            <img className="ev-flyer-bg" src={cover} alt="" aria-hidden="true" referrerPolicy="no-referrer" />
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img className="ev-flyer-fg" src={cover} alt={event.title} fetchPriority="high" {...imgProps(cover)} />
           </div>
