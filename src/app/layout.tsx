@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Script from 'next/script';
 import { Oswald, Poppins, Fraunces, JetBrains_Mono } from 'next/font/google';
+import './tokens.css';
 import './globals.css';
 
 const oswald = Oswald({ subsets: ['latin'], variable: '--font-oswald', display: 'swap', preload: false });

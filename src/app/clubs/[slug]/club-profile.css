@@ -7,31 +7,31 @@
    so both can be loaded at once after a client-side navigation. */
 
 .club-profile {
-  --paper: #F6F6F9;       /* page background — change here to re-skin */
-  --bone: #F1F2F5;        /* tiles, chips, image placeholders */
+  --paper: var(--ef-page);       /* page background — change here to re-skin */
+  --bone: var(--ef-tile);        /* tiles, chips, image placeholders */
   --card: #FFFFFF;
-  --ink: #121515;         /* text and outlines */
-  --slab: #121515;        /* dark blocks: chat teaser, finish line */
-  --red: #E6232A;
+  --ink: var(--ef-ink);         /* text and outlines */
+  --slab: var(--ef-ink);        /* dark blocks: chat teaser, finish line */
+  --red: var(--ef-red);
   --red-deep: #B3151B;
   --red-tint: #FDEBEA;
   --green: #0A7A33;
   --green-tint: #E6F5EB;
   --blue: #2B6CB0;
-  --sun: #A3B5FB;
-  --ink-2: #4A5057;
-  --ink-3: #5B6066;
+  --sun: var(--ef-periwinkle);
+  --ink-2: var(--ef-ink-2);
+  --ink-3: var(--ef-ink-3);
   --line: rgba(18, 21, 21, 0.08);
   --line-strong: rgba(18, 21, 21, 0.14);
-  --lift: 0 14px 34px rgba(50, 45, 80, 0.1);
+  --lift: var(--ef-lift);
   --r-lg: 24px;
   --r-md: 16px;
   --gutter: 24px;
 
   /* Older names, still used by the coach profile modal below. */
-  --jet: #121515;
-  --cream: #E8EAEE;
-  --text-secondary: #5B6066;
+  --jet: var(--ef-ink);
+  --cream: var(--ef-sky);
+  --text-secondary: var(--ef-ink-3);
   --text-muted: #6B7178;
   --hairline: rgba(18, 21, 21, 0.1);
   --hairline-strong: rgba(18, 21, 21, 0.2);
@@ -71,7 +71,7 @@
   color: var(--ink);
   background: var(--card);
   border: 1.5px solid transparent;
-  border-radius: 999px;
+  border-radius: var(--ef-r-pill);
   cursor: pointer;
   transition: filter 0.15s;
 }
@@ -139,7 +139,7 @@
 .club-profile .logo-sticker:hover { transform: rotate(3deg) scale(1.04); }
 .club-profile .kicker {
   font-size: 14px; font-weight: 600;
-  color: #C81E25;
+  color: var(--ef-red-text);
 }
 .club-profile h1 {
   font-size: clamp(26px, 4.2vw, 42px); font-weight: 600; line-height: 1.12; letter-spacing: -0.025em;
@@ -157,7 +157,7 @@
   display: inline-block;
   font-weight: 600; font-size: 15px;
   padding: 6px 14px;
-  border-radius: 999px;
+  border-radius: var(--ef-r-pill);
   background: #fff; color: var(--ink);
 }
 .club-profile .meta { display: flex; flex-wrap: wrap; gap: 6px 16px; color: var(--ink-2); font-size: 14px; }
@@ -187,7 +187,7 @@
 .club-profile dialog {
   margin: auto;
   border: 0; padding: 0;
-  border-radius: 28px;
+  border-radius: var(--ef-r-card);
   background: var(--card); color: var(--ink);
   box-shadow: 0 30px 80px rgba(0, 0, 0, 0.35);
 }
@@ -270,13 +270,13 @@
 .club-profile .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .club-profile .tag {
   font-size: 13px; font-weight: 500; color: var(--ink-2);
-  background: var(--bone); border-radius: 999px; padding: 5px 12px;
+  background: var(--bone); border-radius: var(--ef-r-pill); padding: 5px 12px;
 }
 .club-profile .after {
   display: inline-flex; align-items: center; gap: 7px;
   font-size: 13.5px; font-weight: 500;
   background: var(--card);
-  border: 1.5px solid var(--ink); border-radius: 999px;
+  border: 1.5px solid var(--ink); border-radius: var(--ef-r-pill);
   padding: 6px 14px;
   transition: transform 0.18s;
 }
@@ -328,7 +328,7 @@
   display: inline-block;
   font-size: 11.5px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase;
   color: var(--green); background: var(--green-tint);
-  border-radius: 999px; padding: 3px 10px;
+  border-radius: var(--ef-r-pill); padding: 3px 10px;
 }
 .club-profile .next h3 { font-size: 22px; font-weight: 600; letter-spacing: -0.015em; line-height: 1.25; margin: 8px 0 6px; }
 .club-profile .next h3 a:hover { text-decoration: underline; text-underline-offset: 4px; }
@@ -382,7 +382,7 @@
 .club-profile .going-pill {
   font-size: 12.5px; font-weight: 600;
   color: var(--green); background: var(--green-tint);
-  border-radius: 999px; padding: 4px 10px;
+  border-radius: var(--ef-r-pill); padding: 4px 10px;
 }
 .club-profile .upcoming-row-details { display: grid; grid-template-columns: 140px 1fr; gap: 16px; padding: 0 16px 16px; }
 .club-profile .upcoming-row-flyer { width: 100%; border-radius: 12px; }
@@ -394,7 +394,7 @@
 .club-profile .lookout-eyebrow {
   display: block;
   font-size: 14px; font-weight: 600;
-  color: #C81E25;
+  color: var(--ef-red-text);
 }
 .club-profile .lookout-title { margin-bottom: 0; }
 .club-profile .lookout-title em { font-style: normal; color: var(--red); }
@@ -445,7 +445,7 @@
 .club-profile .run-date {
   position: absolute; top: 10px; left: 10px;
   background: #fff; color: #0A0A0A;
-  border-radius: 999px; padding: 4px 11px;
+  border-radius: var(--ef-r-pill); padding: 4px 11px;
   font-size: 12px; font-weight: 600;
 }
 .club-profile .run.no-img .run-date { position: static; display: inline-block; background: var(--bone); margin-bottom: 8px; }
@@ -576,7 +576,7 @@
   display: flex; align-items: center; gap: 6px;
   background: #fff; color: #0A0A0A;
   font-size: 12px; font-weight: 600;
-  border-radius: 999px; padding: 7px 13px;
+  border-radius: var(--ef-r-pill); padding: 7px 13px;
   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
 }
 .club-profile .lock svg.ic { width: 14px; height: 14px; }
@@ -623,7 +623,7 @@
 .club-profile .pchip {
   font-size: 13px; font-weight: 500;
   background: var(--card);
-  border: 1px solid var(--line); border-radius: 999px;
+  border: 1px solid var(--line); border-radius: var(--ef-r-pill);
   padding: 6px 13px;
   transition: border-color 0.15s;
 }
@@ -648,7 +648,7 @@
   position: absolute; top: 10px; right: 10px; z-index: 1;
   display: inline-flex; align-items: center; gap: 2px;
   background: #fff; color: #0A0A0A;
-  border-radius: 999px; padding: 3px 9px 3px 5px;
+  border-radius: var(--ef-r-pill); padding: 3px 9px 3px 5px;
   font-size: 12px; font-weight: 600;
 }
 .club-profile .coach-photo-count svg { width: 12px; height: 12px; }
@@ -676,7 +676,7 @@
 .club-profile .led {
   display: inline-flex; align-items: center; gap: 12px;
   background: var(--card);
-  border: 1px solid var(--line); border-radius: 999px;
+  border: 1px solid var(--line); border-radius: var(--ef-r-pill);
   padding: 8px 14px 8px 8px;
 }
 .club-profile .led > div { padding-right: 8px; }
@@ -687,7 +687,7 @@
 .club-profile .led span { font-size: 12.5px; color: var(--ink-3); }
 .club-profile .claim {
   display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px;
-  border: 1.5px dashed var(--line-strong); border-radius: 18px;
+  border: 1.5px dashed var(--line-strong); border-radius: var(--ef-r-field);
   padding: 16px 18px;
 }
 .club-profile .claim > div { flex: 1; min-width: 220px; }
@@ -757,7 +757,7 @@
    would collapse out of .club-profile and show the dark body behind it, so the
    block would run straight into the footer. */
 .club-profile { padding-bottom: 64px; }
-.club-profile .finish { background: var(--slab); color: #fff; border-radius: 40px; overflow: hidden; }
+.club-profile .finish { background: var(--slab); color: #fff; border-radius: var(--ef-r-section); overflow: hidden; }
 .club-profile .checker { height: 22px; background: repeating-conic-gradient(#fff 0 25%, #0A0A0A 0 50%) 0 0 / 22px 22px; }
 .club-profile .finish-in {
   display: grid; grid-template-columns: 1fr auto; gap: 40px; align-items: center;
@@ -802,7 +802,7 @@
   /* Header: logo and social buttons share the first row, text gets the full width below. */
   .club-profile .top { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 16px 12px; padding: 18px 0 22px; }
   .club-profile .ident { display: contents; }
-  .club-profile .logo-sticker { grid-area: 1 / 1; width: 64px; height: 64px; border-radius: 18px; }
+  .club-profile .logo-sticker { grid-area: 1 / 1; width: 64px; height: 64px; border-radius: var(--ef-r-field); }
   .club-profile .socials { grid-area: 1 / 2; justify-self: end; padding: 0; }
   .club-profile .ident > div { grid-area: 2 / 1 / 3 / 3; }
   .club-profile h1 { font-size: 30px; margin: 6px 0 10px; }
@@ -911,7 +911,7 @@
 }
 .club-profile .coach-modal-close {
   position: absolute; top: 14px; right: 14px; z-index: 10;
-  width: 38px; height: 38px; border-radius: 999px; border: 0; cursor: pointer;
+  width: 38px; height: 38px; border-radius: var(--ef-r-pill); border: 0; cursor: pointer;
   background: rgba(10, 10, 10, .5);
   backdrop-filter: blur(6px);
   color: var(--bone);
@@ -937,7 +937,7 @@
 }
 .club-profile .coach-slider-btn {
   position: absolute; top: 50%; transform: translateY(-50%); z-index: 5;
-  width: 40px; height: 40px; border-radius: 999px; border: 0; cursor: pointer;
+  width: 40px; height: 40px; border-radius: var(--ef-r-pill); border: 0; cursor: pointer;
   background: rgba(251, 248, 242, .85);
   backdrop-filter: blur(6px);
   color: var(--jet);
@@ -953,7 +953,7 @@
   display: flex; justify-content: center; gap: 7px;
 }
 .club-profile .coach-dot {
-  width: 7px; height: 7px; border-radius: 999px;
+  width: 7px; height: 7px; border-radius: var(--ef-r-pill);
   background: rgba(245, 240, 235, .55); border: 0; padding: 0; cursor: pointer;
   transition: width 200ms ease-out, background-color 200ms ease-out;
 }
@@ -988,7 +988,7 @@
 }
 .club-profile .coach-tag {
   display: inline-flex; align-items: center;
-  padding: 6px 12px; border-radius: 999px;
+  padding: 6px 12px; border-radius: var(--ef-r-pill);
   border: 0.5px solid var(--hairline-strong);
   font-family: inherit;
   font-weight: 500; font-size: 10px; letter-spacing: .1em;
@@ -1008,7 +1008,7 @@
 }
 .club-profile .coach-ig-btn {
   display: inline-flex; align-items: center; gap: 9px;
-  padding: 0 18px; height: 46px; border-radius: 999px; border: 0; cursor: pointer;
+  padding: 0 18px; height: 46px; border-radius: var(--ef-r-pill); border: 0; cursor: pointer;
   font-family: inherit;
   font-weight: 600; font-size: 12px; letter-spacing: .14em; text-transform: uppercase;
   color: #fff;
@@ -1066,7 +1066,7 @@
     display: block;
     position: absolute; left: 0; right: 0; top: 10px; z-index: 6;
     width: 42px; height: 5px; margin: 0 auto;
-    border-radius: 999px; background: rgba(245, 240, 235, .7);
+    border-radius: var(--ef-r-pill); background: rgba(245, 240, 235, .7);
   }
   /* min-height:0 lets the grid item shrink below its content so it scrolls. */
   .club-profile .coach-modal-content {
@@ -1079,4 +1079,4 @@
 
 /* The phone bar is white, so its plain button needs a fill. */
 .club-profile .mbar .btn:not(.btn-jet):not(.btn-primary) { background: var(--cream); }
-@media (max-width: 640px) { .club-profile .finish { border-radius: 32px; } }
+@media (max-width: 640px) { .club-profile .finish { border-radius: var(--ef-r-panel); } }

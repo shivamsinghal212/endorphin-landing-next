@@ -1,0 +1,51 @@
+/*
+ * The one place Endorfin's design values live. Rules for using them: docs/design-framework.md.
+ * Change a value here and every light page follows.
+ */
+:root {
+  /* Text */
+  --ef-ink: #121515;          /* text, dark buttons, focus rings */
+  --ef-ink-hover: #2A2D2E;    /* dark button on hover */
+  --ef-ink-2: #4A5057;        /* descriptions */
+  --ef-ink-3: #5B6066;        /* captions, placeholders: the lightest text allowed */
+
+  /* Surfaces, lightest first. Cards are plain #fff. */
+  --ef-page: #F6F6F9;
+  --ef-tile: #F1F2F5;         /* icon tiles, quiet buttons, picture placeholders */
+  --ef-band: #ECEEF2;         /* full-width section behind cards */
+  --ef-sky: #E8EAEE;          /* top of the page, fades into --ef-page */
+  --ef-control: #83888F;      /* input borders */
+
+  /* Brand */
+  --ef-red: #E6232A;          /* logo, download buttons, the last card */
+  --ef-red-text: #C81E25;     /* small red text: --ef-red is too light for it on grey */
+  --ef-blue: #1F5BFF;         /* the club owners' section, focus rings on forms */
+  --ef-green-text: #14713A;   /* success, verified */
+
+  /* Tints: always with --ef-ink on top */
+  --ef-coral: #FF9A7B;
+  --ef-periwinkle: #A3B5FB;
+  --ef-sun: #FCD667;
+  --ef-sky-blue: #8FCBFF;
+  --ef-mint: #A8DFAB;
+  --ef-pink: #FDB3BF;
+  --ef-neon: #6BF02A;         /* ticks on blue only */
+
+  /* Corners */
+  --ef-r-section: 40px;       /* full sections; 32px on phones */
+  --ef-r-panel: 32px;         /* pop-ups, big cards */
+  --ef-r-card: 28px;          /* race and club cards, menus */
+  --ef-r-tile: 24px;          /* smaller cards, cards on phones */
+  --ef-r-field: 18px;         /* inputs, icon tiles */
+  --ef-r-pill: 999px;         /* buttons, chips, tabs */
+
+  /* Shadows */
+  --ef-lift: 0 14px 34px rgba(50, 45, 80, .1);
+  --ef-lift-hover: 0 24px 44px rgba(50, 45, 80, .16);
+  --ef-lift-modal: 0 30px 80px rgba(50, 45, 80, .28);
+
+  /* Motion: duration + curve, e.g. `transition: transform var(--ef-slide)` */
+  --ef-ease: .2s ease-out;                            /* colour and hover */
+  --ef-slide: .42s cubic-bezier(.3, 1.25, .5, 1);     /* tab thumbs, sliding pickers */
+  --ef-spring: .35s cubic-bezier(.3, 1.5, .5, 1);     /* cards and buttons that lift */
+}

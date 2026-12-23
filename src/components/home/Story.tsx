@@ -45,7 +45,7 @@ const STOPS: Stop[] = [
     uses: [['chart', 'Race results']],
   },
   {
-    when: 'The day after', title: 'He recovers properly.', tint: '#8FCBFF',
+    when: 'The day after', title: 'He recovers properly.', tint: 'var(--ef-sky-blue)',
     pic: 'amit-stretch', alt: 'Amit sitting on a yoga mat, stretching one leg the day after his race',
     toast: ['pulse', 'Physio booked', 'Recovery session · Tuesday'],
     uses: [['pulse', 'Physios']],

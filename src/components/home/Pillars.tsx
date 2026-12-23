@@ -10,25 +10,25 @@ const PILLARS: { id: string; label: string; title: string; Screens: () => React.
   {
     id: 'find', label: 'Find', title: 'Find your next start line, and the people to run it with.', Screens: FindScreens,
     items: [
-      { label: 'Races', desc: 'See every race near you and sign up in one tap.', tint: '#FF9A7B', done: 'You’re registered', icon: 'flag' },
-      { label: 'Run clubs', desc: 'Find a club that matches your pace and your city.', tint: '#A3B5FB', done: 'You joined Dawn Club', icon: 'clubs' },
-      { label: 'Runners', desc: 'Follow runners near you and hype up their runs.', tint: '#FCD667', done: 'You’re following Priya', icon: 'follow' },
+      { label: 'Races', desc: 'See every race near you and sign up in one tap.', tint: 'var(--ef-coral)', done: 'You’re registered', icon: 'flag' },
+      { label: 'Run clubs', desc: 'Find a club that matches your pace and your city.', tint: 'var(--ef-periwinkle)', done: 'You joined Dawn Club', icon: 'clubs' },
+      { label: 'Runners', desc: 'Follow runners near you and hype up their runs.', tint: 'var(--ef-sun)', done: 'You’re following Priya', icon: 'follow' },
     ],
   },
   {
     id: 'train', label: 'Train', title: 'Train with people who know running.', Screens: TrainScreens,
     items: [
-      { label: 'Coaches & physios', desc: 'Train with certified coaches. Recover with certified physios.', tint: '#8FCBFF', done: 'Session booked', icon: 'pulse' },
-      { label: 'AI run analysis', desc: 'Free after every run. See what changed and what to do next.', tint: '#A8DFAB', done: 'Your analysis is ready', icon: 'chart' },
-      { label: 'DIY plans', desc: 'Couch to 5K, 10K to 21K, or your first marathon.', tint: '#FCD667', done: '2 runs done this week', icon: 'calendar' },
+      { label: 'Coaches & physios', desc: 'Train with certified coaches. Recover with certified physios.', tint: 'var(--ef-sky-blue)', done: 'Session booked', icon: 'pulse' },
+      { label: 'AI run analysis', desc: 'Free after every run. See what changed and what to do next.', tint: 'var(--ef-mint)', done: 'Your analysis is ready', icon: 'chart' },
+      { label: 'DIY plans', desc: 'Couch to 5K, 10K to 21K, or your first marathon.', tint: 'var(--ef-sun)', done: '2 runs done this week', icon: 'calendar' },
     ],
   },
   {
     id: 'win', label: 'Win', title: 'Finish a challenge. Take something home.', Screens: WinScreens,
     items: [
-      { label: 'Challenges', desc: 'Pick a challenge, run it, and watch the ring fill up.', tint: '#FF9A7B', done: 'You ran 5 km today', icon: 'trophy' },
-      { label: 'Rewards', desc: 'Swap runics for rewards, and compete for cash prizes.', tint: '#FCD667', done: 'Your T-shirt is on its way', icon: 'star' },
-      { label: 'Marketplace', desc: 'T-shirts, nutrition and more, picked for runners.', tint: '#FDB3BF', done: 'Order placed', icon: 'bag' },
+      { label: 'Challenges', desc: 'Pick a challenge, run it, and watch the ring fill up.', tint: 'var(--ef-coral)', done: 'You ran 5 km today', icon: 'trophy' },
+      { label: 'Rewards', desc: 'Swap runics for rewards, and compete for cash prizes.', tint: 'var(--ef-sun)', done: 'Your T-shirt is on its way', icon: 'star' },
+      { label: 'Marketplace', desc: 'T-shirts, nutrition and more, picked for runners.', tint: 'var(--ef-pink)', done: 'Order placed', icon: 'bag' },
     ],
   },
 ];

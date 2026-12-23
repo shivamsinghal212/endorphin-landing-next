@@ -7,7 +7,7 @@ import Photo from './Photo';
 import { VIBES } from './vibes';
 
 // One colour per distance, so the same colour always means the same race.
-const TINTS: Record<Distance, string> = { '5K': '#FCD667', '10K': '#FF9A7B', '21K': '#A3B5FB', '42K': '#A8DFAB', Ultra: '#FDB3BF' };
+const TINTS: Record<Distance, string> = { '5K': 'var(--ef-sun)', '10K': 'var(--ef-coral)', '21K': 'var(--ef-periwinkle)', '42K': 'var(--ef-mint)', Ultra: 'var(--ef-pink)' };
 
 const Go = () => <span className="bb-go" aria-hidden="true"><Icon name="arrow" size={18} /></span>;
 
