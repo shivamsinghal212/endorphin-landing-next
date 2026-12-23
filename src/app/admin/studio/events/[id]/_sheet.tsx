@@ -46,7 +46,7 @@ export function Sheet({
   open: boolean;
   onClose: () => void;
   eyebrow?: string;
-  /** Leading part of the Fraunces headline. */
+  /** Leading part of the headline. */
   title: string;
   /** Trailing part, rendered in signal red — the house headline pattern. */
   accent?: string;
@@ -96,8 +96,7 @@ export function Sheet({
           )}
           <h2
             id={labelledBy}
-            className="text-[26px] md:text-[28px] italic font-bold leading-[1.05] tracking-tight"
-            style={{ fontFamily: 'var(--font-fraunces), Georgia, serif' }}
+            className="font-body text-[26px] md:text-[28px] font-semibold leading-[1.05] tracking-[-0.03em]"
           >
             {title}
             {accent && <span className="text-signal"> {accent}</span>}

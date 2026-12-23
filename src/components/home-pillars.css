@@ -7,7 +7,7 @@
 
 .hp {
   --hp-chroma: linear-gradient(100deg, #E6232A 0%, #FF6B35 28%, #FF2E88 55%, #8B5CF6 85%);
-  --hp-fserif: var(--font-fraunces), Georgia, serif;
+  --hp-fserif: var(--font-poppins), system-ui, sans-serif;
   --hp-fui: var(--font-oswald), sans-serif;
   --hp-fbody: var(--font-poppins), system-ui, sans-serif;
   --hp-fmono: var(--font-jetbrains-mono), ui-monospace, monospace;

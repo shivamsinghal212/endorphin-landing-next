@@ -6,7 +6,7 @@
 
 .fcb, .hcta {
   --r-chroma: linear-gradient(100deg, #E6232A 0%, #FF6B35 28%, #FF2E88 55%, #8B5CF6 85%);
-  --r-fserif: var(--font-fraunces), Georgia, serif;
+  --r-fserif: var(--font-poppins), system-ui, sans-serif;
   --r-fui: var(--font-oswald), sans-serif;
   --r-fbody: var(--font-poppins), system-ui, sans-serif;
   --r-fmono: var(--font-jetbrains-mono), ui-monospace, monospace;

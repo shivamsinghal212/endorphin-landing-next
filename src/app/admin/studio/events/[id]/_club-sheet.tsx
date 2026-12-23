@@ -104,8 +104,7 @@ export function ClubSheet({
             </p>
             <h2
               id="club-sheet-title"
-              className="text-[28px] md:text-[30px] italic font-bold leading-[1.05] tracking-tight mb-2"
-              style={{ fontFamily: 'var(--font-fraunces), Georgia, serif' }}
+              className="font-body text-[28px] md:text-[30px] font-semibold leading-[1.05] mb-2 tracking-[-0.03em]"
             >
               Whose run <span className="text-signal">is this?</span>
             </h2>

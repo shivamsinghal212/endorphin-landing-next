@@ -90,8 +90,7 @@ function ClubsTile({ clubs }: { clubs: { slug: string; name: string; logoUrl: st
         01 / Run-club owner
       </p>
       <p
-        className="italic text-3xl md:text-4xl leading-[0.95] mt-6"
-        style={{ fontFamily: 'var(--font-fraunces), Georgia, serif' }}
+        className="font-body text-3xl md:text-4xl leading-[1.05] mt-6 font-semibold tracking-[-0.03em]"
       >
         Manage<br />your {clubs.length === 1 ? 'club' : 'clubs'}.
       </p>
@@ -134,8 +133,7 @@ function OrganiserTile() {
         02 / Events
       </p>
       <p
-        className="italic text-3xl md:text-4xl leading-[0.95] mt-6 text-jet"
-        style={{ fontFamily: 'var(--font-fraunces), Georgia, serif' }}
+        className="font-body text-3xl md:text-4xl leading-[1.05] mt-6 text-jet font-semibold tracking-[-0.03em]"
       >
         Manage<br />events.
       </p>
@@ -161,8 +159,7 @@ function SuperAdminTile() {
         03 / Super-admin
       </p>
       <p
-        className="italic text-3xl md:text-4xl leading-[0.95] mt-6 text-jet"
-        style={{ fontFamily: 'var(--font-fraunces), Georgia, serif' }}
+        className="font-body text-3xl md:text-4xl leading-[1.05] mt-6 text-jet font-semibold tracking-[-0.03em]"
       >
         Platform tools.
       </p>
@@ -187,8 +184,7 @@ function EmptyStateTile() {
         01 / Run-club owner
       </p>
       <p
-        className="italic text-3xl md:text-4xl leading-[0.95] mt-6 text-jet"
-        style={{ fontFamily: 'var(--font-fraunces), Georgia, serif' }}
+        className="font-body text-3xl md:text-4xl leading-[1.05] mt-6 text-jet font-semibold tracking-[-0.03em]"
       >
         Add your<br />club.
       </p>

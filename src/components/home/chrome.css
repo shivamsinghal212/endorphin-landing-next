@@ -8,7 +8,6 @@ body:has(.hm) {
   --c-bone: 246 246 249;
   --c-jet: 18 21 21;
   --font-oswald: var(--font-poppins);
-  --font-fraunces: var(--font-poppins);
   padding-top: 0;
   background: var(--ef-page) linear-gradient(var(--ef-sky), var(--ef-page) 640px) no-repeat;
 }

@@ -2698,7 +2698,7 @@ padding: 4px 10px 3px; border-radius: 3px;
   white-space: nowrap;
 }
 .v1-races-page .v1r-race-title {
-  /* Poppins, matching the hub's rail cards — Fraunces italic here made the
+  /* Poppins, matching the hub's rail cards — a serif italic here made the
      two card sets read as two different products. */
   font-family: var(--font-poppins), sans-serif; font-style: normal;
   font-weight: 600; font-size: 17px;

@@ -1,12 +1,11 @@
 import type { Metadata } from 'next';
 import Script from 'next/script';
-import { Oswald, Poppins, Fraunces, JetBrains_Mono } from 'next/font/google';
+import { Oswald, Poppins, JetBrains_Mono } from 'next/font/google';
 import './tokens.css';
 import './globals.css';
 
 const oswald = Oswald({ subsets: ['latin'], variable: '--font-oswald', display: 'swap', preload: false });
 const poppins = Poppins({ subsets: ['latin'], weight: ['300', '400', '500', '600'], variable: '--font-poppins', display: 'swap' });
-const fraunces = Fraunces({ subsets: ['latin'], weight: ['400', '500', '600', '700'], style: ['italic', 'normal'], variable: '--font-fraunces', display: 'swap', preload: false });
 const jetbrainsMono = JetBrains_Mono({ subsets: ['latin'], weight: ['400', '500'], variable: '--font-jetbrains-mono', display: 'swap', preload: false });
 
 export const metadata: Metadata = {
@@ -128,7 +127,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html
       lang="en-IN"
-      className={`${oswald.variable} ${poppins.variable} ${fraunces.variable} ${jetbrainsMono.variable}`}
+      className={`${oswald.variable} ${poppins.variable} ${jetbrainsMono.variable}`}
       data-scroll-behavior="smooth"
     >
       <head>

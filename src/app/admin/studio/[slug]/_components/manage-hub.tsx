@@ -399,8 +399,7 @@ function DesktopBento({
               Your club
             </p>
             <p
-              className="font-serif italic text-4xl lg:text-5xl leading-[0.95] mt-auto"
-              style={{ fontFamily: 'var(--font-fraunces), Georgia, serif' }}
+              className="font-body text-4xl lg:text-5xl leading-[1.05] mt-auto font-semibold tracking-[-0.03em]"
             >
               {(club.stats?.members ?? 0).toLocaleString('en-IN')} humans
               <br />
@@ -803,8 +802,7 @@ function DesktopBento({
             Insights
           </p>
           <p
-            className="text-2xl leading-tight mb-2 italic"
-            style={{ fontFamily: 'var(--font-fraunces), Georgia, serif' }}
+            className="font-body text-2xl leading-tight mb-2 font-semibold tracking-[-0.03em]"
           >
             Coming soon.
           </p>
