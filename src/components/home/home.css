@@ -1409,8 +1409,8 @@ html {
   position: relative;
   max-width: 900px;
   margin: 0 auto;
-  padding: clamp(56px,7vw,96px) 20px 0;
-  font-size: clamp(42px,7vw,100px);
+  padding: clamp(32px,4vw,56px) 20px 0;
+  font-size: clamp(36px,5vw,68px);
   font-weight: 700;
   font-style: italic;
   letter-spacing: -.045em;
@@ -1422,8 +1422,8 @@ html {
   position: relative;
   text-wrap: balance;
   padding: 0 20px;
-  margin: 22px 0 30px;
-  font-size: 20px;
+  margin: 14px 0 22px;
+  font-size: 18px;
   font-weight: 500;
 }
 .hm .fin-get {
@@ -1439,14 +1439,14 @@ html {
   align-items: center;
   justify-content: center;
   gap: 10px;
-  min-height: 60px;
-  min-width: 190px;
+  min-height: 54px;
+  min-width: 180px;
   box-sizing: border-box;
   padding: 0 28px;
   border-radius: 999px;
   background: #fff;
   color: #121515;
-  font-size: 18px;
+  font-size: 17px;
   font-weight: 600;
   transition: transform .25s cubic-bezier(.3,1.5,.5,1);
 }
@@ -1464,8 +1464,8 @@ html {
 .hm .fin-stage {
   position: relative;
   width: 296px;
-  height: 410px;
-  margin: 56px auto 0;
+  height: 330px;
+  margin: 40px auto 0;
   view-timeline-name: --fin;
 }
 .hm .fin-stage .px-ph {
@@ -1479,7 +1479,7 @@ html {
 }
 .hm .fin-bib {
   left: -226px;
-  top: 36px;
+  top: 20px;
   width: 168px;
   border-radius: 22px;
   overflow: hidden;
@@ -1513,7 +1513,7 @@ html {
 }
 .hm .fin-coin {
   right: -86px;
-  top: 236px;
+  top: 190px;
   transform: rotate(-8deg);
   filter: drop-shadow(0 14px 18px rgba(90,0,5,.3));
 }
@@ -1524,7 +1524,7 @@ html {
 }
 .hm .fin-hype {
   left: -172px;
-  top: 262px;
+  top: 206px;
   display: flex;
   align-items: center;
   gap: 12px;
@@ -1567,51 +1567,72 @@ html {
   .hm .fin {
     border-radius: 32px;
   }
+  .hm .fin-lanes {
+    height: 300px;
+  }
   .hm .fin-sub {
-    font-size: 18px;
-    margin: 16px 0 24px;
+    padding: 0 12px;
+    font-size: 15px;
+    margin: 10px 0 18px;
+  }
+  .hm .fin-get {
+    gap: 8px;
+    padding: 0 16px;
   }
   .hm .fin-btn {
-    width: 100%;
+    flex: 1 1 120px;
+    min-width: 0;
+    min-height: 50px;
+    padding: 0 6px;
+    gap: 7px;
+    font-size: 15px;
+    white-space: nowrap;
   }
   .hm .fin-stage {
     zoom: .66;
-    margin-top: 60px;
-    height: 490px;
+    margin-top: 40px;
+    height: 282px;
   }
   .hm .fin-bib {
-    left: -88px;
-    top: 210px;
-    width: 140px;
+    left: -100px;
+    top: 44px;
+    width: 122px;
     border-radius: 20px;
   }
   .hm .fin-bib div {
-    font-size: 46px;
-    padding: 10px 0;
+    font-size: 40px;
+    padding: 8px 0;
   }
   .hm .fin-bib span {
-    font-size: 20px;
-    padding: 8px;
+    font-size: 18px;
+    padding: 7px;
   }
   .hm .fin-vest {
-    right: -104px;
-    top: 30px;
-    width: 150px;
-    height: 150px;
+    right: -106px;
+    top: 8px;
+    width: 134px;
+    height: 134px;
   }
   .hm .fin-coin {
-    right: -84px;
-    top: 330px;
+    right: -88px;
+    top: 156px;
   }
   .hm .fin-hype {
-    left: -92px;
-    top: 380px;
-    font-size: 20px;
+    left: -104px;
+    top: 204px;
+    gap: 8px;
+    padding: 10px 14px 10px 10px;
+    font-size: 16px;
+  }
+}
+@media (max-width:389px) {
+  .hm .fin-hype {
+    left: -88px;
   }
 }
 @media (max-width:359px) {
   .hm .fin-bib {
-    left: -36px;
+    display: none;
   }
   .hm .fin-vest {
     right: -42px;
