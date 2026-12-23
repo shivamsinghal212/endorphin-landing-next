@@ -347,7 +347,8 @@ body:has(.hm) {
 }
 .hm .ft-m > span {
   display: flex;
-  gap: 24px;
+  flex-wrap: wrap;
+  gap: 0 24px;
 }
 .hm .ft-m a {
   display: inline-flex;

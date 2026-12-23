@@ -33,6 +33,7 @@ const LINKS = [
 ];
 
 const INSTAGRAM_URL = 'https://www.instagram.com/hacknflex/';
+const LINKEDIN_URL = 'https://www.linkedin.com/company/endorfin-run/';
 
 type ListedClub = { slug: string; name: string; city: string };
 
@@ -186,7 +187,7 @@ export default function Footer() {
         </details>
         <div className="ft-m">
           <span>Made in India, for India’s runners.</span>
-          <span><a href="mailto:hello@endorfin.run">hello@endorfin.run</a><a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer">Instagram</a></span>
+          <span><a href="mailto:hello@endorfin.run">hello@endorfin.run</a><a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer">Instagram</a><a href={LINKEDIN_URL} target="_blank" rel="noopener noreferrer">LinkedIn</a></span>
         </div>
       </footer>
     </div>
