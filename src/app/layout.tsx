@@ -114,6 +114,7 @@ const orgJsonLd = {
     APP_STORE_URL,
     'https://www.instagram.com/hacknflex/',
     'https://twitter.com/endorfinapp',
+    'https://www.linkedin.com/company/endorfin-run/',
   ],
 };
 
