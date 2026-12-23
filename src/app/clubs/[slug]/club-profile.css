@@ -7,35 +7,35 @@
    so both can be loaded at once after a client-side navigation. */
 
 .club-profile {
-  --paper: #FBF8F4;       /* page background — change here to re-skin */
-  --bone: #F5F0EB;        /* tiles, chips, image placeholders */
+  --paper: #F6F6F9;       /* page background — change here to re-skin */
+  --bone: #F1F2F5;        /* tiles, chips, image placeholders */
   --card: #FFFFFF;
-  --ink: #0A0A0A;         /* text and outlines */
-  --slab: #0A0A0A;        /* dark blocks: chat teaser, finish line */
+  --ink: #121515;         /* text and outlines */
+  --slab: #121515;        /* dark blocks: chat teaser, finish line */
   --red: #E6232A;
   --red-deep: #B3151B;
   --red-tint: #FDEBEA;
-  --green: #07A039;
+  --green: #0A7A33;
   --green-tint: #E6F5EB;
   --blue: #2B6CB0;
-  --sun: #FFD84D;
-  --ink-2: #5E574F;
-  --ink-3: #8A8278;
-  --line: rgba(10, 10, 10, 0.10);
-  --line-strong: rgba(10, 10, 10, 0.18);
+  --sun: #A3B5FB;
+  --ink-2: #4A5057;
+  --ink-3: #5B6066;
+  --line: rgba(18, 21, 21, 0.08);
+  --line-strong: rgba(18, 21, 21, 0.14);
+  --lift: 0 14px 34px rgba(50, 45, 80, 0.1);
   --r-lg: 24px;
   --r-md: 16px;
-  --gutter: clamp(16px, 4vw, 32px);
+  --gutter: 24px;
 
   /* Older names, still used by the coach profile modal below. */
-  --jet: #0A0A0A;
-  --cream: #EDE7E0;
-  --text-secondary: #8A8278;
-  --text-muted: #B0A89E;
-  --hairline: rgba(10, 10, 10, 0.12);
-  --hairline-strong: rgba(10, 10, 10, 0.24);
+  --jet: #121515;
+  --cream: #E8EAEE;
+  --text-secondary: #5B6066;
+  --text-muted: #6B7178;
+  --hairline: rgba(18, 21, 21, 0.1);
+  --hairline-strong: rgba(18, 21, 21, 0.2);
 
-  background: var(--paper);
   color: var(--ink);
   font-family: var(--font-poppins), system-ui, sans-serif;
   font-size: 15px;
@@ -57,10 +57,10 @@
   width: 18px; height: 18px; flex: none;
   fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
 }
-.club-profile .wrap { max-width: 1160px; margin: 0 auto; padding: 0 var(--gutter); }
+.club-profile .wrap { max-width: 1288px; margin: 0 auto; padding: 0 var(--gutter); }
 .club-profile .nowrap { white-space: nowrap; }
 
-/* ─── Buttons: tactile, press down like a key ─── */
+/* ─── Buttons: flat pills ─── */
 .club-profile .btn,
 .club-profile .v1-remind-btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
@@ -70,30 +70,25 @@
   letter-spacing: 0; text-transform: none; white-space: nowrap;
   color: var(--ink);
   background: var(--card);
-  border: 1.5px solid var(--ink);
+  border: 1.5px solid transparent;
   border-radius: 999px;
-  box-shadow: 0 3px 0 var(--ink);
   cursor: pointer;
-  transition: transform 0.12s, box-shadow 0.12s;
+  transition: filter 0.15s;
 }
 .club-profile .btn:hover,
 .club-profile .v1-remind-btn:hover:not(:disabled) {
-  transform: translateY(1px);
-  box-shadow: 0 2px 0 var(--ink);
+  filter: brightness(0.95);
   background: var(--card); color: var(--ink);
 }
-.club-profile .btn:active,
-.club-profile .v1-remind-btn:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 0 0 var(--ink); }
 .club-profile .btn:disabled,
 .club-profile .btn[aria-disabled='true'] { opacity: 0.55; cursor: not-allowed; transform: none; }
 .club-profile .btn-primary {
-  background: var(--red); border-color: var(--red-deep); color: #fff;
-  box-shadow: 0 3px 0 var(--red-deep);
+  background: var(--red); color: #fff;
 }
-.club-profile .btn-primary:hover { background: var(--red); color: #fff; box-shadow: 0 2px 0 var(--red-deep); }
-.club-profile .btn-primary:active { box-shadow: 0 0 0 var(--red-deep); }
-.club-profile .btn-jet { background: var(--ink); color: var(--paper); box-shadow: 0 3px 0 #555; }
-.club-profile .btn-jet:hover { background: var(--ink); color: var(--paper); box-shadow: 0 2px 0 #555; }
+.club-profile .btn-primary:hover { background: var(--red); color: #fff; }
+.club-profile .btn-jet,
+.club-profile .btn-jet:hover { background: var(--ink); color: #fff; }
+.club-profile .btn-jet:hover { filter: brightness(1.4); }
 .club-profile .btn-sm,
 .club-profile .v1-remind-btn.is-compact { padding: 10px 14px; font-size: 13px; }
 .club-profile .btn .btn-icon { width: 16px; height: 16px; flex: none; }
@@ -102,10 +97,9 @@
 .club-profile .v1-remind-btn.is-set,
 .club-profile .v1-remind-btn.is-set:hover:not(:disabled) {
   border-color: var(--green); color: var(--green); background: var(--green-tint);
-  box-shadow: 0 3px 0 var(--green);
 }
 .club-profile .v1-remind-btn.is-soon { opacity: 0.6; }
-.club-profile .v1-remind-btn.is-error { border-color: var(--red); color: var(--red); box-shadow: 0 3px 0 var(--red); }
+.club-profile .v1-remind-btn.is-error { border-color: var(--red); color: var(--red); }
 
 .club-profile .icon-btn {
   width: 42px; height: 42px; flex: none;
@@ -144,8 +138,8 @@
 }
 .club-profile .logo-sticker:hover { transform: rotate(3deg) scale(1.04); }
 .club-profile .kicker {
-  font-size: 12.5px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
-  color: var(--red);
+  font-size: 14px; font-weight: 600;
+  color: #C81E25;
 }
 .club-profile h1 {
   font-size: clamp(26px, 4.2vw, 42px); font-weight: 600; line-height: 1.12; letter-spacing: -0.025em;
@@ -162,10 +156,9 @@
 .club-profile .marker {
   display: inline-block;
   font-weight: 600; font-size: 15px;
-  padding: 1px 10px;
-  border-radius: 6px 14px 8px 12px;
-  background: var(--sun); color: #0A0A0A;
-  transform: rotate(-1.2deg);
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: #fff; color: var(--ink);
 }
 .club-profile .meta { display: flex; flex-wrap: wrap; gap: 6px 16px; color: var(--ink-2); font-size: 14px; }
 .club-profile .meta span { display: inline-flex; align-items: center; gap: 6px; }
@@ -248,21 +241,6 @@
   font-size: 13px; font-weight: 500; letter-spacing: 0; text-transform: none;
   color: var(--ink-3);
 }
-/* One brush stroke under a word of each heading: blunt start, slight rise,
-   long taper. Stretched to the word's width. */
-.club-profile .sq {
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 20' preserveAspectRatio='none'%3E%3Cpath fill='%23E6232A' d='M2.5 12.6C48 6.2 124 3.6 197.5 6.6c1.1.1 1.1 1 0 1C126 6.8 52 10.4 4 16c-2.4.3-3.4-2.8-1.5-3.4z'/%3E%3C/svg%3E") no-repeat left bottom / 100% 0.36em;
-  padding-bottom: 0.12em;
-}
-
-/* Highlighter swipe behind a word: the other heading accent, used in turn
-   with the stroke above. One pass of a chisel-tip marker, edges a little
-   uneven, sitting low so the tops of the letters stand clear of it. */
-.club-profile .hl {
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 40' preserveAspectRatio='none'%3E%3Cpath fill='%23FFD84D' d='M5 7.5C52 5 128 4 195 6c3.2.1 4 3.4 3.6 9.5-.4 6.3.9 13.8-.9 18.5-.5 1.3-1.7 1.9-3.2 2C140 38.5 62 36.5 6 38c-2.8.1-3.7-2.3-3.5-6 .4-6.3-.8-13.2.2-20.5.3-2.3.7-3.9 2.3-4z'/%3E%3C/svg%3E") no-repeat center 72% / 100% 0.9em;
-  padding: 0 0.14em; margin: 0 -0.14em;
-}
-
 /* ─── Stats ─── */
 .club-profile .stats { display: flex; flex-wrap: wrap; gap: 14px 0; }
 .club-profile .stat {
@@ -415,8 +393,8 @@
 .club-profile .lookout-head { margin-bottom: 16px; }
 .club-profile .lookout-eyebrow {
   display: block;
-  font-size: 12.5px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
-  color: var(--red);
+  font-size: 14px; font-weight: 600;
+  color: #C81E25;
 }
 .club-profile .lookout-title { margin-bottom: 0; }
 .club-profile .lookout-title em { font-style: normal; color: var(--red); }
@@ -779,7 +757,7 @@
    would collapse out of .club-profile and show the dark body behind it, so the
    block would run straight into the footer. */
 .club-profile { padding-bottom: 64px; }
-.club-profile .finish { background: var(--slab); color: #fff; border-radius: 28px; overflow: hidden; }
+.club-profile .finish { background: var(--slab); color: #fff; border-radius: 40px; overflow: hidden; }
 .club-profile .checker { height: 22px; background: repeating-conic-gradient(#fff 0 25%, #0A0A0A 0 50%) 0 0 / 22px 22px; }
 .club-profile .finish-in {
   display: grid; grid-template-columns: 1fr auto; gap: 40px; align-items: center;
@@ -792,8 +770,8 @@
 }
 .club-profile .finish h2 span { color: var(--red); }
 .club-profile .finish p:not(.kicker) { color: rgba(255, 255, 255, 0.72); max-width: 46ch; margin-bottom: 22px; }
-.club-profile .finish .btn { background: #fff; color: #0A0A0A; border-color: #fff; box-shadow: 0 3px 0 rgba(255, 255, 255, 0.35); }
-.club-profile .finish .btn-primary { background: var(--red); color: #fff; border-color: var(--red-deep); box-shadow: 0 3px 0 var(--red-deep); }
+.club-profile .finish .btn { background: #fff; color: #0A0A0A; }
+.club-profile .finish .btn-primary { background: var(--red); color: #fff; }
 .club-profile .finish .qr { width: 150px; background: #fff; transform: rotate(4deg); }
 .club-profile .finish .qr small { display: block; margin-top: 7px; text-align: center; font-size: 11px; font-weight: 600; color: #0A0A0A; }
 
@@ -1098,3 +1076,7 @@
   }
   .club-profile .coach-modal-name { font-size: 26px; }
 }
+
+/* The phone bar is white, so its plain button needs a fill. */
+.club-profile .mbar .btn:not(.btn-jet):not(.btn-primary) { background: var(--cream); }
+@media (max-width: 640px) { .club-profile .finish { border-radius: 32px; } }

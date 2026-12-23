@@ -23,9 +23,9 @@ export default {
         serif: ["var(--font-fraunces)", "Georgia", "serif"],
       },
       colors: {
-        jet: "#0A0A0A",
+        jet: "rgb(var(--c-jet) / <alpha-value>)",
         signal: "#E6232A",
-        bone: "#F5F0EB",
+        bone: "rgb(var(--c-bone) / <alpha-value>)",
         slate: "#1A1A1A",
         dim: "#666",
         border: "hsl(var(--border))",

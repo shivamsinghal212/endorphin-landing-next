@@ -586,6 +586,8 @@ export const checkInAttendees = (
 /** localStorage key for the composer draft. Written from the first keystroke
  *  so the draft survives a refresh and the sign-in round-trip. */
 export const STUDIO_EVENT_DRAFT_KEY = 'studio:event-draft';
+/** Session flag: /create should press Create on that draft as soon as it opens. */
+export const STUDIO_EVENT_GO_KEY = 'studio:event-go';
 
 export interface StudioEventCreate {
   title: string;

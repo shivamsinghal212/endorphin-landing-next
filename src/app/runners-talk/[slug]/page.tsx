@@ -150,7 +150,7 @@ export default async function TalkPostPage({ params }: PageProps) {
   );
 
   return (
-    <main id="main-content" className="overflow-x-clip">
+    <main id="main-content" className="lite overflow-x-clip">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <Header />
       <article className="rt">

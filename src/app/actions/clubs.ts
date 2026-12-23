@@ -5,6 +5,7 @@ import {
   clubsApi,
   type ClaimClubResponse,
   type JoinClubResponse,
+  type OnboardClub,
   type RsvpToggleResponse,
 } from '@/lib/api';
 import { getSessionToken } from '@/lib/session';
@@ -128,12 +129,12 @@ export async function cancelRsvpAction(
  *  isn't told to sign in again by a form the header says they're signed into.
  */
 export async function submitClubOnboardAction(
-  instagramHandle: string,
+  club: OnboardClub,
 ): Promise<ClubActionState<{ id: string }>> {
   const auth = await getRealStudioAuth();
   if (!auth) return { ok: false, error: 'Sign in to list your club', status: 401 };
   try {
-    const data = await clubsApi.submitOnboardRequest(instagramHandle, auth.token);
+    const data = await clubsApi.submitOnboardRequest(club, auth.token);
     return { ok: true, data: { id: data.id } };
   } catch (e) {
     return toError(e);

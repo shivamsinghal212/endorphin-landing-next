@@ -1,6 +1,7 @@
 import { getSessionToken, hasNextAuthCookie, isJwtExpired } from '@/lib/session';
 import { getRealStudioAuth } from '@/lib/studio/server-auth';
 import HeaderClient from './HeaderClient';
+import HomeHeader from './home/HomeHeader';
 
 /**
  * Whether this visitor is signed in, and who they are.
@@ -21,7 +22,7 @@ import HeaderClient from './HeaderClient';
  * overwhelming majority of traffic, and all crawler traffic. With no session
  * cookie of either kind we return immediately, having made no API call.
  */
-async function resolveIdentity(): Promise<{ isAuthed: boolean; userName: string | null }> {
+export async function resolveIdentity(): Promise<{ isAuthed: boolean; userName: string | null }> {
   const cookieToken = await getSessionToken();
   if (!cookieToken && !(await hasNextAuthCookie())) {
     return { isAuthed: false, userName: null };
@@ -44,7 +45,12 @@ async function resolveIdentity(): Promise<{ isAuthed: boolean; userName: string 
   return { isAuthed: false, userName: null };
 }
 
+/** The site header, on every public page. */
 export default async function Header() {
-  const { isAuthed, userName } = await resolveIdentity();
-  return <HeaderClient isAuthed={isAuthed} userName={userName} />;
+  return <div className="hm hm-top"><HomeHeader {...await resolveIdentity()} /></div>;
+}
+
+/** The dark bar, now only on Studio. */
+export async function StudioHeader() {
+  return <HeaderClient {...await resolveIdentity()} />;
 }

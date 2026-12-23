@@ -60,7 +60,7 @@ export function BibCard({
       <span aria-hidden className="absolute bottom-2 right-2 w-2 h-2 rounded-full bg-jet z-10" />
 
       {/* Header band — Endorfin lockup + event title + year */}
-      <div className="relative bg-signal text-bone px-6 py-3.5 border-b-2 border-jet overflow-hidden">
+      <div className="relative bg-signal text-white px-6 py-3.5 border-b-2 border-jet overflow-hidden">
         {/* Decorative diagonal stripes — adds texture to the red band */}
         <div
           aria-hidden
@@ -71,14 +71,14 @@ export function BibCard({
           }}
         />
         <div className="relative flex items-center justify-between gap-3">
-          <span className="font-display uppercase text-[10px] tracking-[0.18em] text-bone/85 leading-none">
+          <span className="text-[10px] text-bone/85 leading-none">
             Endorfin
           </span>
-          <span className="font-display uppercase text-[10px] tracking-[0.18em] text-bone/85 leading-none">
+          <span className="text-[10px] text-bone/85 leading-none">
             #{year}
           </span>
         </div>
-        <p className="relative font-display uppercase font-bold text-lg md:text-xl mt-1 leading-tight text-center truncate">
+        <p className="relative font-semibold text-lg md:text-xl mt-1 leading-tight text-center truncate">
           {eventTitle}
         </p>
       </div>
@@ -86,10 +86,10 @@ export function BibCard({
       {/* Body */}
       <div className="px-6 pt-5 pb-5">
         {/* Participant name */}
-        <p className="text-[9px] uppercase tracking-[0.2em] text-jet/45 text-center">
+        <p className="text-xs text-jet/65 text-center">
           Participant
         </p>
-        <p className="font-display uppercase font-bold text-jet text-lg md:text-xl text-center leading-tight mt-0.5 truncate">
+        <p className="font-semibold text-jet text-lg md:text-xl text-center leading-tight mt-0.5 truncate">
           {participantName || '—'}
         </p>
 
@@ -102,11 +102,11 @@ export function BibCard({
 
         {/* The number — single line, fluid sizing that respects the
          *  bib width so 8-char numbers like END-0002 never wrap. */}
-        <p className="text-[9px] uppercase tracking-[0.2em] text-jet/45 text-center">
+        <p className="text-xs text-jet/65 text-center">
           Bib number
         </p>
         <p
-          className="font-display font-bold text-jet text-center leading-[0.95] tracking-tight whitespace-nowrap mt-1"
+          className="font-semibold text-jet text-center leading-[0.95] tracking-tight whitespace-nowrap mt-1"
           style={{ fontSize: 'clamp(48px, 14vw, 80px)' }}
         >
           {bibNumber}
@@ -121,7 +121,7 @@ export function BibCard({
        *  an empty/cropped chip; the barcode then anchors the footer. */}
       <div className="px-6 py-3 flex items-center justify-between gap-3 min-h-[44px]">
         {distanceLabel ? (
-          <span className="inline-flex items-center px-2.5 py-1 rounded-md bg-jet text-bone font-display uppercase text-xs font-bold tracking-wider leading-none whitespace-nowrap">
+          <span className="inline-flex items-center px-2.5 py-1 rounded-md bg-jet text-white text-xs font-semibold leading-none whitespace-nowrap">
             {distanceLabel}
           </span>
         ) : (
@@ -211,14 +211,14 @@ export function ShareRow({
 
   return (
     <div className="mt-6">
-      <p className="text-[10px] uppercase tracking-widest text-jet/45 mb-2">
+      <p className="text-xs text-jet/65 mb-2">
         Share
       </p>
       <div className="flex flex-wrap justify-center gap-2">
         <button
           type="button"
           onClick={handleNativeShare}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-jet text-bone text-sm font-medium hover:bg-jet/90"
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-jet text-white text-sm font-medium hover:bg-jet/90"
         >
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
             <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" />
@@ -231,7 +231,7 @@ export function ShareRow({
           href={whatsAppUrl()}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-jet/15 text-jet text-sm font-medium hover:bg-jet/5"
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-jet/15 text-jet text-sm font-medium hover:bg-jet/5"
           aria-label="Share on WhatsApp"
         >
           <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
@@ -242,7 +242,7 @@ export function ShareRow({
         <button
           type="button"
           onClick={openInstagram}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-jet/15 text-jet text-sm font-medium hover:bg-jet/5"
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-jet/15 text-jet text-sm font-medium hover:bg-jet/5"
           aria-label="Share on Instagram (copies caption)"
         >
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
@@ -255,7 +255,7 @@ export function ShareRow({
         <button
           type="button"
           onClick={copyLink}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-jet/15 text-jet text-sm font-medium hover:bg-jet/5"
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-jet/15 text-jet text-sm font-medium hover:bg-jet/5"
           aria-label="Copy share link"
         >
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
@@ -265,7 +265,7 @@ export function ShareRow({
           Copy
         </button>
       </div>
-      <p className="mt-2 text-[11px] text-jet/40">
+      <p className="mt-2 text-[11px] text-jet/70">
         Instagram doesn’t accept pre-filled posts — the caption is copied so you can paste it.
       </p>
     </div>

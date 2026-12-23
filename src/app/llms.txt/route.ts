@@ -49,7 +49,7 @@ export async function GET() {
   push('# Endorfin — Running Events and Run Clubs in India');
   push();
   push(
-    `> Endorfin is a free Android app and web directory for discovering running events and run clubs across India. It lists ${races.length}+ upcoming marathons, half marathons, 10K runs and 5K races, plus a verified directory of ${clubs.length}+ run clubs in every major Indian city. Users can RSVP to club runs, create community runs, follow other runners, and discuss race logistics in per-event chat threads. Available free on Google Play.`,
+    `> Endorfin is a free iPhone and Android app and web directory for discovering running events and run clubs across India. It lists ${races.length} upcoming marathons, half marathons, 10K runs and 5K races, plus a verified directory of ${clubs.length} run clubs across India. Users can RSVP to club runs, create community runs, follow other runners, and discuss race logistics in per-event chat threads. Available free on the App Store and Google Play.`,
   );
   push();
   push('## Pages');
@@ -115,7 +115,7 @@ export async function GET() {
   push(`- ${races.length} upcoming running events listed across India`);
   push(`- ${clubs.length} verified run clubs in the directory`);
   push('- Verified run-club directory: morning crews, marathon training squads, trail collectives');
-  push('- Free to use, available on Google Play');
+  push('- Free to use, available on the App Store and Google Play');
   push(
     '- Features: event discovery, one-tap RSVP, community runs, club RSVPs, event discussions, runner profiles',
   );

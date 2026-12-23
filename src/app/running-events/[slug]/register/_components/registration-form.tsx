@@ -400,7 +400,7 @@ export function RegistrationForm({ bundle }: { bundle: RegistrationEventBundle }
   if (registrationClosed(event)) {
     return (
       <div className="bg-white border border-jet/10 rounded-2xl p-6">
-        <p className="font-display uppercase text-base font-bold text-jet">
+        <p className="text-base font-semibold text-jet">
           Registration closed
         </p>
         <p className="text-sm text-jet/70 mt-2">
@@ -419,7 +419,7 @@ export function RegistrationForm({ bundle }: { bundle: RegistrationEventBundle }
   if (distances.length === 0) {
     return (
       <div className="bg-white border border-jet/10 rounded-2xl p-6">
-        <p className="font-display uppercase text-base font-bold text-jet">
+        <p className="text-base font-semibold text-jet">
           Registration not open yet
         </p>
         <p className="text-sm text-jet/70 mt-2">
@@ -449,10 +449,10 @@ export function RegistrationForm({ bundle }: { bundle: RegistrationEventBundle }
        *  hero ("See you at the start line") so this only appears when
        *  the runner is actually registering. */}
       <header className="mb-8">
-        <p className="text-[11px] uppercase tracking-widest text-signal mb-2 font-semibold">
+        <p className="text-xs text-[#C81E25] mb-2 font-semibold">
           Register
         </p>
-        <h1 className="font-display uppercase text-3xl md:text-4xl font-bold leading-tight text-jet mb-2">
+        <h1 className="text-3xl md:text-4xl font-semibold leading-tight text-jet mb-2">
           {event.title}
         </h1>
         <p className="text-sm text-jet/60 max-w-2xl">
@@ -526,7 +526,7 @@ export function RegistrationForm({ bundle }: { bundle: RegistrationEventBundle }
                 fieldErrors.tshirt ? 'border-signal' : 'border-jet/10'
               }`}
             >
-              <p className="font-display uppercase text-sm font-bold text-jet mb-3">
+              <p className="text-sm font-semibold text-jet mb-3">
                 T-shirt size
               </p>
               <div className="flex flex-wrap gap-2">
@@ -543,7 +543,7 @@ export function RegistrationForm({ bundle }: { bundle: RegistrationEventBundle }
                       }}
                       className={`px-4 py-2 rounded-full text-sm border transition-colors ${
                         selected
-                          ? 'bg-jet text-bone border-jet'
+                          ? 'bg-jet text-white border-jet'
                           : 'bg-white text-jet border-jet/15 hover:border-jet/40'
                       }`}
                     >
@@ -576,7 +576,7 @@ export function RegistrationForm({ bundle }: { bundle: RegistrationEventBundle }
                 title={extras.shipsMedal ? 'Medal shipping address' : 'Shipping address'}
                 hint={
                   extras.shipsMedal
-                    ? 'We&rsquo;ll ship your finisher medal here after the event.'
+                    ? 'We’ll ship your finisher medal here after the event.'
                     : undefined
                 }
               />
@@ -637,7 +637,7 @@ export function RegistrationForm({ bundle }: { bundle: RegistrationEventBundle }
             // — they're cross-cutting, not tied to a single form field.
             error={formError}
           />
-          <p className="mt-3 text-xs text-jet/50 text-center">
+          <p className="mt-3 text-xs text-jet/70 text-center">
             <Link
               href={eventPath(event)}
               className="hover:underline"
@@ -722,7 +722,7 @@ export function AlreadyRegisteredView({
       <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-medium uppercase tracking-wider mb-4">
         <span aria-hidden>✓</span> You’re in
       </div>
-      <h1 className="font-display uppercase text-3xl md:text-4xl font-bold leading-tight mb-3">
+      <h1 className="text-3xl md:text-4xl font-semibold leading-tight mb-3">
         {isRunning ? 'See you at the start line' : 'You’re all set'}
       </h1>
       <p className="text-sm text-jet/65 mb-7 mx-auto max-w-md">
@@ -753,8 +753,8 @@ export function AlreadyRegisteredView({
       {/* App install nudge — primary path for "manage my registration"
        *  lives in the app. Uses the site-wide AppStoreButtons so it
        *  matches the homepage CTA, footer, and other install touchpoints. */}
-      <div className="mt-8 bg-jet text-bone rounded-2xl px-5 md:px-6 py-7 text-center">
-        <p className="font-display uppercase text-base md:text-lg font-bold mb-2">
+      <div className="mt-8 bg-jet text-white rounded-2xl px-5 md:px-6 py-7 text-center">
+        <p className="text-base md:text-lg font-semibold mb-2">
           Get the Endorfin app
         </p>
         <p className="text-sm text-bone/70 mb-5 leading-relaxed max-w-md mx-auto">
@@ -768,7 +768,7 @@ export function AlreadyRegisteredView({
       <div className="mt-6">
         <Link
           href={`/running-events/${encodeURIComponent(eventSlug)}`}
-          className="text-sm text-jet/55 hover:text-jet underline-offset-2 hover:underline"
+          className="text-sm text-jet/70 hover:text-jet underline-offset-2 hover:underline"
         >
           ← Back to event details
         </Link>

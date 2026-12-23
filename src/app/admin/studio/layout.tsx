@@ -1,5 +1,5 @@
 import { redirect } from 'next/navigation';
-import Header from '@/components/Header';
+import { StudioHeader } from '@/components/Header';
 import { getStudioAuth } from '@/lib/studio/server-auth';
 import { StudioAuthProvider } from '@/lib/studio/auth-context';
 import { ImpersonationBanner } from './_components/impersonation';
@@ -18,7 +18,7 @@ export default async function StudioLayout({
   }
   return (
     <>
-      <Header />
+      <StudioHeader />
       {studio.impersonatedBy && (
         <ImpersonationBanner
           name={studio.name}

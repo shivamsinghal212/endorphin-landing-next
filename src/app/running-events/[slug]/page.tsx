@@ -6,7 +6,7 @@ import { eventsApi, remindersApi, ApiError, type Event, type Reminder } from '@/
 import { getSessionToken } from '@/lib/session';
 import { getStudioAuth } from '@/lib/studio/server-auth';
 import { eventPath } from '@/lib/event-path';
-import { eventAttendance, safeEndDate } from '@/lib/event-schema';
+import { eventAttendance, istDate, safeEndDate } from '@/lib/event-schema';
 import { extractCity } from '@/lib/cities';
 import { RunnerProviders } from './register/_components/runner-providers';
 import ExperienceDetailView from './ExperienceDetailView';
@@ -106,7 +106,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       // Social cards read cleaner without the "| Endorfin" suffix.
       title: event.title,
       description: metaDescription,
-      images: ogImage ? [{ url: ogImage, alt: event.title }] : undefined,
+      images: [{ url: ogImage || '/og-image.png', alt: event.title }],
       siteName: 'Endorfin',
     },
     // Without this the root layout's generic Twitter card wins, so X/Twitter
@@ -115,7 +115,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       card: 'summary_large_image',
       title: event.title,
       description: metaDescription,
-      images: ogImage ? [ogImage] : undefined,
+      images: [ogImage || '/og-image.png'],
     },
   };
 }
@@ -137,7 +137,7 @@ function buildJsonLd(event: Event) {
     '@context': 'https://schema.org',
     '@type': 'Event',
     name: event.title,
-    startDate: event.startTime,
+    startDate: istDate(event.startTime),
     endDate: safeEndDate(event.startTime, event.endTime),
     eventStatus: 'https://schema.org/EventScheduled',
     // Was `event.eventType === 'virtual'` — the wrong column. This page is

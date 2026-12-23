@@ -71,10 +71,10 @@ export default async function RegisterPage({ params }: PageProps) {
   // on the detail page, so this route should never serve them.
   if (event.eventSourceType !== 'organizer') {
     return (
-      <main id="main-content" className="overflow-x-hidden bg-bone min-h-screen text-jet">
+      <main id="main-content" className="overflow-x-clip min-h-screen text-jet">
         <Header />
         <div className="max-w-3xl mx-auto px-4 py-16">
-          <h1 className="font-display uppercase text-2xl md:text-3xl font-bold mb-3">
+          <h1 className="text-2xl md:text-3xl font-semibold mb-3">
             Registration is hosted elsewhere
           </h1>
           <p className="text-sm text-jet/70 mb-6">
@@ -83,7 +83,7 @@ export default async function RegisterPage({ params }: PageProps) {
           </p>
           <Link
             href={`/running-events/${event.slug || event.id}`}
-            className="inline-flex items-center px-4 py-2 rounded-lg bg-jet text-bone text-sm hover:bg-jet/90"
+            className="inline-flex items-center px-4 py-2 rounded-full bg-jet text-white text-sm hover:bg-jet/90"
           >
             ← Back to event
           </Link>
@@ -120,7 +120,7 @@ export default async function RegisterPage({ params }: PageProps) {
   };
 
   return (
-    <main id="main-content" className="overflow-x-hidden bg-bone min-h-screen text-jet">
+    <main id="main-content" className="overflow-x-clip min-h-screen text-jet">
       <Header />
       <RunnerProviders studio={studio}>
         {/* The header for this page is owned by RegistrationForm so it
@@ -130,7 +130,7 @@ export default async function RegisterPage({ params }: PageProps) {
          *  "Register" here showed the wrong heading for the already-
          *  registered case. */}
         <div className="max-w-5xl mx-auto px-4 md:px-6 py-8 md:py-12">
-          <nav className="text-xs text-jet/50 mb-6">
+          <nav className="text-xs text-jet/70 mb-6">
             <Link href={`/running-events/${event.slug || event.id}`} className="hover:underline">
               ← {event.title}
             </Link>

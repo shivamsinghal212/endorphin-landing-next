@@ -3,23 +3,26 @@ import Script from 'next/script';
 import { Oswald, Poppins, Fraunces, JetBrains_Mono } from 'next/font/google';
 import './globals.css';
 
-const oswald = Oswald({ subsets: ['latin'], variable: '--font-oswald', display: 'swap' });
+const oswald = Oswald({ subsets: ['latin'], variable: '--font-oswald', display: 'swap', preload: false });
 const poppins = Poppins({ subsets: ['latin'], weight: ['300', '400', '500', '600'], variable: '--font-poppins', display: 'swap' });
-const fraunces = Fraunces({ subsets: ['latin'], weight: ['400', '500', '600', '700'], style: ['italic', 'normal'], variable: '--font-fraunces', display: 'swap' });
-const jetbrainsMono = JetBrains_Mono({ subsets: ['latin'], weight: ['400', '500'], variable: '--font-jetbrains-mono', display: 'swap' });
+const fraunces = Fraunces({ subsets: ['latin'], weight: ['400', '500', '600', '700'], style: ['italic', 'normal'], variable: '--font-fraunces', display: 'swap', preload: false });
+const jetbrainsMono = JetBrains_Mono({ subsets: ['latin'], weight: ['400', '500'], variable: '--font-jetbrains-mono', display: 'swap', preload: false });
 
 export const metadata: Metadata = {
+  // Without this, generated share images point at http://localhost:8080.
+  metadataBase: new URL('https://www.endorfin.run'),
   title: { default: 'Endorfin — Run Clubs & Running Events in India', template: '%s | Endorfin' },
-  description: "India's platform for run clubs and running events. Find verified clubs near you, RSVP to the next group run, and discover 650+ marathons, 10K & 5K events.",
+  description: "India's platform for run clubs and running events. Find verified clubs near you, RSVP to the next group run, and discover hundreds of marathons, 10K & 5K events.",
   keywords: ['run clubs India', 'run clubs near me', 'run clubs in Delhi', 'run clubs in Mumbai', 'run clubs in Bangalore', 'running club', 'join a run club', 'running events India', 'marathon India', 'half marathon', '10K run', '5K run', 'running app', 'running event finder', 'marathon near me', 'running events Mumbai', 'running events Delhi', 'running events Bangalore', 'community runs', 'trail running India', 'fun run', 'event registration', 'running community'],
   authors: [{ name: 'Endorfin' }],
   robots: { index: true, follow: true, 'max-image-preview': 'large', 'max-snippet': -1 },
-  alternates: { canonical: 'https://www.endorfin.run/' },
+  // './' is the page's own path, so a page that sets no canonical points at itself.
+  alternates: { canonical: './' },
   openGraph: {
     type: 'website',
     url: 'https://www.endorfin.run/',
     title: 'Endorfin — Run Clubs & Running Events in India',
-    description: "India's platform for run clubs and running events. Find verified clubs near you, RSVP to the next group run, and discover 650+ marathons, 10K & 5K events.",
+    description: "India's platform for run clubs and running events. Find verified clubs near you, RSVP to the next group run, and discover hundreds of marathons, 10K & 5K events.",
     siteName: 'Endorfin',
     locale: 'en_IN',
     images: [{ url: 'https://www.endorfin.run/og-image.png', width: 1200, height: 630 }],
@@ -27,7 +30,7 @@ export const metadata: Metadata = {
   twitter: {
     card: 'summary_large_image',
     title: 'Endorfin — Run Clubs & Running Events in India',
-    description: "India's platform for run clubs and running events. Find verified clubs near you, RSVP to the next group run, and discover 650+ marathons, 10K & 5K events.",
+    description: "India's platform for run clubs and running events. Find verified clubs near you, RSVP to the next group run, and discover hundreds of marathons, 10K & 5K events.",
     images: ['https://www.endorfin.run/og-image.png'],
     site: '@endorfinapp',
   },
@@ -55,7 +58,7 @@ const appJsonLd = {
   url: 'https://www.endorfin.run',
   applicationCategory: 'SportsApplication',
   operatingSystem: 'Android, iOS',
-  description: "India's platform for run clubs and running events. Discover verified run clubs in your city, join the next group run, and browse 650+ marathons, half marathons, 10K and 5K events. RSVP instantly, host community runs, and connect with runners.",
+  description: "India's platform for run clubs and running events. Discover verified run clubs in your city, join the next group run, and browse hundreds of marathons, half marathons, 10K and 5K events. RSVP instantly, host community runs, and connect with runners.",
   featureList: [
     'Verified run club directory across 45+ Indian cities',
     'Discover and join local run clubs',
@@ -104,7 +107,9 @@ const orgJsonLd = {
     availableLanguage: 'English',
   },
   sameAs: [
-    'https://play.google.com/store/apps/details?id=com.endorfin.app',
+    PLAY_STORE_URL,
+    APP_STORE_URL,
+    'https://www.instagram.com/hacknflex/',
     'https://twitter.com/endorfinapp',
   ],
 };
@@ -114,16 +119,8 @@ const websiteJsonLd = {
   '@type': 'WebSite',
   name: 'Endorfin',
   url: 'https://www.endorfin.run',
-  description: "India's platform for run clubs and running events. Find verified clubs near you and discover 650+ marathons, 10K & 5K events.",
+  description: "India's platform for run clubs and running events. Find verified clubs near you and discover hundreds of marathons, 10K & 5K events.",
   inLanguage: 'en-IN',
-  potentialAction: {
-    '@type': 'SearchAction',
-    target: {
-      '@type': 'EntryPoint',
-      urlTemplate: 'https://www.endorfin.run/running-events?q={search_term_string}',
-    },
-    'query-input': 'required name=search_term_string',
-  },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -134,19 +131,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       data-scroll-behavior="smooth"
     >
       <head>
-        {/* Clash Display — @font-face rules live in globals.css so we
-            don't depend on Fontshare's CSS endpoint (which has returned
-            500s). Preconnect + preload the weight-600 woff2 (the one
-            used by the wordmark) so it's cached before stylesheet
-            parsing completes. */}
-        <link rel="preconnect" href="https://cdn.fontshare.com" crossOrigin="" />
-        <link
-          rel="preload"
-          href="https://cdn.fontshare.com/wf/FPDAZ2S6SW4QMSRIIKNNGTPM6VIXYMKO/5HNPQ453FRLIQWV2FNOBUU3FKTDZQVSG/Z3MGHFHX6DCTLQ55LJYRJ5MDCZPMFZU6.woff2"
-          as="font"
-          type="font/woff2"
-          crossOrigin=""
-        />
         {/* Image proxies used by the comment roller on /clubs/[slug].
             Pre-warm the connection so the first avatar fetch isn't
             blocked on DNS + TCP + TLS handshake. */}

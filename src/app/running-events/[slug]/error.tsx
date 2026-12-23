@@ -16,8 +16,8 @@ export default function RaceDetailError({
   return (
     <div
       style={{
-        background: '#F5F0EB',
-        color: '#0A0A0A',
+        background: '#F6F6F9',
+        color: '#121515',
         minHeight: '60vh',
         display: 'flex',
         alignItems: 'center',
@@ -29,9 +29,7 @@ export default function RaceDetailError({
       <div style={{ maxWidth: 480 }}>
         <h1
           style={{
-            fontFamily: 'Fraunces, serif',
-            fontStyle: 'italic',
-            fontWeight: 700,
+            fontWeight: 600,
             fontSize: 36,
             lineHeight: 1.1,
             marginBottom: 12,
@@ -39,7 +37,7 @@ export default function RaceDetailError({
         >
           Couldn’t load this event.
         </h1>
-        <p style={{ color: '#8A8278', marginBottom: 24, lineHeight: 1.6 }}>
+        <p style={{ color: '#5B6066', marginBottom: 24, lineHeight: 1.6 }}>
           The event data didn’t load. This is usually a brief network blip — try again.
         </p>
         <button
@@ -49,11 +47,9 @@ export default function RaceDetailError({
             padding: '12px 26px',
             background: '#E6232A',
             color: '#fff',
-            fontFamily: 'Oswald, sans-serif',
-            fontSize: 13,
-            fontWeight: 600,
-            letterSpacing: '0.14em',
-            textTransform: 'uppercase',
+            borderRadius: 999,
+            fontSize: 15,
+            fontWeight: 500,
             border: 0,
             cursor: 'pointer',
           }}

@@ -156,8 +156,8 @@ export default function ForClubsView() {
         grad.setAttribute('x2', '0');
         grad.setAttribute('y2', String(localH));
         const stops: Array<[string, string]> = [
-          ['0', '#E6232A'], ['.22', '#FF6B35'], ['.45', '#FF2E88'],
-          ['.68', '#8B5CF6'], ['.86', '#FF2E88'], ['1', '#B6FF3C'],
+          ['0', '#E6232A'], ['.22', '#F4777B'], ['.45', '#E6232A'],
+          ['.68', '#A3B5FB'], ['.86', '#E6232A'], ['1', '#E6232A'],
         ];
         stops.forEach(([o, c]) => {
           const st = document.createElementNS(NS, 'stop');
@@ -351,7 +351,7 @@ export default function ForClubsView() {
   }, []);
 
   return (
-    <main className="fcx" ref={rootRef}>
+    <main className="fcx lite" ref={rootRef}>
       <div className="grain" aria-hidden="true" />
       <div id="streakWrap" aria-hidden="true" />
 
@@ -448,7 +448,7 @@ export default function ForClubsView() {
           <div className="scroller" id="discScroller">
             <div className="sticky-col rv">
               <div className="dstage">
-                <div className="dstage-mask" />
+                
                 <div className="dpv active" data-pv="1">
                   <div className="mkbox-dark">
                     <div className="mk-row"><span className="av av-1">UR</span><div style={{ flex: 1 }}><span className="rt">UpRun Club</span><span className="rs">Noida · 42 members · Sunday crew</span></div><span className="mini">Run club</span></div>
@@ -636,7 +636,7 @@ export default function ForClubsView() {
             ))}
           </div>
         </div>
-        <div className="legend"><span style={{ color: 'var(--lime)' }}>●</span><span>full</span><span style={{ color: '#e0aa45' }}>●</span><span>partial / limited</span><span>—&nbsp;none</span></div>
+        <div className="legend"><span style={{ color: 'var(--lime)' }}>●</span><span>full</span><span style={{ color: '#B97F12' }}>●</span><span>partial / limited</span><span>—&nbsp;none</span></div>
       </div></section>
 
       {/* ═══ ⑥ MIGRATION ═══ */}

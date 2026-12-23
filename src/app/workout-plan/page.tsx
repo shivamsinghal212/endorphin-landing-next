@@ -164,7 +164,7 @@ export default async function WorkoutPlanPage() {
   const { stats, me, isSignedIn } = await fetchInitialWaitlistData();
 
   return (
-    <main id="main-content" className="overflow-x-hidden">
+    <main id="main-content" className="lite overflow-x-hidden">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{

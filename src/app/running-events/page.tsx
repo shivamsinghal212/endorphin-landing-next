@@ -4,7 +4,7 @@ import '../clubs/[slug]/club-profile.css';
 import '../clubs/clubs-directory.css';
 import { API_BASE } from '@/lib/api';
 import { eventPath } from '@/lib/event-path';
-import { eventAttendance, safeEndDate } from '@/lib/event-schema';
+import { eventAttendance, istDate, safeEndDate } from '@/lib/event-schema';
 import { toRaceCardData } from '@/lib/race-card-data';
 import { extractCity } from '@/lib/cities';
 import { getSessionToken } from '@/lib/session';
@@ -22,6 +22,7 @@ export const metadata: Metadata = {
       'Every running event in India, in one feed. Marathons, half marathons, 10K and 5K events across 45+ Indian cities.',
     siteName: 'Endorfin',
     locale: 'en_IN',
+    images: ['/og-image.png'],
   },
 };
 
@@ -132,7 +133,7 @@ function buildJsonLd(races: ApiEvent[]) {
         item: {
           '@type': 'Event',
           name: r.title,
-          startDate: r.startTime,
+          startDate: istDate(r.startTime),
           endDate: safeEndDate(r.startTime, r.endTime),
           eventStatus: 'https://schema.org/EventScheduled',
           ...eventAttendance(

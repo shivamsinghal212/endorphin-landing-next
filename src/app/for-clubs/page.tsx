@@ -33,6 +33,7 @@ export const metadata: Metadata = {
     description: PAGE_DESCRIPTION,
     siteName: 'Endorfin',
     locale: 'en_IN',
+    images: ['/og-image.png'],
   },
   twitter: {
     card: 'summary_large_image',

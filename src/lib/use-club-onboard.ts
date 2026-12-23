@@ -18,12 +18,12 @@ export function cleanHandle(raw: string): string {
 
 /**
  * The "List your club" lead capture, shared by every surface that renders
- * the Instagram-handle form (homepage band, /clubs banner, studio empty
- * state). The submission is auth-gated — the backend stores the submitter's
+ * the form (home page, /clubs banner, studio empty state). It asks for the
+ * Instagram handle, or for the club's name with `by: 'name'`. The submission is auth-gated — the backend stores the submitter's
  * user id so we can reach out — so a signed-out visitor gets the login modal
  * and their handle is submitted for them once they're in.
  */
-export function useClubOnboard(source: string) {
+export function useClubOnboard(source: string, by: 'handle' | 'name' = 'handle') {
   const router = useRouter();
   const [handle, setHandle] = useState('');
   const [submitted, setSubmitted] = useState(false);
@@ -31,19 +31,21 @@ export function useClubOnboard(source: string) {
   const [error, setError] = useState<string | null>(null);
   const [loginOpen, setLoginOpen] = useState(false);
 
-  const cleaned = cleanHandle(handle);
+  const cleaned = by === 'name' ? handle.trim() : cleanHandle(handle);
 
   async function send(value: string) {
     setSubmitting(true);
     setError(null);
-    const r = await submitClubOnboardAction(value);
+    const r = await submitClubOnboardAction(
+      by === 'name' ? { clubName: value } : { instagramHandle: value },
+    );
     setSubmitting(false);
     if (r.ok) {
       // Captured here, not on click: a submit that bounces to the login
       // modal and gets abandoned isn't a lead we ever received.
       try {
         posthog.capture('club_onboard_request', {
-          instagram_handle: value,
+          [by === 'name' ? 'club_name' : 'instagram_handle']: value,
           source,
         });
       } catch {

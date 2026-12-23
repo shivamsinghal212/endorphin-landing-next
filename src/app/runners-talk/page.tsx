@@ -14,7 +14,7 @@ export const metadata: Metadata = {
   title: `${TALK_NAME}: Running Injury, Training & Strength Advice`,
   description: DESCRIPTION,
   alternates: { canonical: `${SITE}${TALK_PATH}` },
-  openGraph: { type: 'website', url: `${SITE}${TALK_PATH}`, title: TALK_NAME, description: DESCRIPTION, siteName: 'Endorfin', locale: 'en_IN' },
+  openGraph: { type: 'website', url: `${SITE}${TALK_PATH}`, title: TALK_NAME, description: DESCRIPTION, siteName: 'Endorfin', locale: 'en_IN', images: ['/og-image.png'] },
 };
 
 export default async function TalkHub() {
@@ -42,7 +42,7 @@ export default async function TalkHub() {
   };
 
   return (
-    <main id="main-content" className="overflow-x-hidden">
+    <main id="main-content" className="lite overflow-x-hidden">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <Header />
       <div className="rt">

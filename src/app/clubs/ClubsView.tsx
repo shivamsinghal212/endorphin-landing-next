@@ -1151,7 +1151,7 @@ function DirClubsByCity({
 
   return (
     <section className="sec" id="clubs">
-      <h2>{heading ?? <>Pick your <span className="hl">city</span></>}</h2>
+      <h2>{heading ?? <>Pick your city</>}</h2>
       <div className="cd-chips" role="tablist" aria-label="Run clubs by city">
         {CITY_GROUPS.map((g) => (
           <button
@@ -1276,7 +1276,7 @@ function DirRaces({ races }: { races: RaceCardData[] }) {
 
   return (
     <section className="sec" id="races">
-      <h2>Races coming <span className="hl">up</span></h2>
+      <h2>Races coming up</h2>
       <div className="cd-chips" role="group" aria-label="Filter races by city">
         {tabs.map((g) => (
           <button
@@ -1340,7 +1340,7 @@ function DirRuns({
   return (
     <section className="sec hot" id="runs">
       <div className="cd-runs-head">
-        <h2>Club runs you can <span className="sq">join</span></h2>
+        <h2>Club runs you can join</h2>
         {weekend.length > 0 && upcoming.length > 0 && (
           <div className="cd-seg" role="group" aria-label="When">
             {lists.map((l) => (
@@ -1469,7 +1469,7 @@ function ClubsDirectory({
           {races ? (
             <>
               {raceCount > 0 && <span className="marker">{raceCount} races coming up</span>}
-              <h1>Running events in <span className="sq">India</span></h1>
+              <h1>Running events in India</h1>
               <p className="cd-lede">
                 Marathons, half marathons, 10Ks and 5Ks, plus the club runs in between. Pick one, register, and
                 start training.
@@ -1478,7 +1478,7 @@ function ClubsDirectory({
           ) : (
             <>
               {weekendTotal > 0 && <span className="marker">{weekendTotal} club runs this weekend</span>}
-              <h1>Run clubs in <span className="sq">India</span></h1>
+              <h1>Run clubs in India</h1>
               <p className="cd-lede">
                 {clubs.length} clubs across {cityCount} cities. Find one near you, see when it runs next, and show up.
               </p>
@@ -1600,7 +1600,7 @@ function ClubsDirectory({
               <DirClubsByCity
                 clubs={clubs}
                 startCity={startCity}
-                heading={<>Find a club to train <span className="hl">with</span></>}
+                heading={<>Find a club to train with</>}
                 tile={false}
               />
             </>

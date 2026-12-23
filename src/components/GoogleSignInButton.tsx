@@ -96,15 +96,11 @@ export default function GoogleSignInButton({
         });
         window.google.accounts.id.renderButton(containerRef.current, {
           type: 'standard',
-          // Google renders this button itself, so our CSS can't reach it —
-          // 'outline' is their light variant and sat as a white slab on the
-          // dark glass modal. 'filled_black' is their sanctioned dark option,
-          // so the surface matches without touching their brand marks.
-          theme: 'filled_black',
+          theme: 'outline',
           size: 'large',
           text: context === 'signup' ? 'signup_with' : 'continue_with',
           shape: 'pill',
-          logo_alignment: 'left',
+          logo_alignment: 'center',
           width: width ?? containerRef.current.clientWidth,
         });
       })
@@ -128,7 +124,7 @@ export default function GoogleSignInButton({
 
   return (
     <div className="v1lm-google-wrap">
-      <div ref={containerRef} />
+      <div ref={containerRef} className="v1lm-google-btn" />
       {error && <div className="v1lm-google-error">Google sign-in unavailable: {error}</div>}
     </div>
   );

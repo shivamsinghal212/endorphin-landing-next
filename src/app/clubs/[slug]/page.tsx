@@ -1,3 +1,4 @@
+import { istDate, safeEndDate } from '@/lib/event-schema';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import Header from '@/components/Header';
@@ -530,7 +531,7 @@ function ClubEventsJsonLd({
           '@context': 'https://schema.org',
           '@type': schemaType,
           name: e.title,
-          startDate: e.startTime,
+          startDate: istDate(e.startTime),
           eventStatus: 'https://schema.org/EventScheduled',
           eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
           organizer: {
@@ -539,7 +540,7 @@ function ClubEventsJsonLd({
             url: clubUrl,
           },
         };
-        if (e.endTime) item.endDate = e.endTime;
+        if (e.endTime) item.endDate = safeEndDate(e.startTime, e.endTime);
         if (e.description) item.description = e.description;
         if (e.coverImageUrl) item.image = e.coverImageUrl;
         item.location = eventPlaceJsonLd({
@@ -809,7 +810,7 @@ function About({ club }: { club: Club }) {
   return (
     <section className="sec about">
       <h2>
-        About the <span className="hl">club</span>
+        About the club
         {club.establishedYear && <small>Since {club.establishedYear}</small>}
       </h2>
       {paragraphs.map((p, i) => <p key={i}>{p}</p>)}
@@ -870,7 +871,7 @@ function PreviousRuns({ events }: { events: ClubEvent[] }) {
   return (
     <section className="sec">
       <h2>
-        Previous <span className="sq">runs</span>{' '}
+        Previous runs{' '}
         <small>{events.length} {events.length === 1 ? 'run' : 'runs'}</small>
       </h2>
       <div className="runs">
@@ -938,7 +939,7 @@ function CommentsSay({ events }: { events: ClubEvent[] }) {
 
   return (
     <section className="sec">
-      <h2>What people are <span className="hl">saying</span></h2>
+      <h2>What people are saying</h2>
       <div className="says">
         {quotes.map((q, i) => (
           <blockquote className="say" key={i}>
@@ -970,7 +971,7 @@ function BrandsStrip({ collaborations }: { collaborations: Club['collaborations'
   return (
     <section className="sec">
       <h2>
-        Brand <span className="sq">collaborations</span>{' '}
+        Brand collaborations{' '}
         <small>{list.length} {list.length === 1 ? 'partner' : 'partners'}</small>
       </h2>
       <div className="partners">
@@ -1013,7 +1014,7 @@ function BrandsStrip({ collaborations }: { collaborations: Club['collaborations'
 function LedBy({ admins }: { admins: ClubAdminPerson[] }) {
   return (
     <section className="sec">
-      <h2>Led <span className="hl">by</span></h2>
+      <h2>Led by</h2>
       <div className="leds">
         {admins.map((admin, i) => (
           <div className="led" key={i}>
@@ -1053,7 +1054,7 @@ function Faq({ qas }: { qas: Qa[] }) {
   if (qas.length === 0) return null;
   return (
     <section className="sec">
-      <h2>Good to <span className="sq">know</span></h2>
+      <h2>Good to know</h2>
       <div className="rows faq">
         {qas.map((qa, i) => (
           <details key={qa.q} open={i === 0}>

@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
+import Header from '@/components/Header';
+import Footer from '@/components/Footer';
 
 export const metadata: Metadata = {
   title: 'Challenge Terms & Conditions',
@@ -52,13 +54,15 @@ const SECTIONS: { h: string; b: string }[] = [
 
 export default function ChallengeTerms() {
   return (
-    <main className="min-h-screen bg-background text-foreground">
-      <div className="max-w-3xl mx-auto px-6 py-20">
+    <>
+    <Header />
+    <main id="main-content" className="lite">
+      <div className="max-w-3xl mx-auto px-6 py-12 md:py-16">
         <Link href="/" className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-accent transition-colors font-body mb-10">
           <ArrowLeft className="w-4 h-4" /> Back to Home
         </Link>
 
-        <h1 className="text-4xl md:text-5xl font-display font-bold uppercase text-foreground mb-8">
+        <h1 className="text-4xl md:text-5xl font-semibold text-foreground mb-8">
           Challenge Terms &amp; Conditions
         </h1>
         <p className="text-sm text-muted-foreground font-body mb-10">
@@ -68,7 +72,7 @@ export default function ChallengeTerms() {
         <div className="space-y-8 font-body text-muted-foreground leading-relaxed">
           {SECTIONS.map((s) => (
             <section key={s.h}>
-              <h2 className="text-xl font-display font-semibold uppercase text-foreground mb-3">{s.h}</h2>
+              <h2 className="text-xl font-semibold text-foreground mb-3">{s.h}</h2>
               <p>{s.b}</p>
             </section>
           ))}
@@ -76,5 +80,7 @@ export default function ChallengeTerms() {
         </div>
       </div>
     </main>
+    <Footer />
+    </>
   );
 }

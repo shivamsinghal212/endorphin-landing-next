@@ -133,7 +133,7 @@ export function ClaimClubModal({
 
             <div className="v1lm-body">
               <div className="v1lm-form">
-                <span className="text-[10px] font-semibold tracking-[0.18em] text-[#5C544A] uppercase mb-1">
+                <span className="text-xs font-semibold text-[#4A5057] mb-1">
                   Claim
                 </span>
                 <h2 className="v1lm-h2">

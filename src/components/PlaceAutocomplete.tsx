@@ -31,25 +31,24 @@ export function PlaceAutocomplete({
   onPick: (p: PickedPlace) => void;
   placeholder?: string;
   id?: string;
-  /** Palette of the surface this sits on. Defaults to the light studio
-   *  theme; the public /create composer is dark. */
-  theme?: 'light' | 'dark';
+  /** Defaults to the studio look; the public /create form is 'glass'. */
+  theme?: 'light' | 'glass';
 }) {
   const reactId = useId();
   const inputId = id ?? `place-${reactId}`;
-  const dark = theme === 'dark';
+  const glass = theme === 'glass';
   const cls = {
-    input: dark
-      ? 'cx-input w-full px-3 py-2 rounded-xl text-sm outline-none'
+    input: glass
+      ? 'cx-input w-full px-3 py-2 rounded-xl text-base md:text-sm outline-none'
       : 'w-full px-3 py-2 rounded-xl border border-jet/10 text-sm bg-white focus:border-jet outline-none',
-    spinner: dark
-      ? 'absolute right-3 top-1/2 -translate-y-1/2 text-[10px] uppercase tracking-wider text-bone/60'
+    spinner: glass
+      ? 'absolute right-3 top-1/2 -translate-y-1/2 text-xs text-bone/60'
       : 'absolute right-3 top-1/2 -translate-y-1/2 text-[10px] uppercase tracking-wider text-jet/30',
-    menu: dark
-      ? 'absolute z-30 left-0 right-0 mt-1 bg-[#16151A] border border-bone/15 rounded-xl shadow-[0_18px_50px_rgba(0,0,0,.6)] overflow-hidden max-h-64 overflow-y-auto'
+    menu: glass
+      ? 'absolute z-30 left-0 right-0 mt-1 bg-white border border-bone/10 rounded-2xl shadow-[0_18px_50px_rgba(50,45,80,.18)] overflow-hidden max-h-64 overflow-y-auto'
       : 'absolute z-30 left-0 right-0 mt-1 bg-white border border-jet/10 rounded-xl shadow-lg overflow-hidden max-h-64 overflow-y-auto',
-    optionActive: dark ? 'bg-bone/[0.08]' : 'bg-jet/[0.05]',
-    optionSub: dark ? 'block text-xs text-bone/68 truncate' : 'block text-xs text-jet/45 truncate',
+    optionActive: glass ? 'bg-bone/[0.08]' : 'bg-jet/[0.05]',
+    optionSub: glass ? 'block text-xs text-bone/68 truncate' : 'block text-xs text-jet/45 truncate',
   };
   const listId = `${inputId}-listbox`;
 

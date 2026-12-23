@@ -10,6 +10,7 @@ import { useMyClubs } from '@/lib/studio/hooks';
 import { describeOrganiserError } from '@/lib/studio/organiser-hooks';
 import {
   STUDIO_EVENT_DRAFT_KEY,
+  STUDIO_EVENT_GO_KEY,
   createStudioEvent,
   updateOrganiserEvent,
   type StudioEventCreate,
@@ -314,6 +315,19 @@ export function EventComposer() {
     void submit(token, draft);
   }, [token, draft, submit]);
 
+  // Filled in on the home page: carry straight on to sign-in or creating.
+  useEffect(() => {
+    if (!hydrated) return;
+    try {
+      if (!window.sessionStorage.getItem(STUDIO_EVENT_GO_KEY)) return;
+      window.sessionStorage.removeItem(STUDIO_EVENT_GO_KEY);
+    } catch {
+      return;
+    }
+    onCreate();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, on the draft just read
+  }, [hydrated]);
+
   const busy = submitting || finalizing;
 
   return (
@@ -356,12 +370,12 @@ export function EventComposer() {
                 <path d="M18 6L6 18M6 6l12 12" />
               </svg>
             </button>
-            <p className="text-[10px] uppercase tracking-wider text-bone/65">
+            <p className="text-[13px] font-medium text-bone/80">
               New event
             </p>
           </div>
           {hydrated && (draft.title || draft.startTime) && (
-            <p className="text-[11px] text-bone/62">
+            <p className="text-xs text-bone/62">
               Draft saved on this device
             </p>
           )}
@@ -382,9 +396,9 @@ export function EventComposer() {
           <section className="cx-field relative rounded-2xl px-4 md:px-[18px] py-3.5">
             <label
               htmlFor="title"
-              className="block text-[11px] uppercase tracking-wider text-bone/70 mb-1"
+              className="block text-[13px] font-medium text-bone/80 mb-1"
             >
-              Event name <span className="text-[#FF6B6F]">·</span>
+              Event name <span className="text-signal">·</span>
             </label>
             <input
               id="title"
@@ -401,9 +415,9 @@ export function EventComposer() {
               <div>
                 <label
                   htmlFor="start"
-                  className="block text-[11px] uppercase tracking-wider text-bone/70 mb-1"
+                  className="block text-[13px] font-medium text-bone/80 mb-1"
                 >
-                  Starts <span className="text-[#FF6B6F]">·</span>
+                  Starts <span className="text-signal">·</span>
                 </label>
                 <input
                   id="start"
@@ -413,7 +427,7 @@ export function EventComposer() {
                   onChange={(e) => set('startTime', e.target.value)}
                   aria-invalid={startInPast || undefined}
                   aria-describedby={startInPast ? 'start-err' : undefined}
-                  className={`w-full px-3 py-2.5 rounded-xl cx-input text-sm outline-none ${
+                  className={`w-full px-3 py-2.5 rounded-xl cx-input text-base md:text-sm outline-none ${
                     startInPast
                       ? 'border-signal focus:border-signal'
                       : 'border-bone/10 focus:border-bone/40'
@@ -423,7 +437,7 @@ export function EventComposer() {
                   <p
                     id="start-err"
                     role="alert"
-                    className="text-[11px] text-signal mt-1"
+                    className="text-xs text-signal mt-1"
                   >
                     That time has already passed — pick a future one.
                   </p>
@@ -432,7 +446,7 @@ export function EventComposer() {
               <div>
                 <label
                   htmlFor="end"
-                  className="block text-[11px] uppercase tracking-wider text-bone/70 mb-1"
+                  className="block text-[13px] font-medium text-bone/80 mb-1"
                 >
                   Ends
                 </label>
@@ -446,7 +460,7 @@ export function EventComposer() {
                   onChange={(e) => set('endTime', e.target.value)}
                   aria-invalid={endBeforeStart || undefined}
                   aria-describedby={endBeforeStart ? 'end-err' : undefined}
-                  className={`w-full px-3 py-2.5 rounded-xl cx-input text-sm outline-none ${
+                  className={`w-full px-3 py-2.5 rounded-xl cx-input text-base md:text-sm outline-none ${
                     endBeforeStart
                       ? 'border-signal focus:border-signal'
                       : 'border-bone/10 focus:border-bone/40'
@@ -456,7 +470,7 @@ export function EventComposer() {
                   <p
                     id="end-err"
                     role="alert"
-                    className="text-[11px] text-signal mt-1"
+                    className="text-xs text-signal mt-1"
                   >
                     Has to be after it starts.
                   </p>
@@ -468,12 +482,12 @@ export function EventComposer() {
           <section className="cx-field relative rounded-2xl px-4 md:px-[18px] py-3.5">
             <label
               htmlFor="place"
-              className="block text-[11px] uppercase tracking-wider text-bone/70 mb-1"
+              className="block text-[13px] font-medium text-bone/80 mb-1"
             >
               Meeting point
             </label>
             <PlaceAutocomplete
-              theme="dark"
+              theme="glass"
               id="place"
               value={draft.locationName}
               onChange={(v) =>
@@ -497,7 +511,7 @@ export function EventComposer() {
               }
             />
             {draft.locationAddress && (
-              <p className="text-[11px] text-bone/68 mt-1.5 leading-relaxed">
+              <p className="text-xs text-bone/68 mt-1.5 leading-relaxed">
                 {draft.locationAddress}
               </p>
             )}
@@ -506,7 +520,7 @@ export function EventComposer() {
           <section className="cx-field relative rounded-2xl px-4 md:px-[18px] py-3.5">
             <label
               htmlFor="desc"
-              className="block text-[11px] uppercase tracking-wider text-bone/70 mb-1"
+              className="block text-[13px] font-medium text-bone/80 mb-1"
             >
               Event description
             </label>
@@ -516,7 +530,7 @@ export function EventComposer() {
               value={draft.descriptionMd}
               onChange={(e) => set('descriptionMd', e.target.value)}
               placeholder="Pace groups, what to bring, coffee after."
-              className="w-full px-3 py-2 rounded-xl cx-input text-sm outline-none"
+              className="w-full px-3 py-2 rounded-xl cx-input text-base md:text-sm outline-none"
             />
           </section>
 
@@ -525,7 +539,7 @@ export function EventComposer() {
               The club picker returns after creation, in the checklist. */}
           {isAuthed && (
             <section className="cx-field relative rounded-2xl p-5">
-              <p className="text-[11px] uppercase tracking-wider text-bone/70 mb-2">
+              <p className="text-[13px] font-medium text-bone/80 mb-2">
                 Hosted by
               </p>
               {clubs.length > 0 ? (
@@ -534,7 +548,7 @@ export function EventComposer() {
                     value={draft.clubId ?? ''}
                     onChange={(e) => set('clubId', e.target.value || null)}
                     aria-label="Who is hosting this event"
-                    className="w-full px-3 py-2.5 rounded-xl cx-input text-sm outline-none"
+                    className="w-full px-3 py-2.5 rounded-xl cx-input text-base md:text-sm outline-none"
                   >
                     <option value="">
                       Just me{studio?.name ? ` — ${studio.name}` : ''}
@@ -545,7 +559,7 @@ export function EventComposer() {
                       </option>
                     ))}
                   </select>
-                  <p className="text-[11px] text-bone/65 mt-2 leading-relaxed">
+                  <p className="text-xs text-bone/65 mt-2 leading-relaxed">
                     {draft.clubId
                       ? 'Shows on the club page and notifies its members.'
                       : 'You can attach a club now or any time after creating it.'}
@@ -556,7 +570,7 @@ export function EventComposer() {
                   <div className="w-full px-3 py-2.5 rounded-xl border border-bone/10 text-sm bg-bone/[0.05] text-bone/68">
                     Just me{studio?.name ? ` — ${studio.name}` : ''}
                   </div>
-                  <p className="text-[11px] text-bone/65 mt-2 leading-relaxed">
+                  <p className="text-xs text-bone/65 mt-2 leading-relaxed">
                     Run a club? Claim it and you can host events as the club.
                   </p>
                 </>
@@ -565,10 +579,10 @@ export function EventComposer() {
           )}
 
           <div className="mt-2 flex flex-wrap items-baseline gap-x-2">
-            <p className="text-[10px] uppercase tracking-wider text-bone/65">
+            <p className="text-[13px] font-medium text-bone/80">
               Event options
             </p>
-            <p className="text-[11px] text-bone/62">
+            <p className="text-xs text-bone/62">
               More options available post creation.
             </p>
           </div>
@@ -579,7 +593,7 @@ export function EventComposer() {
                 <div
                   role="radiogroup"
                   aria-label="Entry price"
-                  className="inline-flex rounded-xl border border-bone/10 p-0.5"
+                  className="inline-flex rounded-full border border-bone/10 p-0.5"
                 >
                   {([false, true] as const).map((paid) => (
                     <button
@@ -588,7 +602,7 @@ export function EventComposer() {
                       role="radio"
                       aria-checked={draft.isPaid === paid}
                       onClick={() => set('isPaid', paid)}
-                      className={`px-4 py-1.5 rounded-lg text-xs font-medium transition-colors ${
+                      className={`px-5 py-2.5 rounded-full text-[13px] font-medium transition-colors ${
                         draft.isPaid === paid
                           ? 'bg-bone text-jet'
                           : 'text-bone/70 hover:text-bone'
@@ -605,7 +619,7 @@ export function EventComposer() {
                   <div>
                     <label
                       htmlFor="ticket"
-                      className="block text-[11px] uppercase tracking-wider text-bone/70 mb-1"
+                      className="block text-[13px] font-medium text-bone/80 mb-1"
                     >
                       Ticket name
                     </label>
@@ -617,15 +631,15 @@ export function EventComposer() {
                       }
                       placeholder="Half Marathon"
                       maxLength={20}
-                      className="w-full px-3 py-2 rounded-xl cx-input text-sm outline-none"
+                      className="w-full px-3 py-2 rounded-xl cx-input text-base md:text-sm outline-none"
                     />
                   </div>
                   <div className="sm:w-40">
                     <label
                       htmlFor="price"
-                      className="block text-[11px] uppercase tracking-wider text-bone/70 mb-1"
+                      className="block text-[13px] font-medium text-bone/80 mb-1"
                     >
-                      Price <span className="text-[#FF6B6F]">·</span>
+                      Price <span className="text-signal">·</span>
                     </label>
                     <div className="flex items-center px-3 rounded-xl cx-input">
                       <span className="text-sm text-bone/68 pr-1">₹</span>
@@ -641,7 +655,7 @@ export function EventComposer() {
                       />
                     </div>
                   </div>
-                  <p className="sm:col-span-2 text-[11px] text-bone/68 leading-relaxed">
+                  <p className="sm:col-span-2 text-xs text-bone/68 leading-relaxed">
                     More tickets, early-bird pricing and coupons come after you
                     create it. We collect the ticket money and settle it with
                     you directly.
@@ -664,7 +678,7 @@ export function EventComposer() {
                   set('capacity', e.target.value.replace(/[^0-9]/g, ''))
                 }
                 placeholder="Unlimited"
-                className="w-36 px-3 py-1.5 rounded-xl cx-input text-sm outline-none text-right tabular-nums"
+                className="w-36 px-3 py-1.5 rounded-xl cx-input text-base md:text-sm outline-none text-right tabular-nums"
               />
             </div>
           </section>
@@ -673,11 +687,11 @@ export function EventComposer() {
             type="button"
             onClick={onCreate}
             disabled={!canCreate || busy}
-            className="cx-cta mt-2 h-[52px] rounded-xl text-white text-[15px] font-semibold disabled:text-bone/40 disabled:cursor-not-allowed"
+            className="cx-cta mt-2 h-[52px] rounded-full text-white text-[15px] font-semibold disabled:text-[#4A5057] disabled:cursor-not-allowed"
           >
             {busy ? 'Creating…' : 'Create event'}
           </button>
-          <p className="text-center text-[11px] text-bone/65">
+          <p className="text-center text-xs text-bone/65">
             Only a name and a start time are needed. Everything else can wait.
           </p>
         </div>
@@ -697,13 +711,8 @@ export function EventComposer() {
           router.refresh();
         }}
         finalizing={finalizing}
-        title={
-          <>
-            One step away to host your{' '}
-            <span className="v1lm-red">event.</span>
-          </>
-        }
-        subtitle="Nothing is public yet. Sign in and we'll keep this draft on your account."
+        title={<>Almost <span className="v1lm-red">there.</span></>}
+        subtitle="We’ll save your event as a draft. Nothing is public until you publish it."
       />
     </>
   );
@@ -755,7 +764,7 @@ function CoverField({
           className="w-full aspect-video object-cover"
         />
         <div className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-2 px-3 py-2 bg-jet/70">
-          <span className="text-[11px] text-bone/80">
+          <span className="text-xs text-bone/80">
             {uploading
               ? 'Uploading…'
               : deferred
@@ -763,14 +772,14 @@ function CoverField({
                 : 'Wide 16:9 — used on cards and shares'}
           </span>
           <span className="flex items-center gap-3 flex-shrink-0">
-            <label className="text-[11px] text-bone/90 border-b border-bone/40 pb-px hover:border-bone cursor-pointer">
+            <label className="text-xs text-bone/90 border-b border-bone/40 pb-px hover:border-bone cursor-pointer">
               Replace
               {input}
             </label>
             <button
               type="button"
               onClick={onClear}
-              className="text-[11px] text-bone/90 border-b border-bone/40 pb-px hover:border-bone"
+              className="text-xs text-bone/90 border-b border-bone/40 pb-px hover:border-bone"
             >
               Remove
             </button>
@@ -804,7 +813,7 @@ function CoverField({
       <span className="text-[13px] font-medium text-bone/70">
         {uploading ? 'Uploading…' : 'Add a cover image'}
       </span>
-      <span className="text-[11px] text-bone/65">
+      <span className="text-xs text-bone/65">
         Wide 16:9 — used on cards and WhatsApp previews
       </span>
     </label>

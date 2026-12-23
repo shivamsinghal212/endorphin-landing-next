@@ -297,6 +297,9 @@ export interface MyClubSummary extends ClubSummary {
   claim: MyClubClaim | null;
 }
 
+/** How a "list your club" form names the club. */
+export type OnboardClub = { instagramHandle: string } | { clubName: string };
+
 export const clubsApi = {
   getMyMembership: (slug: string, token: string) =>
     api<MyMembership>(`/clubs/${encodeURIComponent(slug)}/my-membership`, {
@@ -363,10 +366,10 @@ export const clubsApi = {
 
   /** "List your club" lead capture. Auth-gated on the backend so every
    *  request carries a user we can reach out to. */
-  submitOnboardRequest: (instagramHandle: string, token: string) =>
-    api<{ id: string; instagramHandle: string }>('/clubs/onboard-requests', {
+  submitOnboardRequest: (club: OnboardClub, token: string) =>
+    api<{ id: string }>('/clubs/onboard-requests', {
       method: 'POST',
-      body: JSON.stringify({ instagramHandle }),
+      body: JSON.stringify(club),
       token,
     }),
 };

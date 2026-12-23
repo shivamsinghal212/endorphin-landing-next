@@ -1,3 +1,4 @@
+import { istDate, safeEndDate } from '@/lib/event-schema';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import type { Metadata } from 'next';
@@ -129,7 +130,7 @@ function EventJsonLd({ club, event }: { club: Club; event: ClubEvent }) {
     '@context': 'https://schema.org',
     '@type': schemaType,
     name: event.title,
-    startDate: event.startTime,
+    startDate: istDate(event.startTime),
     eventStatus: 'https://schema.org/EventScheduled',
     eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
     url,
@@ -142,7 +143,7 @@ function EventJsonLd({ club, event }: { club: Club; event: ClubEvent }) {
       url,
     },
   };
-  if (event.endTime) item.endDate = event.endTime;
+  if (event.endTime) item.endDate = safeEndDate(event.startTime, event.endTime);
   if (event.description) item.description = event.description;
   if (event.coverImageUrl) item.image = event.coverImageUrl;
   if (schemaType === 'SportsEvent') item.sport = 'Running';
@@ -331,14 +332,14 @@ export default async function ClubEventPage({ params }: PageProps) {
 
               {paragraphs.length > 0 && (
                 <section className="sec about">
-                  <h2>What to <span className="hl">expect</span></h2>
+                  <h2>What to expect</h2>
                   {paragraphs.map((p, i) => <p key={i}>{p}</p>)}
                 </section>
               )}
 
               {place && (
                 <section className="sec hot">
-                  <h2>Where to <span className="sq">meet</span></h2>
+                  <h2>Where to meet</h2>
                   <div className="ev-where">
                     <div className="stat-ic"><Icon id="i-pin" /></div>
                     <div>
@@ -358,7 +359,7 @@ export default async function ClubEventPage({ params }: PageProps) {
               )}
 
               <section className="sec">
-                <h2>Hosted <span className="hl">by</span></h2>
+                <h2>Hosted by</h2>
                 <Link className="ev-club" href={`/clubs/${club.slug}`}>
                   {club.logoUrl && (
                     // eslint-disable-next-line @next/next/no-img-element

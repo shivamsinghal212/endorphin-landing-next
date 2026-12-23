@@ -75,7 +75,7 @@ export function ProfileGate({
   return (
     <section className="bg-white border border-jet/10 rounded-2xl p-5 md:p-6 mb-4">
       <div className="mb-4">
-        <p className="font-display uppercase text-sm font-bold text-jet">
+        <p className="text-sm font-semibold text-jet">
           Finish your profile
         </p>
         <p className="text-xs text-jet/60 mt-0.5">
@@ -150,7 +150,7 @@ const inputCls =
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <label className="block">
-      <span className="block text-[11px] uppercase tracking-wider text-jet/50 mb-1">
+      <span className="block text-xs text-jet/65 mb-1">
         {label}
       </span>
       {children}

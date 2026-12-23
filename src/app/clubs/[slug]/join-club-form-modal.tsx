@@ -144,7 +144,7 @@ export default function JoinClubFormModal({
           <div className="v1lm-body">
             <form onSubmit={handleSubmit} className="v1lm-form">
               <span
-                className="text-[10px] font-semibold tracking-[0.18em] text-[#5C544A] uppercase mb-1"
+                className="text-xs font-semibold text-[#4A5057] mb-1"
               >
                 Join
               </span>
@@ -179,7 +179,7 @@ export default function JoinClubFormModal({
                 <div className="flex flex-col gap-1">
                   <label
                     htmlFor="jcfm-instagram"
-                    className="text-[11px] font-medium tracking-[0.12em] text-[#5C544A] uppercase"
+                    className="text-xs font-medium text-[#4A5057]"
                   >
                     What’s your Instagram ID?
                   </label>
@@ -195,7 +195,7 @@ export default function JoinClubFormModal({
                     placeholder="@yourhandle"
                     disabled={pending}
                   />
-                  <span className="text-[12px] text-[#8A8278]">
+                  <span className="text-[12px] text-[#5B6066]">
                     Optional — the run club will reach out to you here.
                   </span>
                 </div>
@@ -245,7 +245,7 @@ function FieldRow({
     <div className="flex flex-col gap-1">
       <label
         htmlFor={id}
-        className="text-[11px] font-medium tracking-[0.12em] text-[#5C544A] uppercase"
+        className="text-xs font-medium text-[#4A5057]"
       >
         {field.label}
         {field.required ? <span className="text-[#E6232A]"> *</span> : null}

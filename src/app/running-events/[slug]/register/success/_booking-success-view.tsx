@@ -54,7 +54,7 @@ export function BookingSuccessView({
   if (q.error || !data) {
     return (
       <Wrap>
-        <h1 className="font-display uppercase text-2xl md:text-3xl font-bold mb-3">
+        <h1 className="text-2xl md:text-3xl font-semibold mb-3">
           Couldn&rsquo;t find that booking
         </h1>
         <p className="text-sm text-jet/70 mb-6">
@@ -63,7 +63,7 @@ export function BookingSuccessView({
         </p>
         <Link
           href="/me/registrations"
-          className="inline-flex items-center px-4 py-2 rounded-lg bg-jet text-bone text-sm hover:bg-jet/90"
+          className="inline-flex items-center px-4 py-2 rounded-full bg-jet text-white text-sm hover:bg-jet/90"
         >
           Open My Events
         </Link>
@@ -78,7 +78,7 @@ export function BookingSuccessView({
   if (data.paymentStatus === 'failed') {
     return (
       <Wrap>
-        <h1 className="font-display uppercase text-2xl md:text-3xl font-bold mb-3">
+        <h1 className="text-2xl md:text-3xl font-semibold mb-3">
           Payment didn&rsquo;t go through
         </h1>
         <p className="text-sm text-jet/70 mb-6">
@@ -88,13 +88,13 @@ export function BookingSuccessView({
         <div className="flex flex-wrap gap-3">
           <Link
             href={`${eventBase}/${encodeURIComponent(slug)}/register`}
-            className="inline-flex items-center px-4 py-2 rounded-lg bg-signal text-bone text-sm hover:bg-signal/90"
+            className="inline-flex items-center px-4 py-2 rounded-full bg-signal text-white text-sm hover:bg-signal/90"
           >
             Try again
           </Link>
           <Link
             href={`${eventBase}/${encodeURIComponent(slug)}`}
-            className="inline-flex items-center px-4 py-2 rounded-lg border border-jet/15 text-jet text-sm hover:bg-jet/5"
+            className="inline-flex items-center px-4 py-2 rounded-full border border-jet/15 text-jet text-sm hover:bg-jet/5"
           >
             Back to event
           </Link>
@@ -108,7 +108,7 @@ export function BookingSuccessView({
     <Wrap>
       <div className="flex items-center gap-3 mb-4">
         <span className="inline-flex w-3 h-3 rounded-full bg-signal animate-pulse" />
-        <h1 className="font-display uppercase text-2xl md:text-3xl font-bold">
+        <h1 className="text-2xl md:text-3xl font-semibold">
           Confirming your payment…
         </h1>
       </div>
@@ -122,13 +122,13 @@ export function BookingSuccessView({
           type="button"
           onClick={() => q.refetch()}
           disabled={q.isFetching}
-          className="inline-flex items-center px-4 py-2 rounded-lg bg-jet text-bone text-sm hover:bg-jet/90 disabled:opacity-50"
+          className="inline-flex items-center px-4 py-2 rounded-full bg-jet text-white text-sm hover:bg-jet/90 disabled:opacity-50"
         >
           {q.isFetching ? 'Checking…' : 'Refresh status'}
         </button>
         <Link
           href="/me/registrations"
-          className="inline-flex items-center px-4 py-2 rounded-lg border border-jet/15 text-jet text-sm hover:bg-jet/5"
+          className="inline-flex items-center px-4 py-2 rounded-full border border-jet/15 text-jet text-sm hover:bg-jet/5"
         >
           Open My Events
         </Link>
@@ -147,7 +147,7 @@ function PaidView({ data }: { data: MyBookingItem }) {
       <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-medium uppercase tracking-wider mb-3">
         <span aria-hidden>✓</span> Booking confirmed
       </div>
-      <h1 className="font-display uppercase text-3xl md:text-4xl font-bold leading-tight mb-3">
+      <h1 className="text-3xl md:text-4xl font-semibold leading-tight mb-3">
         You&rsquo;re all set
       </h1>
       <p className="text-sm text-jet/65 mb-7 mx-auto max-w-md">
@@ -171,8 +171,8 @@ function PaidView({ data }: { data: MyBookingItem }) {
         noun={isRun ? 'registration' : 'ticket'}
       />
 
-      <div className="bg-jet text-bone rounded-2xl px-5 md:px-6 py-7 mb-6 mt-8 text-center">
-        <p className="font-display uppercase text-base md:text-lg font-bold mb-2">
+      <div className="bg-jet text-white rounded-2xl px-5 md:px-6 py-7 mb-6 mt-8 text-center">
+        <p className="text-base md:text-lg font-semibold mb-2">
           Get the Endorfin app
         </p>
         <p className="text-sm text-bone/70 mb-5 leading-relaxed max-w-md mx-auto">
@@ -186,13 +186,13 @@ function PaidView({ data }: { data: MyBookingItem }) {
       <div className="flex flex-wrap gap-3 justify-center">
         <Link
           href="/me/registrations"
-          className="inline-flex items-center px-4 py-2 rounded-lg bg-jet text-bone text-sm hover:bg-jet/90"
+          className="inline-flex items-center px-4 py-2 rounded-full bg-jet text-white text-sm hover:bg-jet/90"
         >
           Open My Events
         </Link>
         <Link
           href="/running-events"
-          className="inline-flex items-center px-4 py-2 rounded-lg border border-jet/15 text-jet text-sm hover:bg-jet/5"
+          className="inline-flex items-center px-4 py-2 rounded-full border border-jet/15 text-jet text-sm hover:bg-jet/5"
         >
           Find more events
         </Link>

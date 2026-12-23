@@ -99,8 +99,8 @@ export default function LoginModal({
       } else if (!r.ok && r.code === 'EMAIL_NOT_VERIFIED') {
         // Backend already resent OTP — go straight to OTP screen
         setResendCountdown(60);
-        setInfo('Email not verified yet. We sent a fresh code.');
         go('otp');
+        setInfo('Email not verified yet. We sent a fresh code.');
       } else if (!r.ok) {
         setError(r.error);
       }
@@ -195,11 +195,11 @@ export default function LoginModal({
     startTransition(async () => {
       const r = await resetPasswordAction(email.trim().toLowerCase(), otp, newPassword);
       if (r.ok) {
-        setInfo('Password reset. Sign in with your new password.');
         setPassword('');
         setOtp('');
         setNewPassword('');
         go('signin');
+        setInfo('Password reset. Sign in with your new password.');
       } else if (!r.ok) {
         setError(r.error);
       }
@@ -238,21 +238,13 @@ export default function LoginModal({
             finalizing, where the modal deliberately sheds its chrome to read
             as a bare loader. */}
         <Dialog.Overlay
-          className="v1lm-overlay"
+          className="v1lm-overlay lite"
           data-finalizing={finalizing ? '' : undefined}
           style={finalizing ? undefined : { backdropFilter: 'blur(6px)', WebkitBackdropFilter: 'blur(6px)' }}
         />
         <Dialog.Content
-          className="v1lm-modal"
+          className="v1lm-modal lite"
           data-finalizing={finalizing ? '' : undefined}
-          style={
-            finalizing
-              ? undefined
-              : {
-                  backdropFilter: 'blur(26px) saturate(150%)',
-                  WebkitBackdropFilter: 'blur(26px) saturate(150%)',
-                }
-          }
           aria-describedby={undefined}
           // Prevent auto-focusing the first input on open. Default behavior
           // scrolls the page to bring the focused input into view, which
@@ -289,7 +281,7 @@ export default function LoginModal({
             <>
               {context && <div className="v1lm-context">{context}</div>}
 
-              <div className="v1lm-body">
+              <div className="v1lm-body v1lm-auth">
             {screen === 'signin' && (
               <SignInScreen
                 email={email}
@@ -328,7 +320,6 @@ export default function LoginModal({
                 error={error}
                 info={info}
                 pending={pending}
-                title={title}
                 subtitle={subtitle}
               />
             )}
@@ -417,8 +408,9 @@ function SignInScreen(props: {
       <GoogleSignInButton onCredential={props.onGoogleCredential} context={props.googleContext} />
       <OrLine />
 
-      <Field label="Email">
+      <Field label="Email" id="lm-email">
         <input
+          id="lm-email"
           type="email"
           autoComplete="email"
           required
@@ -432,6 +424,7 @@ function SignInScreen(props: {
 
       <Field
         label="Password"
+        id="lm-password"
         rightHint={
           <button type="button" className="v1lm-hint" onClick={props.onForgot}>
             Forgot?
@@ -480,12 +473,11 @@ function SignUpScreen(props: {
   error: string | null;
   info: string | null;
   pending: boolean;
-  title?: ReactNode;
   subtitle?: ReactNode;
 }) {
   return (
     <form onSubmit={props.onSubmit} className="v1lm-form">
-      <h2 className="v1lm-h2">{props.title || <>Join <span className="v1lm-red">endorfin.</span></>}</h2>
+      <h2 className="v1lm-h2">Join <span className="v1lm-red">Endorfin.</span></h2>
       <p className="v1lm-sub">
         {props.subtitle ||
           'Free, takes 30 seconds. Save events, see member coupons, sync with the app.'}
@@ -494,8 +486,9 @@ function SignUpScreen(props: {
       <GoogleSignInButton onCredential={props.onGoogleCredential} context={props.googleContext} />
       <OrLine />
 
-      <Field label="Name">
+      <Field label="Name" id="lm-name">
         <input
+          id="lm-name"
           type="text"
           autoComplete="name"
           required
@@ -506,8 +499,9 @@ function SignUpScreen(props: {
           disabled={props.pending}
         />
       </Field>
-      <Field label="Email">
+      <Field label="Email" id="lm-email">
         <input
+          id="lm-email"
           type="email"
           autoComplete="email"
           required
@@ -518,7 +512,7 @@ function SignUpScreen(props: {
           disabled={props.pending}
         />
       </Field>
-      <Field label="Password">
+      <Field label="Password" id="lm-password">
         <PasswordInput
           value={props.password}
           onChange={props.onPassword}
@@ -568,11 +562,10 @@ function OtpScreen(props: {
       <button type="button" className="v1lm-back" onClick={props.onBack}>
         <BackIcon /> Back
       </button>
-      <span className="v1lm-step-marker">
-        <MailIcon /> Code sent to {props.email}
-      </span>
       <h2 className="v1lm-h2">Check your <span className="v1lm-red">inbox.</span></h2>
-      <p className="v1lm-sub">Enter the 6-digit code we just emailed you. It expires in 10 minutes.</p>
+      <p className="v1lm-sub">
+        Enter the 6-digit code we sent to <b>{props.email}</b>. It expires in 10 minutes.
+      </p>
 
       <OtpInput value={props.otp} onChange={props.onOtp} disabled={props.pending} />
 
@@ -615,8 +608,9 @@ function ForgotScreen(props: {
         Enter the email tied to your account and we&apos;ll send a 6-digit code.
       </p>
 
-      <Field label="Email">
+      <Field label="Email" id="lm-email">
         <input
+          id="lm-email"
           type="email"
           autoComplete="email"
           required
@@ -655,17 +649,16 @@ function ResetScreen(props: {
 }) {
   return (
     <form onSubmit={props.onSubmit} className="v1lm-form">
-      <span className="v1lm-step-marker">Code sent to {props.email}</span>
       <h2 className="v1lm-h2">New <span className="v1lm-red">password.</span></h2>
       <p className="v1lm-sub">
-        Enter the 6-digit code from your email and choose a new password — at least 8 characters.
+        Enter the 6-digit code we sent to <b>{props.email}</b>, then choose a new password.
       </p>
 
       <Field label="Verification code">
         <OtpInput value={props.otp} onChange={props.onOtp} disabled={props.pending} />
       </Field>
 
-      <Field label="New password">
+      <Field label="New password" id="lm-password">
         <PasswordInput
           value={props.newPassword}
           onChange={props.onNewPassword}
@@ -707,19 +700,21 @@ function ResetScreen(props: {
 
 function Field({
   label,
+  id,
   children,
   rightHint,
 }: {
   label: string;
+  id?: string;
   children: ReactNode;
   rightHint?: ReactNode;
 }) {
   return (
     <div className="v1lm-field">
-      <label className="v1lm-label">
-        <span>{label}</span>
+      <div className="v1lm-label">
+        <label htmlFor={id}>{label}</label>
         {rightHint}
-      </label>
+      </div>
       {children}
     </div>
   );
@@ -737,6 +732,7 @@ function PasswordInput(props: {
   return (
     <div className="v1lm-input-wrap">
       <input
+        id="lm-password"
         type={props.show ? 'text' : 'password'}
         className="v1lm-input v1lm-has-icon"
         value={props.value}
@@ -833,29 +829,21 @@ function OrLine() {
 
 function CloseIcon() {
   return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
       <path d="M18 6L6 18M6 6l12 12" />
     </svg>
   );
 }
 function BackIcon() {
   return (
-    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
       <path d="M19 12H5M11 18l-6-6 6-6" />
-    </svg>
-  );
-}
-function MailIcon() {
-  return (
-    <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
-      <path d="M22 6l-10 7L2 6" />
-      <rect x="2" y="4" width="20" height="16" rx="2" />
     </svg>
   );
 }
 function EyeIcon() {
   return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
       <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
       <circle cx="12" cy="12" r="3" />
     </svg>
@@ -863,7 +851,7 @@ function EyeIcon() {
 }
 function EyeOffIcon() {
   return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
       <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24" />
       <line x1="1" y1="1" x2="23" y2="23" />
     </svg>

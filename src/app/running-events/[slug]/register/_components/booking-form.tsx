@@ -403,7 +403,7 @@ export function BookingForm({ bundle }: { bundle: RegistrationEventBundle }) {
   if (distances.length === 0) {
     return (
       <div className="bg-white border border-jet/10 rounded-2xl p-6">
-        <p className="font-display uppercase text-base font-bold text-jet">
+        <p className="text-base font-semibold text-jet">
           Booking not open yet
         </p>
         <p className="text-sm text-jet/70 mt-2">
@@ -444,7 +444,7 @@ export function BookingForm({ bundle }: { bundle: RegistrationEventBundle }) {
   );
   if (myRegsQ.isLoading) {
     return (
-      <div className="max-w-md mx-auto py-24 text-center text-sm text-jet/45">
+      <div className="max-w-md mx-auto py-24 text-center text-sm text-jet/70">
         Loading…
       </div>
     );
@@ -456,7 +456,7 @@ export function BookingForm({ bundle }: { bundle: RegistrationEventBundle }) {
   if (registrationClosed(event)) {
     return (
       <div className="bg-white border border-jet/10 rounded-2xl p-6">
-        <p className="font-display uppercase text-base font-bold text-jet">
+        <p className="text-base font-semibold text-jet">
           Registration closed
         </p>
         <p className="text-sm text-jet/70 mt-2">
@@ -482,10 +482,10 @@ export function BookingForm({ bundle }: { bundle: RegistrationEventBundle }) {
       />
 
       <header className="mb-8">
-        <p className="text-[11px] uppercase tracking-widest text-signal mb-2 font-semibold">
+        <p className="text-xs text-[#C81E25] mb-2 font-semibold">
           {isRun ? 'Register' : 'Book tickets'}
         </p>
-        <h1 className="font-display uppercase text-3xl md:text-4xl font-bold leading-tight text-jet mb-2">
+        <h1 className="text-3xl md:text-4xl font-semibold leading-tight text-jet mb-2">
           {event.title}
         </h1>
         <p className="text-sm text-jet/60 max-w-2xl">
@@ -521,7 +521,7 @@ export function BookingForm({ bundle }: { bundle: RegistrationEventBundle }) {
             {/* Ticket picker — quantity per tier */}
             <section className="bg-white border border-jet/10 rounded-2xl p-5 md:p-6 mb-4">
               <div className="mb-4">
-                <p className="font-display uppercase text-sm font-bold text-jet">
+                <p className="text-sm font-semibold text-jet">
                   {isRun ? 'Choose distance' : 'Choose tickets'}
                 </p>
                 <p className="text-xs text-jet/60 mt-0.5">
@@ -543,7 +543,7 @@ export function BookingForm({ bundle }: { bundle: RegistrationEventBundle }) {
                     >
                       <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0">
-                          <p className="font-display uppercase text-base font-bold text-jet">
+                          <p className="text-base font-semibold text-jet">
                             {d.categoryName}
                           </p>
                           {d.fullTitle && (
@@ -561,13 +561,13 @@ export function BookingForm({ bundle }: { bundle: RegistrationEventBundle }) {
                           )}
                         </div>
                         <div className="text-right shrink-0">
-                          <span className="font-display uppercase text-sm font-bold text-jet whitespace-nowrap">
+                          <span className="text-sm font-semibold text-jet whitespace-nowrap">
                             {fmtRupeesMajor(unitRupees(d))}
                           </span>
                           {d.discountedPrice != null &&
                             d.price != null &&
                             d.price !== d.discountedPrice && (
-                              <span className="ml-2 text-jet/40 line-through text-xs">
+                              <span className="ml-2 text-jet/70 line-through text-xs">
                                 {fmtRupeesMajor(d.price)}
                               </span>
                             )}
@@ -602,7 +602,7 @@ export function BookingForm({ bundle }: { bundle: RegistrationEventBundle }) {
                       className="bg-white border border-jet/10 rounded-2xl p-5 md:p-6 mb-3"
                     >
                       <div className="flex items-center justify-between mb-4">
-                        <p className="font-display uppercase text-sm font-bold text-jet">
+                        <p className="text-sm font-semibold text-jet">
                           {d.categoryName} · {isRun ? 'Registration' : 'Ticket'} {i + 1}
                         </p>
                         <button
@@ -615,7 +615,7 @@ export function BookingForm({ bundle }: { bundle: RegistrationEventBundle }) {
                       </div>
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                         <label className="block">
-                          <span className="block text-[11px] uppercase tracking-wider text-jet/60 mb-1">
+                          <span className="block text-xs text-jet/60 mb-1">
                             Full name *
                           </span>
                           <input
@@ -626,7 +626,7 @@ export function BookingForm({ bundle }: { bundle: RegistrationEventBundle }) {
                           />
                         </label>
                         <label className="block">
-                          <span className="block text-[11px] uppercase tracking-wider text-jet/60 mb-1">
+                          <span className="block text-xs text-jet/60 mb-1">
                             Email *
                           </span>
                           <input
@@ -639,7 +639,7 @@ export function BookingForm({ bundle }: { bundle: RegistrationEventBundle }) {
                         </label>
                         {needsPhone && (
                           <label className="block">
-                            <span className="block text-[11px] uppercase tracking-wider text-jet/60 mb-1">
+                            <span className="block text-xs text-jet/60 mb-1">
                               Phone (10 digits) *
                             </span>
                             <input
@@ -660,7 +660,7 @@ export function BookingForm({ bundle }: { bundle: RegistrationEventBundle }) {
 
                       {needsTshirt && tshirtSizes.length > 0 && (
                         <div className="mt-4">
-                          <p className="text-[11px] uppercase tracking-wider text-jet/60 mb-2">
+                          <p className="text-xs text-jet/60 mb-2">
                             T-shirt size *
                           </p>
                           <div className="flex flex-wrap gap-2">
@@ -673,7 +673,7 @@ export function BookingForm({ bundle }: { bundle: RegistrationEventBundle }) {
                                   onClick={() => updateAttendee(d.id!, i, { tshirt: s })}
                                   className={`px-4 py-2 rounded-full text-sm border transition-colors ${
                                     selected
-                                      ? 'bg-jet text-bone border-jet'
+                                      ? 'bg-jet text-white border-jet'
                                       : 'bg-white text-jet border-jet/15 hover:border-jet/40'
                                   }`}
                                 >
@@ -713,8 +713,8 @@ export function BookingForm({ bundle }: { bundle: RegistrationEventBundle }) {
         </form>
 
         <aside className="lg:sticky lg:top-24">
-          <section className="bg-jet text-bone rounded-2xl p-5 md:p-6">
-            <p className="font-display uppercase text-sm font-bold mb-4">
+          <section className="bg-jet text-white rounded-2xl p-5 md:p-6">
+            <p className="text-sm font-semibold mb-4">
               Order summary
             </p>
             {lineItems.length === 0 ? (
@@ -747,8 +747,8 @@ export function BookingForm({ bundle }: { bundle: RegistrationEventBundle }) {
                   </div>
                 )}
                 <div className="border-t border-bone/15 pt-3 mt-3 flex justify-between text-base">
-                  <dt className="font-display uppercase">Total</dt>
-                  <dd className="font-display uppercase font-bold">{fmtRupeesPaise(totalPaise)}</dd>
+                  <dt className="">Total</dt>
+                  <dd className="font-semibold">{fmtRupeesPaise(totalPaise)}</dd>
                 </div>
                 {totalPaise > 0 && (
                   <div className="pt-1 space-y-1 text-xs text-bone/50">
@@ -833,7 +833,7 @@ export function BookingForm({ bundle }: { bundle: RegistrationEventBundle }) {
               type="button"
               onClick={onSubmit}
               disabled={ticketCount === 0 || !sdkReady || submitting}
-              className="mt-5 w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-signal text-bone text-sm font-display uppercase font-bold tracking-wider hover:bg-signal/90 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="mt-5 w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-full bg-signal text-white text-sm font-semibold hover:bg-signal/90 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {submitting && (
                 <svg className="animate-spin w-4 h-4" viewBox="0 0 24 24" fill="none">
@@ -856,7 +856,7 @@ export function BookingForm({ bundle }: { bundle: RegistrationEventBundle }) {
               .
             </p>
           </section>
-          <p className="mt-3 text-xs text-jet/50 text-center">
+          <p className="mt-3 text-xs text-jet/70 text-center">
             <Link href={eventPath(event)} className="hover:underline">
               ← Back to event details
             </Link>
@@ -877,13 +877,13 @@ function QtyStepper({
   onChange: (n: number) => void;
 }) {
   return (
-    <div className="inline-flex items-center rounded-lg border border-jet/15 overflow-hidden">
+    <div className="inline-flex items-center rounded-full border border-jet/15 overflow-hidden">
       <button
         type="button"
         onClick={() => onChange(Math.max(0, value - 1))}
         disabled={value === 0}
         aria-label="Decrease quantity"
-        className="px-3 py-1.5 text-jet hover:bg-jet/5 disabled:opacity-30 disabled:cursor-not-allowed"
+        className="min-w-11 min-h-11 text-jet hover:bg-jet/5 disabled:opacity-30 disabled:cursor-not-allowed"
       >
         −
       </button>
@@ -895,7 +895,7 @@ function QtyStepper({
         onClick={() => onChange(Math.min(max, value + 1))}
         disabled={value >= max}
         aria-label="Increase quantity"
-        className="px-3 py-1.5 text-jet hover:bg-jet/5 disabled:opacity-30 disabled:cursor-not-allowed"
+        className="min-w-11 min-h-11 text-jet hover:bg-jet/5 disabled:opacity-30 disabled:cursor-not-allowed"
       >
         +
       </button>

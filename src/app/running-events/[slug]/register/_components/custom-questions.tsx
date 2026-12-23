@@ -45,7 +45,7 @@ export function CustomQuestions({
   return (
     <section className="bg-white border border-jet/10 rounded-2xl p-5 md:p-6 mb-4">
       <div className="mb-4">
-        <p className="font-display uppercase text-sm font-bold text-jet">
+        <p className="text-sm font-semibold text-jet">
           A few quick questions
         </p>
       </div>
@@ -57,7 +57,7 @@ export function CustomQuestions({
           return (
             <div key={f.id} id={`field-${f.id}`}>
               <label className="block">
-                <span className="block text-[11px] uppercase tracking-wider text-jet/60 mb-1">
+                <span className="block text-xs text-jet/60 mb-1">
                   {f.label}
                   {f.required && <span className="text-signal ml-0.5">*</span>}
                 </span>
@@ -109,7 +109,7 @@ export function CustomQuestions({
                                 }
                                 className={`px-3 py-1.5 rounded-full text-xs border transition-colors ${
                                   checked
-                                    ? 'bg-jet text-bone border-jet'
+                                    ? 'bg-jet text-white border-jet'
                                     : 'bg-white text-jet border-jet/15 hover:border-jet/40'
                                 }`}
                               >
@@ -186,7 +186,7 @@ export function CustomQuestions({
                 })()}
               </label>
               {f.helpText && (
-                <p className="text-[11px] text-jet/50 mt-1">{f.helpText}</p>
+                <p className="text-[11px] text-jet/70 mt-1">{f.helpText}</p>
               )}
             </div>
           );

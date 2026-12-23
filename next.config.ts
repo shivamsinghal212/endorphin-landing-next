@@ -10,6 +10,10 @@ const nextConfig: NextConfig = {
       { protocol: 'https', hostname: '*.supabase.co' },
       // Cloudflare R2/Workers media bucket (studio event covers, gallery).
       { protocol: 'https', hostname: '**.workers.dev' },
+      // Race covers from the listing sites, resized on the home page (home/Photo.tsx).
+      { protocol: 'https', hostname: 'race-registration-cdn.indiarunning.com' },
+      { protocol: 'https', hostname: 'cdn.citywoofer.com' },
+      { protocol: 'https', hostname: 'dul6omc8ld2wp.cloudfront.net' },
     ],
   },
   async headers() {
@@ -61,6 +65,12 @@ const nextConfig: NextConfig = {
   skipTrailingSlashRedirect: true,
   async redirects() {
     return [
+      {
+        // Neither page exists for now; send old links home.
+        source: '/:page(coaches|runners)',
+        destination: '/',
+        permanent: false,
+      },
       {
         source: '/races',
         destination: '/running-events',

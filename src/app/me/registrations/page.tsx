@@ -23,7 +23,7 @@ export default async function MyRegistrationsPage() {
   }
 
   return (
-    <main id="main-content" className="overflow-x-hidden bg-bone min-h-screen text-jet">
+    <main id="main-content" className="overflow-x-clip min-h-screen text-jet">
       <Header />
       <RunnerProviders studio={studio}>
         <MyRegistrationsView />

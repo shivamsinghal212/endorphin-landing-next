@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowLeft, Mail } from 'lucide-react';
+import Header from '@/components/Header';
+import Footer from '@/components/Footer';
 
 export const metadata: Metadata = {
   title: 'Support & FAQ',
@@ -44,7 +46,7 @@ const faqs = [
   },
   {
     q: "Is Endorfin available on iOS?",
-    a: "Endorfin is currently available on Android via Google Play. An iOS version is coming soon — follow us on Twitter @endorfinapp for updates.",
+    a: "Yes. Endorfin is free on iPhone from the App Store and on Android from Google Play.",
   },
 ];
 
@@ -63,12 +65,14 @@ const faqJsonLd = {
 
 export default function Support() {
   return (
-    <main className="min-h-screen bg-background text-foreground">
+    <>
+    <Header />
+    <main id="main-content" className="lite">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
       />
-      <div className="max-w-3xl mx-auto px-6 py-20">
+      <div className="max-w-3xl mx-auto px-6 py-12 md:py-16">
         <Link
           href="/"
           className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-accent transition-colors font-body mb-10"
@@ -76,7 +80,7 @@ export default function Support() {
           <ArrowLeft className="w-4 h-4" /> Back to Home
         </Link>
 
-        <h1 className="text-4xl md:text-5xl font-display font-bold uppercase text-foreground mb-4">
+        <h1 className="text-4xl md:text-5xl font-semibold text-foreground mb-4">
           Support & FAQ
         </h1>
         <p className="text-muted-foreground font-body mb-12">
@@ -85,7 +89,7 @@ export default function Support() {
 
         {/* FAQ Section */}
         <section className="space-y-8 mb-16">
-          <h2 className="text-2xl font-display font-semibold uppercase text-foreground">
+          <h2 className="text-2xl font-semibold text-foreground">
             Frequently Asked Questions
           </h2>
           <div className="space-y-6">
@@ -105,7 +109,7 @@ export default function Support() {
 
         {/* Contact Section */}
         <section>
-          <h2 className="text-2xl font-display font-semibold uppercase text-foreground mb-4">
+          <h2 className="text-2xl font-semibold text-foreground mb-4">
             Still Need Help?
           </h2>
           <p className="text-muted-foreground font-body mb-6">
@@ -121,5 +125,7 @@ export default function Support() {
         </section>
       </div>
     </main>
+    <Footer />
+    </>
   );
 }

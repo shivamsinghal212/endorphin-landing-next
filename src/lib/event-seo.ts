@@ -98,6 +98,17 @@ export function buildEventNarrative(event: Event): string {
   return sentences.join(' ');
 }
 
+/** Markdown to one line of text: headings (usually just the title again) go, the words stay. */
+function plainText(md: string): string {
+  return md
+    .replace(/^\s*#+.*$/gm, '')
+    .replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .replace(/^\s*[-*•]\s+/gm, '')
+    .replace(/[*_`]{2,}|[*`]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
 /**
  * Meta description (~targets 160 chars; longer is harmless, Google truncates
  * the display). Reuses a real description when there's enough of it to be
@@ -105,8 +116,8 @@ export function buildEventNarrative(event: Event): string {
  * bottom-of-page-1 listing has a reason to be clicked.
  */
 export function buildEventMetaDescription(event: Event): string {
-  const real = realProse(event);
-  if (real.length >= 120) return real.slice(0, 200);
+  const real = plainText(realProse(event));
+  if (real.length >= 120) return real.length <= 160 ? real : `${real.slice(0, 159).replace(/\W+\S*$/, '')}…`;
 
   const date = event.startTime ? fmtDate(event.startTime) : null;
   const loc = event.locationName || event.venueName || null;

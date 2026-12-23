@@ -54,8 +54,8 @@ export function EventTicket({
       <div className="h-1.5 bg-signal" aria-hidden />
 
       <div className="p-5 md:p-6">
-        <p className="text-[10px] uppercase tracking-[0.18em] text-jet/45">Your {noun}</p>
-        <h3 className="font-display uppercase text-xl md:text-2xl font-bold text-jet leading-tight mt-1">
+        <p className="text-xs text-jet/65">Your {noun}</p>
+        <h3 className="text-xl md:text-2xl font-semibold text-jet leading-tight mt-1">
           {eventTitle}
         </h3>
 
@@ -80,29 +80,29 @@ export function EventTicket({
           <div className="min-w-0">
             {code ? (
               <>
-                <p className="text-[10px] uppercase tracking-[0.16em] text-jet/45">
+                <p className="text-xs text-jet/65">
                   {codeLabel}
                   {admits}
                 </p>
-                <p className="font-display font-bold text-jet text-2xl md:text-3xl leading-none mt-1 tracking-tight break-all">
+                <p className="font-semibold text-jet text-2xl md:text-3xl leading-none mt-1 tracking-tight break-all">
                   {code}
                 </p>
               </>
             ) : null}
-            <p className="text-[11px] text-jet/45 mt-1.5">Show this QR at entry</p>
+            <p className="text-[11px] text-jet/70 mt-1.5">Show this QR at entry</p>
           </div>
         </div>
 
         {/* attendees */}
         {attendees && attendees.length > 1 && (
           <div className="mt-4">
-            <p className="text-[10px] uppercase tracking-[0.16em] text-jet/45 mb-1.5">
+            <p className="text-xs text-jet/65 mb-1.5">
               {attendees.length} {noun}s
             </p>
             <ul className="flex flex-col gap-1">
               {attendees.map((name, i) => (
                 <li key={i} className="text-sm text-jet flex items-baseline gap-2">
-                  <span className="text-jet/35 tabular-nums">{i + 1}.</span>
+                  <span className="text-jet/65 tabular-nums">{i + 1}.</span>
                   {name}
                 </li>
               ))}

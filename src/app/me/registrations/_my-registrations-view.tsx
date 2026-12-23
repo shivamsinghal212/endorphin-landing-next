@@ -45,7 +45,7 @@ export function MyRegistrationsView() {
 
   return (
     <div className="max-w-5xl mx-auto px-4 md:px-6 py-8 md:py-12">
-      <h1 className="font-display uppercase text-3xl md:text-4xl font-bold leading-tight text-jet mb-2">
+      <h1 className="text-3xl md:text-4xl font-semibold leading-tight text-jet mb-2">
         My events
       </h1>
       <p className="text-sm text-jet/60 mb-8">
@@ -67,7 +67,7 @@ export function MyRegistrationsView() {
 
       {q.data && q.data.items.length === 0 && (
         <div className="bg-white border border-jet/10 rounded-2xl p-8 text-center">
-          <p className="font-display uppercase text-base font-bold text-jet mb-2">
+          <p className="text-base font-semibold text-jet mb-2">
             No registrations yet
           </p>
           <p className="text-sm text-jet/60 mb-4">
@@ -75,7 +75,7 @@ export function MyRegistrationsView() {
           </p>
           <Link
             href="/running-events"
-            className="inline-flex items-center px-4 py-2 rounded-lg bg-jet text-bone text-sm hover:bg-jet/90"
+            className="inline-flex items-center px-4 py-2 rounded-full bg-jet text-white text-sm hover:bg-jet/90"
           >
             Find an event
           </Link>
@@ -101,20 +101,20 @@ export function MyRegistrationsView() {
                       className="object-cover"
                     />
                   ) : (
-                    <span className="absolute inset-0 flex items-center justify-center text-jet/30 text-xs">
+                    <span className="absolute inset-0 flex items-center justify-center text-jet/60 text-xs">
                       —
                     </span>
                   )}
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="font-display uppercase text-sm md:text-base font-bold text-jet truncate">
+                  <p className="text-sm md:text-base font-semibold text-jet truncate">
                     {r.event.title}
                   </p>
                   <p className="text-xs text-jet/60 mt-0.5">
                     {r.distance?.fullTitle ?? r.distance?.categoryName ?? 'Distance —'}
                     {r.bibNumber ? ` · Bib ${r.bibNumber}` : ''}
                   </p>
-                  <p className="text-[11px] text-jet/50 mt-1">
+                  <p className="text-[11px] text-jet/70 mt-1">
                     Registered {fmtDate(r.createdAt)}
                   </p>
                 </div>
@@ -127,7 +127,7 @@ export function MyRegistrationsView() {
                 </div>
                 <Link
                   href={`/me/registrations/${r.id}`}
-                  className="ml-2 inline-flex items-center px-3 py-1.5 rounded-lg border border-jet/15 text-jet text-xs hover:bg-jet/5"
+                  className="ml-2 inline-flex items-center px-3 py-1.5 rounded-full border border-jet/15 text-jet text-xs hover:bg-jet/5"
                 >
                   View →
                 </Link>

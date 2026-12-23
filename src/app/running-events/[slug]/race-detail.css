@@ -33,10 +33,8 @@
 .v1rd-page .v1rd-crumb {
   padding: 18px 0;
   border-bottom: 1px solid var(--v1rd-hairline);
-  font-family: 'Oswald', sans-serif;
+  font-family: var(--font-poppins), sans-serif;
   font-size: 11px;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
   color: var(--v1rd-text-secondary);
 }
 .v1rd-page .v1rd-crumb a { color: var(--v1rd-text-secondary); }
@@ -51,9 +49,8 @@
 .v1rd-page .v1rd-tag {
   display: inline-flex; align-items: center;
   padding: 5px 11px 4px;
-  font-family: 'Oswald', sans-serif;
-  font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase;
-  line-height: 1; border-radius: 100px;
+  font-family: var(--font-poppins), sans-serif;
+  font-size: 11px;line-height: 1; border-radius: 100px;
   background: #fff; color: var(--v1rd-jet);
   border: 1px solid var(--v1rd-hairline);
 }
@@ -67,8 +64,8 @@
 }
 
 .v1rd-page .v1rd-title {
-  font-family: 'Fraunces', serif;
-  font-style: italic; font-weight: 700;
+  font-family: var(--font-poppins), sans-serif;
+font-weight: 700;
   font-size: 60px; line-height: 0.98;
   letter-spacing: -0.025em;
   color: var(--v1rd-jet);
@@ -95,13 +92,12 @@
   gap: 22px;
 }
 .v1rd-page .v1rd-ms-cell .v1rd-l {
-  font-family: 'Oswald', sans-serif;
-  font-size: 10px; letter-spacing: 0.2em;
-  text-transform: uppercase; color: var(--v1rd-text-muted);
+  font-family: var(--font-poppins), sans-serif;
+  font-size: 10px;color: var(--v1rd-text-muted);
   margin-bottom: 6px;
 }
 .v1rd-page .v1rd-ms-cell .v1rd-v {
-  font-family: 'Oswald', sans-serif;
+  font-family: var(--font-poppins), sans-serif;
   font-weight: 600; font-size: 16px;
   line-height: 1.25; color: var(--v1rd-jet);
 }
@@ -121,10 +117,9 @@
   display: inline-flex;
   align-items: center; justify-content: center;
   height: 48px; padding: 0 26px;
-  font-family: 'Oswald', sans-serif;
+  font-family: var(--font-poppins), sans-serif;
   font-weight: 600; font-size: 13px;
-  letter-spacing: 0.14em; text-transform: uppercase;
-  cursor: pointer; border: 0;
+cursor: pointer; border: 0;
   transition: all 160ms ease;
   text-decoration: none;
   white-space: nowrap;
@@ -147,10 +142,8 @@
 
 .v1rd-page .v1rd-cta-meta {
   margin-left: auto;
-  font-family: 'Oswald', sans-serif;
-  font-size: 11px; letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--v1rd-text-secondary);
+  font-family: var(--font-poppins), sans-serif;
+  font-size: 11px;  color: var(--v1rd-text-secondary);
 }
 
 .v1rd-page .v1rd-hero-img {
@@ -225,10 +218,8 @@
 .v1rd-page .v1rd-hero-counter {
   position: absolute;
   top: 14px; right: 16px;
-  font-family: 'Oswald', sans-serif;
+  font-family: var(--font-poppins), sans-serif;
   font-size: 11px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
   color: var(--v1rd-bone);
   background: rgba(20, 20, 20, 0.55);
   padding: 5px 10px;
@@ -284,17 +275,15 @@
   padding-bottom: 14px;
 }
 .v1rd-page .v1rd-block-h h2 {
-  font-family: 'Oswald', sans-serif;
+  font-family: var(--font-poppins), sans-serif;
   font-weight: 600; font-size: 22px;
   letter-spacing: -0.005em;
   color: var(--v1rd-jet);
   margin: 0;
 }
 .v1rd-page .v1rd-block-meta {
-  font-family: 'Oswald', sans-serif;
-  font-size: 11px; letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--v1rd-text-muted);
+  font-family: var(--font-poppins), sans-serif;
+  font-size: 11px;  color: var(--v1rd-text-muted);
 }
 
 .v1rd-page .v1rd-prose p {
@@ -316,8 +305,8 @@
 }
 .v1rd-page .v1rd-cat-row:last-child { border-bottom: 0; }
 .v1rd-page .v1rd-cat-num {
-  font-family: 'Fraunces', serif;
-  font-style: italic; font-weight: 700;
+  font-family: var(--font-poppins), sans-serif;
+font-weight: 700;
   font-size: 32px; line-height: 1;
   color: var(--v1rd-red);
   width: 56px;
@@ -325,7 +314,7 @@
 }
 .v1rd-page .v1rd-cat-info { min-width: 0; }
 .v1rd-page .v1rd-cat-name {
-  font-family: 'Oswald', sans-serif;
+  font-family: var(--font-poppins), sans-serif;
   font-weight: 600; font-size: 17px;
   letter-spacing: -0.005em;
   color: var(--v1rd-jet);
@@ -338,15 +327,13 @@
 }
 .v1rd-page .v1rd-cat-meta {
   display: flex; flex-direction: column; gap: 2px;
-  font-family: 'Oswald', sans-serif;
-  font-size: 11px; letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--v1rd-text-secondary);
+  font-family: var(--font-poppins), sans-serif;
+  font-size: 11px;  color: var(--v1rd-text-secondary);
   text-align: right;
 }
 .v1rd-page .v1rd-cat-status { color: var(--v1rd-green); font-weight: 600; }
 .v1rd-page .v1rd-cat-price {
-  font-family: 'Oswald', sans-serif;
+  font-family: var(--font-poppins), sans-serif;
   font-weight: 700; font-size: 20px;
   color: var(--v1rd-jet);
   text-align: right;
@@ -363,7 +350,7 @@
 
 /* Venue */
 .v1rd-page .v1rd-venue h3 {
-  font-family: 'Oswald', sans-serif;
+  font-family: var(--font-poppins), sans-serif;
   font-weight: 600; font-size: 22px;
   line-height: 1.15;
   margin: 0 0 6px;
@@ -392,11 +379,11 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-family: 'Oswald', sans-serif;
+  font-family: var(--font-poppins), sans-serif;
   font-weight: 700; font-size: 22px;
 }
 .v1rd-page .v1rd-org-name {
-  font-family: 'Oswald', sans-serif;
+  font-family: var(--font-poppins), sans-serif;
   font-weight: 600; font-size: 17px;
   letter-spacing: -0.005em;
   color: var(--v1rd-jet);
@@ -434,17 +421,15 @@
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  font-family: 'Oswald', sans-serif;
+  font-family: var(--font-poppins), sans-serif;
   font-weight: 500;
   font-size: 14px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
   color: var(--v1rd-jet);
   user-select: none;
 }
 .v1rd-page .v1rd-disclosure > summary::-webkit-details-marker { display: none; }
 .v1rd-page .v1rd-disclosure-icon {
-  font-family: 'Oswald', sans-serif;
+  font-family: var(--font-poppins), sans-serif;
   font-weight: 300;
   font-size: 22px;
   line-height: 1;
@@ -467,8 +452,8 @@
   text-align: left;
 }
 .v1rd-page .v1rd-end-cta h2 {
-  font-family: 'Fraunces', serif;
-  font-style: italic; font-weight: 700;
+  font-family: var(--font-poppins), sans-serif;
+font-weight: 700;
   font-size: 44px; line-height: 1.05;
   letter-spacing: -0.025em;
   margin-bottom: 16px;
@@ -547,15 +532,15 @@
 }
 .v1rd-page .v1rd-cat-list-item:last-child { border-bottom: 0; }
 .v1rd-page .v1rd-cat-list-num {
-  font-family: 'Fraunces', serif;
-  font-style: italic; font-weight: 700;
+  font-family: var(--font-poppins), sans-serif;
+font-weight: 700;
   font-size: 24px; line-height: 1;
   color: var(--v1rd-red);
   letter-spacing: -0.02em;
   width: 56px;
 }
 .v1rd-page .v1rd-cat-list-name {
-  font-family: 'Oswald', sans-serif;
+  font-family: var(--font-poppins), sans-serif;
   font-weight: 600; font-size: 17px;
   letter-spacing: -0.005em;
   color: var(--v1rd-jet);
@@ -573,7 +558,7 @@
 .v1rd-page .v1rd-prose h2,
 .v1rd-page .v1rd-prose h3,
 .v1rd-page .v1rd-prose h4 {
-  font-family: 'Oswald', sans-serif;
+  font-family: var(--font-poppins), sans-serif;
   font-weight: 600;
   letter-spacing: -0.005em;
   color: var(--v1rd-jet);
@@ -584,9 +569,7 @@
 .v1rd-page .v1rd-prose h2 { font-size: 19px; }
 .v1rd-page .v1rd-prose h3 { font-size: 16px; }
 .v1rd-page .v1rd-prose h4 {
-  font-size: 12px; letter-spacing: 0.18em;
-  text-transform: uppercase;
-}
+  font-size: 12px;}
 .v1rd-page .v1rd-prose h1:first-child,
 .v1rd-page .v1rd-prose h2:first-child,
 .v1rd-page .v1rd-prose h3:first-child,
@@ -649,7 +632,7 @@
 }
 .v1rd-sticky-info { min-width: 0; }
 .v1rd-sticky-price {
-  font-family: 'Oswald', sans-serif;
+  font-family: var(--font-poppins), sans-serif;
   font-weight: 700; font-size: 17px;
   color: #F5F0EB;
   letter-spacing: -0.005em;
@@ -660,20 +643,17 @@
 }
 .v1rd-sticky-deadline {
   margin-top: 2px;
-  font-family: 'Oswald', sans-serif;
-  font-size: 10px; letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: rgba(245, 240, 235, 0.55);
+  font-family: var(--font-poppins), sans-serif;
+  font-size: 10px;  color: rgba(245, 240, 235, 0.55);
 }
 .v1rd-sticky-cta {
   display: inline-flex; align-items: center; justify-content: center;
   padding: 12px 22px;
   background: #E6232A;
   color: #fff;
-  font-family: 'Oswald', sans-serif;
+  font-family: var(--font-poppins), sans-serif;
   font-weight: 600; font-size: 13px;
-  letter-spacing: 0.14em; text-transform: uppercase;
-  flex-shrink: 0;
+flex-shrink: 0;
   text-decoration: none;
   transition: background 160ms ease;
 }

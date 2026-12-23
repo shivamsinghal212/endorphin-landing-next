@@ -1,10 +1,9 @@
 'use client';
 
 import Link from 'next/link';
-import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { useEffect, useRef, useState, useTransition } from 'react';
-import LoginModal from '@/components/LoginModal';
-import { logoutAction } from '@/app/actions/auth';
+import { usePathname } from 'next/navigation';
+import { useEffect, useRef, useState } from 'react';
+import { useLogin } from '@/lib/use-login';
 import { useStoreLink } from '@/lib/use-store-link';
 
 // Top-level links rendered as-is, after "Run Clubs" — which is special: a
@@ -24,7 +23,7 @@ const CLUBS_SUBLINKS = [
 
 // The signed-in account dropdown. Only real destinations — "my events"
 // lives inside Studio rather than getting a route of its own.
-const ACCOUNT_LINKS = [
+export const ACCOUNT_LINKS = [
   { label: 'My registrations', href: '/me/registrations' },
   { label: 'Studio', href: '/admin/studio' },
 ];
@@ -48,7 +47,7 @@ const ChevronIcon = () => (
   </svg>
 );
 
-const LogoMark = () => (
+export const LogoMark = () => (
   <svg viewBox="0 0 16 16" fill="none" aria-hidden="true" className="w-7 h-7">
     <g fill="currentColor" fillRule="evenodd" clipRule="evenodd">
       <path d="M8 1.5a6.48 6.48 0 00-4.707 2.017.75.75 0 11-1.086-1.034A7.98 7.98 0 018 0a7.98 7.98 0 015.793 2.483.75.75 0 11-1.086 1.034A6.48 6.48 0 008 1.5zM1.236 5.279a.75.75 0 01.514.927 6.503 6.503 0 004.727 8.115.75.75 0 11-.349 1.459 8.003 8.003 0 01-5.82-9.986.75.75 0 01.928-.515zm13.528 0a.75.75 0 01.928.515 8.003 8.003 0 01-5.82 9.986.75.75 0 01-.35-1.459 6.503 6.503 0 004.728-8.115.75.75 0 01.514-.927z" />
@@ -73,28 +72,8 @@ const HeaderClient = ({
   const [subOpen, setSubOpen] = useState(false);
   // Same pattern for the signed-in account dropdown.
   const [acctOpen, setAcctOpen] = useState(false);
-  const [loginOpen, setLoginOpen] = useState(false);
-  const [isLoggingOut, startTransition] = useTransition();
-  // Tracks the post-login server refresh so the modal can show a loader
-  // until the new render (with auth state) actually commits.
-  const [isFinalizingLogin, startLoginRefresh] = useTransition();
-  const postLoginRef = useRef(false);
+  const { openLogin, logout, isLoggingOut, loginModal } = useLogin(isAuthed);
   const pathname = usePathname();
-  const router = useRouter();
-  const searchParams = useSearchParams();
-
-  // Auto-open the login modal when arriving with ?login=1 (e.g. redirected
-  // from /admin/studio without a session). One-shot — strip the param so
-  // refreshes don't keep re-opening it.
-  useEffect(() => {
-    if (!isAuthed && searchParams?.get('login') === '1') {
-      setLoginOpen(true);
-      const url = new URL(window.location.href);
-      url.searchParams.delete('login');
-      window.history.replaceState(null, '', url.pathname + (url.search || ''));
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
   // On mobile, send the visitor straight to App Store / Play Store. On
   // desktop, fall back to /#download (the homepage section with both buttons).
   const downloadHref = useStoreLink('/#download');
@@ -144,37 +123,12 @@ const HeaderClient = ({
 
   const handleSignIn = () => {
     setOpen(false);
-    setLoginOpen(true);
+    openLogin();
   };
-
-  const handleLoginSuccess = () => {
-    postLoginRef.current = true;
-    const next = searchParams?.get('next');
-    startLoginRefresh(() => {
-      if (next && next.startsWith('/')) {
-        router.push(next);
-      } else {
-        router.refresh();
-      }
-    });
-  };
-
-  // Close the modal once the server re-render commits (transition flips
-  // back to idle). The post-login ref guards against closing the modal on
-  // unrelated transitions.
-  useEffect(() => {
-    if (!isFinalizingLogin && postLoginRef.current) {
-      postLoginRef.current = false;
-      setLoginOpen(false);
-    }
-  }, [isFinalizingLogin]);
 
   const handleLogout = () => {
     setOpen(false);
-    startTransition(async () => {
-      await logoutAction();
-      router.refresh();
-    });
+    logout();
   };
 
   const authButton = isAuthed ? (
@@ -369,12 +323,7 @@ const HeaderClient = ({
         </button>
       </div>
 
-      <LoginModal
-        open={loginOpen}
-        onClose={() => setLoginOpen(false)}
-        onSuccess={handleLoginSuccess}
-        finalizing={isFinalizingLogin}
-      />
+      {loginModal}
     </nav>
   );
 };

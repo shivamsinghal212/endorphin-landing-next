@@ -176,7 +176,7 @@ export default function ClubPitchDeckPage() {
   return (
     <>
       <Header />
-      <main id="main-content" className="pd">
+      <main id="main-content" className="pd lite">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -534,7 +534,7 @@ export default function ClubPitchDeckPage() {
                   </div>
                 </div>
               </div>
-              <p style={{ textAlign: 'center', marginTop: 20, fontSize: 12, color: 'var(--pd-bone-faint)', fontFamily: 'var(--font-jetbrains-mono), monospace', letterSpacing: '0.06em' }}>
+              <p style={{ textAlign: 'center', marginTop: 20, fontSize: 12, color: 'var(--pd-bone-faint)' }}>
                 In-app discussion · no phone numbers exchanged
               </p>
             </div>
@@ -622,7 +622,7 @@ export default function ClubPitchDeckPage() {
               <span className="label">Last Run · Recap</span>
               <span className="title">Sunrise loop, Sector 56.</span>
               <span className="meta-line">38 went · 6:00 AM · 10K · brunch after</span>
-              <div style={{ aspectRatio: '1', borderRadius: 12, background: 'linear-gradient(135deg, rgba(230,35,42,0.15), rgba(245,240,235,0.04))', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--pd-bone-faint)', fontSize: 11, letterSpacing: '0.16em', fontFamily: 'var(--font-oswald)', textTransform: 'uppercase' }}>
+              <div style={{ aspectRatio: '1', borderRadius: 12, background: 'linear-gradient(135deg, rgba(230,35,42,0.15), rgba(163,181,251,0.04))', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--pd-bone-faint)', fontSize: 11, letterSpacing: '0.16em', fontFamily: 'var(--font-oswald)', textTransform: 'uppercase' }}>
                 ▶ Recap reel
               </div>
               <div className="cta">See full recap</div>
@@ -668,7 +668,7 @@ export default function ClubPitchDeckPage() {
                 </ul>
               </div>
 
-              <p style={{ marginTop: 32, padding: 24, borderLeft: '3px solid var(--pd-signal)', color: 'rgba(10,10,10,0.85)', fontFamily: 'var(--font-fraunces), serif', fontStyle: 'italic', fontSize: 22, lineHeight: 1.4 }}>
+              <p style={{ marginTop: 32, padding: 24, borderLeft: '3px solid var(--pd-signal)', color: 'rgba(10,10,10,0.85)', fontSize: 22, lineHeight: 1.4 }}>
                 &ldquo;I built Endorfin because I&rsquo;ve felt every one of these problems myself —
                 as a runner, as a club member, and as a founder helping run organisers.&rdquo;
               </p>
@@ -776,10 +776,6 @@ export default function ClubPitchDeckPage() {
               <span aria-hidden="true">·</span>
               <a href="/running-events">Running events in India</a>
               <span aria-hidden="true">·</span>
-              <a href="/coaches">Running coaches</a>
-              <span aria-hidden="true">·</span>
-              <a href="/runners">Runners</a>
-              <span aria-hidden="true">·</span>
               <a href="/workout-plan">Kip — training plans</a>
             </nav>
           </div>
@@ -802,7 +798,7 @@ export default function ClubPitchDeckPage() {
 function ShiftStat({ value, label }: { value: string; label: string }) {
   return (
     <div style={{ padding: 28, border: '1px solid rgba(10,10,10,0.12)', borderRadius: 16 }}>
-      <div style={{ fontFamily: 'var(--font-fraunces), serif', fontStyle: 'italic', fontWeight: 700, fontSize: 56, lineHeight: 1, color: 'var(--pd-signal)' }}>
+      <div style={{ fontWeight: 700, fontSize: 56, lineHeight: 1, color: 'var(--pd-signal)' }}>
         {value}
       </div>
       <div style={{ fontFamily: 'var(--font-oswald), sans-serif', fontWeight: 500, fontSize: 11, letterSpacing: '0.18em', textTransform: 'uppercase', color: 'rgba(10,10,10,0.55)', marginTop: 8 }}>

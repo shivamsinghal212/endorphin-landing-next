@@ -81,7 +81,7 @@ export function NextRun({
   return (
     <section className="sec hot" id="next-run" aria-label="Next run">
       <h2>
-        Next <span className="sq">run</span>{' '}
+        Next run{' '}
         <small>{[fmtIn(event.startTime, { weekday: 'long' }), time].filter(Boolean).join(', ')}</small>
       </h2>
       <article className="next">

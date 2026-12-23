@@ -60,14 +60,14 @@ export function ShippingAddressFields({
   return (
     <section className="bg-white border border-jet/10 rounded-2xl p-5 md:p-6 mb-4">
       <div className="mb-4">
-        <p className="font-display uppercase text-sm font-bold text-jet">
+        <p className="text-sm font-semibold text-jet">
           {title ?? 'Shipping address'}
         </p>
         {hint && <p className="text-xs text-jet/60 mt-0.5">{hint}</p>}
       </div>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
         <label className="block md:col-span-2">
-          <span className="block text-[11px] uppercase tracking-wider text-jet/60 mb-1">
+          <span className="block text-xs text-jet/60 mb-1">
             Recipient name *
           </span>
           <input
@@ -79,7 +79,7 @@ export function ShippingAddressFields({
           />
         </label>
         <label className="block md:col-span-2">
-          <span className="block text-[11px] uppercase tracking-wider text-jet/60 mb-1">
+          <span className="block text-xs text-jet/60 mb-1">
             Address line 1 *
           </span>
           <input
@@ -92,7 +92,7 @@ export function ShippingAddressFields({
           />
         </label>
         <label className="block md:col-span-2">
-          <span className="block text-[11px] uppercase tracking-wider text-jet/60 mb-1">
+          <span className="block text-xs text-jet/60 mb-1">
             Address line 2
           </span>
           <input
@@ -105,7 +105,7 @@ export function ShippingAddressFields({
           />
         </label>
         <label className="block">
-          <span className="block text-[11px] uppercase tracking-wider text-jet/60 mb-1">
+          <span className="block text-xs text-jet/60 mb-1">
             City *
           </span>
           <input
@@ -117,7 +117,7 @@ export function ShippingAddressFields({
           />
         </label>
         <label className="block">
-          <span className="block text-[11px] uppercase tracking-wider text-jet/60 mb-1">
+          <span className="block text-xs text-jet/60 mb-1">
             State *
           </span>
           <select
@@ -134,7 +134,7 @@ export function ShippingAddressFields({
           </select>
         </label>
         <label className="block">
-          <span className="block text-[11px] uppercase tracking-wider text-jet/60 mb-1">
+          <span className="block text-xs text-jet/60 mb-1">
             Pincode *
           </span>
           <input
@@ -149,7 +149,7 @@ export function ShippingAddressFields({
           />
         </label>
         <label className="block">
-          <span className="block text-[11px] uppercase tracking-wider text-jet/60 mb-1">
+          <span className="block text-xs text-jet/60 mb-1">
             Phone (10 digits) *
           </span>
           <input

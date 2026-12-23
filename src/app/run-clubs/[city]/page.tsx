@@ -86,6 +86,7 @@ export async function generateMetadata(
       description,
       siteName: 'Endorfin',
       locale: 'en_IN',
+      images: ['/og-image.png'],
     },
     twitter: {
       card: 'summary_large_image',
@@ -179,7 +180,7 @@ export default async function RunClubsCityPage(
 
   return (
     // overflow-x: clip, not hidden — hidden breaks the sticky search dock.
-    <main id="main-content" style={{ overflowX: 'clip' }}>
+    <main id="main-content" className="lite" style={{ overflowX: 'clip' }}>
       {jsonLd && (
         <script
           type="application/ld+json"

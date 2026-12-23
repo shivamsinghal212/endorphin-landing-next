@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowLeft, Mail } from 'lucide-react';
+import Header from '@/components/Header';
+import Footer from '@/components/Footer';
 
 export const metadata: Metadata = {
   title: 'Delete your Endorfin account',
@@ -16,8 +18,10 @@ const SUPPORT_EMAIL = 'hello@endorfin.run';
 // DELETE /runs/imported in the backend, and with Section 8 of /privacy.
 export default function DeleteAccount() {
   return (
-    <main className="min-h-screen bg-background text-foreground">
-      <div className="max-w-3xl mx-auto px-6 py-20">
+    <>
+    <Header />
+    <main id="main-content" className="lite">
+      <div className="max-w-3xl mx-auto px-6 py-12 md:py-16">
         <Link
           href="/support"
           className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-accent transition-colors font-body mb-10"
@@ -25,7 +29,7 @@ export default function DeleteAccount() {
           <ArrowLeft className="w-4 h-4" /> Back to Support
         </Link>
 
-        <h1 className="text-4xl md:text-5xl font-display font-bold uppercase text-foreground mb-4">
+        <h1 className="text-4xl md:text-5xl font-semibold text-foreground mb-4">
           Delete your Endorfin account
         </h1>
         <p className="text-muted-foreground font-body mb-12">
@@ -35,7 +39,7 @@ export default function DeleteAccount() {
 
         <div className="space-y-10 font-body text-muted-foreground leading-relaxed">
           <section>
-            <h2 className="text-2xl font-display font-semibold uppercase text-foreground mb-4">
+            <h2 className="text-2xl font-semibold text-foreground mb-4">
               How to delete your account
             </h2>
             <ol className="list-decimal list-inside space-y-2 ml-2">
@@ -46,7 +50,7 @@ export default function DeleteAccount() {
               </li>
               <li>
                 <span className="text-foreground/80">Without the app:</span> email{' '}
-                <a href={`mailto:${SUPPORT_EMAIL}?subject=Delete%20my%20account`} className="text-accent hover:underline">
+                <a href={`mailto:${SUPPORT_EMAIL}?subject=Delete%20my%20account`} className="text-[#C81E25] hover:underline">
                   {SUPPORT_EMAIL}
                 </a>{' '}
                 from the address on your account, with the subject &ldquo;Delete my account&rdquo;. We
@@ -56,7 +60,7 @@ export default function DeleteAccount() {
           </section>
 
           <section>
-            <h2 className="text-2xl font-display font-semibold uppercase text-foreground mb-4">
+            <h2 className="text-2xl font-semibold text-foreground mb-4">
               Delete only your synced health data
             </h2>
             <p>
@@ -69,7 +73,7 @@ export default function DeleteAccount() {
           </section>
 
           <section>
-            <h2 className="text-2xl font-display font-semibold uppercase text-foreground mb-4">
+            <h2 className="text-2xl font-semibold text-foreground mb-4">
               What is deleted
             </h2>
             <ul className="list-disc list-inside space-y-2 ml-2">
@@ -87,7 +91,7 @@ export default function DeleteAccount() {
           </section>
 
           <section>
-            <h2 className="text-2xl font-display font-semibold uppercase text-foreground mb-4">
+            <h2 className="text-2xl font-semibold text-foreground mb-4">
               What is kept, and for how long
             </h2>
             <ul className="list-disc list-inside space-y-2 ml-2">
@@ -107,7 +111,7 @@ export default function DeleteAccount() {
             </ul>
             <p className="mt-3">
               Any other personal data is deleted or anonymised within 30 days, as described in our{' '}
-              <Link href="/privacy" className="text-accent hover:underline">
+              <Link href="/privacy" className="text-[#C81E25] hover:underline">
                 Privacy Policy
               </Link>
               .
@@ -115,7 +119,7 @@ export default function DeleteAccount() {
           </section>
 
           <section>
-            <h2 className="text-2xl font-display font-semibold uppercase text-foreground mb-4">
+            <h2 className="text-2xl font-semibold text-foreground mb-4">
               Questions
             </h2>
             <a
@@ -129,5 +133,7 @@ export default function DeleteAccount() {
         </div>
       </div>
     </main>
+    <Footer />
+    </>
   );
 }

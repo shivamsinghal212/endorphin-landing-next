@@ -127,7 +127,7 @@ export function RegistrationDetailView({
         </p>
         <Link
           href="/me/registrations"
-          className="inline-flex items-center px-4 py-2 rounded-lg border border-jet/15 text-jet text-sm hover:bg-jet/5"
+          className="inline-flex items-center px-4 py-2 rounded-full border border-jet/15 text-jet text-sm hover:bg-jet/5"
         >
           Back to My events
         </Link>
@@ -143,7 +143,7 @@ export function RegistrationDetailView({
 
   return (
     <div className="max-w-3xl mx-auto px-4 md:px-6 py-8 md:py-12">
-      <nav className="text-xs text-jet/50 mb-4">
+      <nav className="text-xs text-jet/70 mb-4">
         <Link href="/me/registrations" className="hover:underline">
           ← My events
         </Link>
@@ -162,7 +162,7 @@ export function RegistrationDetailView({
           ) : null}
         </div>
         <div className="flex-1 min-w-0">
-          <h1 className="font-display uppercase text-2xl md:text-3xl font-bold leading-tight text-jet">
+          <h1 className="text-2xl md:text-3xl font-semibold leading-tight text-jet">
             {r.event.title}
           </h1>
           <p className="text-sm text-jet/60 mt-1">
@@ -171,7 +171,7 @@ export function RegistrationDetailView({
           </p>
           <Link
             href={eventHref}
-            className="text-xs text-signal hover:underline mt-1 inline-block"
+            className="text-xs text-[#C81E25] hover:underline mt-1 inline-block"
           >
             View event page →
           </Link>
@@ -194,11 +194,11 @@ export function RegistrationDetailView({
       )}
 
       <section className="bg-white border border-jet/10 rounded-2xl p-5 md:p-6 mb-4">
-        <p className="font-display uppercase text-sm font-bold text-jet mb-4">
+        <p className="text-sm font-semibold text-jet mb-4">
           Order
         </p>
         <dl className="grid grid-cols-2 gap-y-3 gap-x-6 text-sm">
-          <dt className="text-jet/60 text-[11px] uppercase tracking-wider">
+          <dt className="text-jet/60 text-xs">
             Amount paid
           </dt>
           <dd className="text-jet font-medium">
@@ -206,32 +206,32 @@ export function RegistrationDetailView({
           </dd>
           {r.discountAmount > 0 && (
             <>
-              <dt className="text-jet/60 text-[11px] uppercase tracking-wider">
+              <dt className="text-jet/60 text-xs">
                 Discount
               </dt>
               <dd className="text-jet">−{fmtRupees(r.discountAmount, r.currency)}</dd>
             </>
           )}
-          <dt className="text-jet/60 text-[11px] uppercase tracking-wider">
+          <dt className="text-jet/60 text-xs">
             Registered on
           </dt>
           <dd className="text-jet">{fmtDate(r.createdAt)}</dd>
           {r.tshirtSize && (
             <>
-              <dt className="text-jet/60 text-[11px] uppercase tracking-wider">
+              <dt className="text-jet/60 text-xs">
                 T-shirt
               </dt>
               <dd className="text-jet">{r.tshirtSize}</dd>
             </>
           )}
         </dl>
-        <p className="text-[11px] text-jet/40 mt-4">
+        <p className="text-[11px] text-jet/70 mt-4">
           Receipt download coming soon.
         </p>
       </section>
 
       <section className="bg-white border border-jet/10 rounded-2xl p-5 md:p-6 mb-4">
-        <p className="font-display uppercase text-sm font-bold text-jet mb-4">
+        <p className="text-sm font-semibold text-jet mb-4">
           Status
         </p>
         <ol className="flex flex-col gap-3">
@@ -251,7 +251,7 @@ export function RegistrationDetailView({
               <div className="min-w-0">
                 <p
                   className={`text-sm font-medium ${
-                    step.state === 'skipped' ? 'text-jet/40' : 'text-jet'
+                    step.state === 'skipped' ? 'text-jet/70' : 'text-jet'
                   }`}
                 >
                   {step.label}
@@ -267,7 +267,7 @@ export function RegistrationDetailView({
 
       {r.shippingAddress && (
         <section className="bg-white border border-jet/10 rounded-2xl p-5 md:p-6 mb-4">
-          <p className="font-display uppercase text-sm font-bold text-jet mb-3">
+          <p className="text-sm font-semibold text-jet mb-3">
             Shipping address
           </p>
           <address className="not-italic text-sm text-jet leading-relaxed">

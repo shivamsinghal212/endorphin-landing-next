@@ -91,8 +91,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${SITE}/running-events`,   lastModified: now, changeFrequency: 'daily',   priority: 0.9 },
     { url: `${SITE}/clubs`,   lastModified: now, changeFrequency: 'daily',   priority: 0.9 },
     { url: `${SITE}/for-clubs`, lastModified: now, changeFrequency: 'monthly', priority: 0.8 },
-    { url: `${SITE}/runners`, lastModified: now, changeFrequency: 'weekly',  priority: 0.85 },
-    { url: `${SITE}/coaches`, lastModified: now, changeFrequency: 'weekly',  priority: 0.85 },
     { url: `${SITE}/workout-plan`, lastModified: now, changeFrequency: 'monthly', priority: 0.7 },
     { url: `${SITE}/club-pitch-deck`, lastModified: now, changeFrequency: 'monthly', priority: 0.7 },
     { url: `${SITE}/privacy`, lastModified: new Date('2026-04-01'), changeFrequency: 'yearly', priority: 0.3 },

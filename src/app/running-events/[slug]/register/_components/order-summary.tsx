@@ -114,8 +114,8 @@ export function OrderSummary({
       : 'Continue');
 
   return (
-    <section className="bg-jet text-bone rounded-2xl p-5 md:p-6 sticky top-24">
-      <p className="font-display uppercase text-sm font-bold mb-4">
+    <section className="bg-jet text-white rounded-2xl p-5 md:p-6 sticky top-24">
+      <p className="text-sm font-semibold mb-4">
         Order summary
       </p>
       <dl className="text-sm space-y-2">
@@ -135,8 +135,8 @@ export function OrderSummary({
           </div>
         )}
         <div className="border-t border-bone/15 pt-3 mt-3 flex justify-between text-base">
-          <dt className="font-display uppercase">Total</dt>
-          <dd className="font-display uppercase font-bold">{finalDisplay}</dd>
+          <dt className="">Total</dt>
+          <dd className="font-semibold">{finalDisplay}</dd>
         </div>
         {totals.finalPaise != null && totals.finalPaise > 0 && (
           <div className="pt-1 space-y-1 text-xs text-bone/50">
@@ -174,7 +174,7 @@ export function OrderSummary({
         type="button"
         onClick={onPay}
         disabled={disabled || loading}
-        className="mt-5 w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-signal text-bone text-sm font-display uppercase font-bold tracking-wider hover:bg-signal/90 disabled:opacity-50 disabled:cursor-not-allowed"
+        className="mt-5 w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-full bg-signal text-white text-sm font-semibold hover:bg-signal/90 disabled:opacity-50 disabled:cursor-not-allowed"
       >
         {loading && (
           <svg className="animate-spin w-4 h-4" viewBox="0 0 24 24" fill="none">

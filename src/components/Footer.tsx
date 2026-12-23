@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { Suspense } from 'react';
-import Logo from './Logo';
-import { PLAY_STORE_URL, APP_STORE_URL } from '@/lib/store-links';
+import { LogoMark } from './HeaderClient';
+import './home/chrome.css';
 import type { ApiEvent } from '@/app/running-events/page';
 import {
   CLUB_CITY_PAGES,
@@ -20,21 +20,16 @@ import { fetchAllClubsList } from '@/lib/clubs-list';
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE || 'https://api.endorfin.run';
 const SITE = 'https://www.endorfin.run';
 
-const PRODUCT = [
-  { label: 'Running Events', href: '/running-events' },
-  { label: 'Clubs', href: '/clubs' },
-  { label: 'For club owners', href: '/for-clubs' },
-];
-
-const COMPANY = [
-  { label: 'Support', href: '/support' },
-  { label: 'Contact', href: 'mailto:hello@endorfin.run' },
-];
-
-const LEGAL = [
-  { label: 'Privacy', href: '/privacy' },
-  { label: 'Terms', href: '/terms' },
-  { label: 'Challenge Terms', href: '/challenge-terms' },
+const LINKS = [
+  ['Races', '/running-events'],
+  ['Run clubs', '/clubs'],
+  ['For clubs', '/for-clubs'],
+  ['Create event', '/create'],
+  ['Runners’ Talk', '/runners-talk'],
+  ['Support', '/support'],
+  ['Privacy', '/privacy'],
+  ['Terms', '/terms'],
+  ['Challenge terms', '/challenge-terms'],
 ];
 
 const INSTAGRAM_URL = 'https://www.instagram.com/hacknflex/';
@@ -175,67 +170,25 @@ async function SeoFooterLinks() {
   );
 }
 
-const Footer = () => (
-  <footer className="v1-footer">
-    <div className="v1-footer-top">
-      <div>
-        <Logo variant="light" />
-        <p className="v1-footer-brand-sub">
-          India&apos;s running community — running events, clubs, and a free home for organisers. Built for people who actually run.
-        </p>
-      </div>
-      <div>
-        <div className="v1-footer-col-title">Explore</div>
-        <ul className="v1-footer-links">
-          {PRODUCT.map((l) => (
-            <li key={l.label}><Link href={l.href}>{l.label}</Link></li>
-          ))}
-        </ul>
-      </div>
-      <div>
-        <div className="v1-footer-col-title">Company</div>
-        <ul className="v1-footer-links">
-          {COMPANY.map((l) => (
-            <li key={l.label}><Link href={l.href}>{l.label}</Link></li>
-          ))}
-        </ul>
-      </div>
-      <div>
-        <div className="v1-footer-col-title">Legal</div>
-        <ul className="v1-footer-links">
-          {LEGAL.map((l) => (
-            <li key={l.label}><Link href={l.href}>{l.label}</Link></li>
-          ))}
-          <li>
-            <a href={PLAY_STORE_URL} target="_blank" rel="noopener noreferrer">Google Play</a>
-          </li>
-          <li>
-            <a href={APP_STORE_URL} target="_blank" rel="noopener noreferrer">App Store</a>
-          </li>
-        </ul>
-      </div>
+/** The site footer, on every public page. */
+export default function Footer() {
+  return (
+    <div className="hm">
+      <footer className="wrap ft">
+        <Link className="hd-logo" href="/"><LogoMark />endorfin</Link>
+        <nav className="ft-l" aria-label="Footer">
+          {LINKS.map(([label, href]) => <Link key={href} href={href}>{label}</Link>)}
+        </nav>
+        {/* closed by default, but the links are in the page for search engines */}
+        <details className="ft-city">
+          <summary>Races and run clubs by city</summary>
+          <Suspense fallback={null}><SeoFooterLinks /></Suspense>
+        </details>
+        <div className="ft-m">
+          <span>Made in India, for India’s runners.</span>
+          <span><a href="mailto:hello@endorfin.run">hello@endorfin.run</a><a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer">Instagram</a></span>
+        </div>
+      </footer>
     </div>
-
-    <Suspense fallback={null}>
-      <SeoFooterLinks />
-    </Suspense>
-
-    <div className="v1-footer-bottom">
-      <span>&copy; {new Date().getFullYear()} Endorfin · Made in India</span>
-      <span className="v1-footer-bottom-right">
-        <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" aria-label="Endorfin on Instagram">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <rect x="3" y="3" width="18" height="18" rx="5" />
-            <circle cx="12" cy="12" r="4" />
-            <circle cx="17.5" cy="6.5" r="0.6" fill="currentColor" stroke="none" />
-          </svg>
-          <span>@hacknflex</span>
-        </a>
-        <span aria-hidden="true">·</span>
-        <a href="mailto:hello@endorfin.run">hello@endorfin.run</a>
-      </span>
-    </div>
-  </footer>
-);
-
-export default Footer;
+  );
+}

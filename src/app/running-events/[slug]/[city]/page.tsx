@@ -6,7 +6,7 @@ import Footer from '@/components/Footer';
 import { API_BASE } from '@/lib/api';
 import type { ApiEvent } from '@/app/running-events/page';
 import RaceCard from '@/components/RaceCard';
-import { eventAttendance, safeEndDate } from '@/lib/event-schema';
+import { eventAttendance, istDate, safeEndDate } from '@/lib/event-schema';
 import { toRaceCardData } from '@/lib/race-card-data';
 import {
   RACE_CITY_PAGES,
@@ -109,6 +109,7 @@ export async function generateMetadata({ params }: RouteParams): Promise<Metadat
       description,
       siteName: 'Endorfin',
       locale: 'en_IN',
+      images: ['/og-image.png'],
     },
     twitter: { card: 'summary_large_image', title: socialTitle, description },
   };
@@ -146,7 +147,7 @@ function buildJsonLd(
         item: {
           '@type': 'Event',
           name: r.title,
-          startDate: r.startTime,
+          startDate: istDate(r.startTime),
           endDate: safeEndDate(r.startTime, r.endTime),
           eventStatus: 'https://schema.org/EventScheduled',
           // Was a hardcoded Offline literal with no conditional — harmless
@@ -233,7 +234,7 @@ export default async function RaceCityScopePage({ params }: RouteParams) {
   );
 
   return (
-    <main id="main-content" style={{ overflowX: 'clip' }}>
+    <main id="main-content" className="lite" style={{ overflowX: 'clip' }}>
       {jsonLd && (
         <script
           type="application/ld+json"

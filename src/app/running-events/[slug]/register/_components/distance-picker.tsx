@@ -35,7 +35,7 @@ export function DistancePicker({
   return (
     <section className="bg-white border border-jet/10 rounded-2xl p-5 md:p-6 mb-4">
       <div className="mb-4">
-        <p className="font-display uppercase text-sm font-bold text-jet">
+        <p className="text-sm font-semibold text-jet">
           Pick your distance
         </p>
         <p className="text-xs text-jet/60 mt-0.5">
@@ -71,13 +71,13 @@ export function DistancePicker({
                 />
                 <div className="flex-1 min-w-0">
                   <div className="flex items-baseline justify-between gap-3">
-                    <span className="font-display uppercase text-base font-bold text-jet">
+                    <span className="text-base font-semibold text-jet">
                       {d.categoryName}
                     </span>
-                    <span className="font-display uppercase text-sm font-bold text-jet whitespace-nowrap">
+                    <span className="text-sm font-semibold text-jet whitespace-nowrap">
                       {price || 'Free'}
                       {wasPrice && (
-                        <span className="ml-2 text-jet/40 line-through font-normal">
+                        <span className="ml-2 text-jet/70 line-through font-normal">
                           {wasPrice}
                         </span>
                       )}

@@ -5,7 +5,7 @@ import { getRequestGeo } from '@/lib/geo';
 import type { DiscoverHit } from '@/components/HeroSearchPanel';
 import type { RaceCardData } from '@/lib/race-card-data';
 import { eventPlaceJsonLd } from '@/lib/event-seo';
-import { safeEndDate } from '@/lib/event-schema';
+import { istDate, safeEndDate } from '@/lib/event-schema';
 import { ClubIcons } from './[slug]/club-icons';
 import { Finish, Icon, appHref } from './[slug]/app-prompts';
 
@@ -243,7 +243,7 @@ export function buildEventsJsonLd(
         item: {
           '@type': 'Event',
           name: e.title,
-          startDate: e.startTime,
+          startDate: istDate(e.startTime!),
           // Guarded like the race builders: some feeds carry an endTime that
           // precedes the start, which Google's Event validator hard-fails.
           endDate: safeEndDate(e.startTime!, e.endTime),

@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
+import Header from '@/components/Header';
+import Footer from '@/components/Footer';
 
 export const metadata: Metadata = {
   title: 'Privacy Policy',
@@ -9,13 +11,15 @@ export const metadata: Metadata = {
 
 export default function PrivacyPolicy() {
   return (
-    <main className="min-h-screen bg-background text-foreground">
-      <div className="max-w-3xl mx-auto px-6 py-20">
+    <>
+    <Header />
+    <main id="main-content" className="lite">
+      <div className="max-w-3xl mx-auto px-6 py-12 md:py-16">
         <Link href="/" className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-accent transition-colors font-body mb-10">
           <ArrowLeft className="w-4 h-4" /> Back to Home
         </Link>
 
-        <h1 className="text-4xl md:text-5xl font-display font-bold uppercase text-foreground mb-8">
+        <h1 className="text-4xl md:text-5xl font-semibold text-foreground mb-8">
           Privacy Policy
         </h1>
         <p className="text-sm text-muted-foreground font-body mb-10">Last updated: October 27, 2026</p>
@@ -26,7 +30,7 @@ export default function PrivacyPolicy() {
           </section>
 
           <section>
-            <h2 className="text-xl font-display font-semibold uppercase text-foreground mb-3">1. Information We Collect</h2>
+            <h2 className="text-xl font-semibold text-foreground mb-3">1. Information We Collect</h2>
             <p className="mb-3">We collect the following categories of information when you use Endorfin:</p>
             <ul className="list-disc list-inside space-y-2 ml-2">
               <li><span className="text-foreground/80">Account information:</span> Your name, email address, and (if you sign in with Google) Google profile photo. You can register either by email and password — in which case we send a one-time passcode (OTP) to verify your address — or via Google Sign-In (OAuth 2.0).</li>
@@ -45,7 +49,7 @@ export default function PrivacyPolicy() {
           </section>
 
           <section>
-            <h2 className="text-xl font-display font-semibold uppercase text-foreground mb-3">2. How We Use Your Information</h2>
+            <h2 className="text-xl font-semibold text-foreground mb-3">2. How We Use Your Information</h2>
             <ul className="list-disc list-inside space-y-2 ml-2">
               <li>Authenticate you, verify your email via OTP, and keep you signed in across sessions.</li>
               <li>Personalize event and club recommendations based on your location and interests.</li>
@@ -66,15 +70,15 @@ export default function PrivacyPolicy() {
           </section>
 
           <section>
-            <h2 className="text-xl font-display font-semibold uppercase text-foreground mb-3">3. Health &amp; Fitness Data (Health Connect &amp; Apple Health)</h2>
+            <h2 className="text-xl font-semibold text-foreground mb-3">3. Health &amp; Fitness Data (Health Connect &amp; Apple Health)</h2>
             <p className="mb-3">Endorfin can connect to your device&apos;s health platform — <span className="text-foreground/80">Health Connect</span> on Android and <span className="text-foreground/80">Apple Health</span> on iOS. The connection is strictly <span className="text-foreground/80">opt-in</span>, is off by default, and starts only when you tap <span className="text-foreground/80">Health Connect</span> (or Apple Health) under Settings → Connect apps and devices. That one connection covers both directions described below, and you are shown exactly what it does before any permission is requested. Your device then asks which specific data types to allow, and you can permit some and refuse others — Endorfin honours whatever you choose, so if you allow only one direction, only that one operates.</p>
-            <h3 className="text-base font-display font-semibold uppercase text-foreground mt-5 mb-2">3.1 Writing your Endorfin runs out</h3>
+            <h3 className="text-base font-semibold text-foreground mt-5 mb-2">3.1 Writing your Endorfin runs out</h3>
             <ul className="list-disc list-inside space-y-2 ml-2">
               <li><span className="text-foreground/80">What we write:</span> the running workout session, its GPS route, total distance, and active calories burned. We do not write heart rate or any other data type.</li>
               <li><span className="text-foreground/80">Not for ads, never sold, not shared:</span> Data written to your health platform is never used for advertising, sold, or shared with third parties. It resides in your own device&apos;s health store, under your control.</li>
               <li><span className="text-foreground/80">Revoking access:</span> Disconnect any time from Settings → Connect apps and devices, or revoke Endorfin&apos;s health permissions directly in the Health Connect app (Android) or Settings → Privacy &amp; Security → Health (iOS). Disconnecting does not remove runs already written — delete those in the health app itself.</li>
             </ul>
-            <h3 className="text-base font-display font-semibold uppercase text-foreground mt-5 mb-2">3.2 Importing workouts you recorded elsewhere</h3>
+            <h3 className="text-base font-semibold text-foreground mt-5 mb-2">3.2 Importing workouts you recorded elsewhere</h3>
             <p className="mb-3">Once connected, and if you have allowed read access, Endorfin reads completed run, walk and hike sessions from your health platform so that workouts you recorded on another device or in another app — a Garmin watch, an Apple Watch, Google Fit, Samsung Health, Coros and similar — appear in your Endorfin history alongside the runs you record in Endorfin, with the same level of detail: route map, pace graph, per-kilometre splits, heart-rate zones and elevation profile.</p>
             <p className="mb-3">We request only the data types that power features you can see in the app. For each one, this is what we read and where it appears:</p>
             <ul className="list-disc list-inside space-y-2 ml-2">
@@ -99,14 +103,14 @@ export default function PrivacyPolicy() {
               <li><span className="text-foreground/80">Never for ads, never sold:</span> Health and fitness data read from your health platform is never used for advertising or marketing, never sold, never shared with data brokers, and never used to determine eligibility for employment, insurance or credit. It is used only to provide the running features described here. On iOS, data read from Apple Health is not stored in iCloud.</li>
               <li><span className="text-foreground/80">Revoking access:</span> Tap Health Connect (or Apple Health) under Settings → Connect apps and devices and choose <span className="text-foreground/80">Disconnect</span>. This stops both directions immediately, and on Android it also revokes all of Endorfin&apos;s Health Connect permissions. You can also review or revoke individual data-type permissions in the Health Connect app (Android) or in Settings → Privacy &amp; Security → Health (iOS).</li>
             </ul>
-            <p className="mt-3">Endorfin&apos;s access to Health Connect and Apple Health adheres to their respective developer and permissions policies, including the <a href="https://support.google.com/googleplay/android-developer/answer/13316080" target="_blank" rel="noopener noreferrer" className="text-accent hover:underline">Health Connect Permissions policy</a> and its Limited Use requirements.</p>
+            <p className="mt-3">Endorfin&apos;s access to Health Connect and Apple Health adheres to their respective developer and permissions policies, including the <a href="https://support.google.com/googleplay/android-developer/answer/13316080" target="_blank" rel="noopener noreferrer" className="text-[#C81E25] hover:underline">Health Connect Permissions policy</a> and its Limited Use requirements.</p>
           </section>
 
           <section>
-            <h2 className="text-xl font-display font-semibold uppercase text-foreground mb-3">4. Garmin Connect</h2>
+            <h2 className="text-xl font-semibold text-foreground mb-3">4. Garmin Connect</h2>
             <p className="mb-3">You can choose to connect your <span className="text-foreground/80">Garmin Connect</span> account to Endorfin. The connection is <span className="text-foreground/80">opt-in</span> and off by default. You start it from Settings → Connect apps and devices → Garmin Connect, and you sign in and grant permission on Garmin&apos;s own consent screen. Endorfin never sees or stores your Garmin password; Garmin gives us an access token that only works for the permissions you approved. We receive no Garmin data until you complete that step.</p>
 
-            <h3 className="text-base font-display font-semibold uppercase text-foreground mt-5 mb-2">4.1 What we receive from Garmin</h3>
+            <h3 className="text-base font-semibold text-foreground mt-5 mb-2">4.1 What we receive from Garmin</h3>
             <p className="mb-3">After you connect, Garmin sends us the activities you record on your Garmin device from that point on. For each activity we receive:</p>
             <ul className="list-disc list-inside space-y-2 ml-2">
               <li>Activity type, start time, duration and the device it was recorded on.</li>
@@ -116,7 +120,7 @@ export default function PrivacyPolicy() {
             </ul>
             <p className="mt-3">We do not request sleep, stress, body composition, women&apos;s health or other daily wellness data from Garmin.</p>
 
-            <h3 className="text-base font-display font-semibold uppercase text-foreground mt-5 mb-2">4.2 How we use Garmin data</h3>
+            <h3 className="text-base font-semibold text-foreground mt-5 mb-2">4.2 How we use Garmin data</h3>
             <ul className="list-disc list-inside space-y-2 ml-2">
               <li><span className="text-foreground/80">Run history and analytics:</span> your Garmin activities appear in your Endorfin run history with a route map, pace and heart-rate graphs, splits and elevation, and count toward your weekly totals, training stats and personal records.</li>
               <li><span className="text-foreground/80">Run challenges:</span> Garmin activities count toward the club and community run challenges you have joined.</li>
@@ -125,10 +129,10 @@ export default function PrivacyPolicy() {
             </ul>
             <p className="mt-3">Garmin data is never sold, never used for advertising or marketing, never shared with data brokers, never used to train any AI model, and never used to decide eligibility for employment, insurance or credit. We only share it with the service providers we need to run these features (listed in Section 5).</p>
 
-            <h3 className="text-base font-display font-semibold uppercase text-foreground mt-5 mb-2">4.3 Sending workouts to your Garmin device</h3>
-            <p>If you choose to send a workout from your Endorfin training plan to your Garmin device, we transfer that workout (its name, date, steps, durations or distances, and pace or heart-rate targets) to your Garmin Connect account. We show you what will be sent and ask for your consent before the first transfer. Once transferred, that data is also processed by Garmin under the <a href="https://www.garmin.com/privacy/connect" target="_blank" rel="noopener noreferrer" className="text-accent hover:underline">Privacy Policy for Garmin Connect and Compatible Garmin Devices</a>. Do not send data to your Garmin Connect account if you are restricted from doing so.</p>
+            <h3 className="text-base font-semibold text-foreground mt-5 mb-2">4.3 Sending workouts to your Garmin device</h3>
+            <p>If you choose to send a workout from your Endorfin training plan to your Garmin device, we transfer that workout (its name, date, steps, durations or distances, and pace or heart-rate targets) to your Garmin Connect account. We show you what will be sent and ask for your consent before the first transfer. Once transferred, that data is also processed by Garmin under the <a href="https://www.garmin.com/privacy/connect" target="_blank" rel="noopener noreferrer" className="text-[#C81E25] hover:underline">Privacy Policy for Garmin Connect and Compatible Garmin Devices</a>. Do not send data to your Garmin Connect account if you are restricted from doing so.</p>
 
-            <h3 className="text-base font-display font-semibold uppercase text-foreground mt-5 mb-2">4.4 AI Transparency Statement</h3>
+            <h3 className="text-base font-semibold text-foreground mt-5 mb-2">4.4 AI Transparency Statement</h3>
             <p className="mb-3">The <span className="text-foreground/80">Endorfin AI Trainer</span> uses artificial intelligence to write an analysis of a run and to adapt your training plan. It can use your Garmin data <span className="text-foreground/80">only if you turn on AI features for your Garmin data</span>. This is off by default, and we ask for your explicit consent before any Garmin data is processed by AI.</p>
             <ul className="list-disc list-inside space-y-2 ml-2">
               <li><span className="text-foreground/80">What is sent:</span> the metrics of the relevant activities — date, activity type, distance, duration, pace and splits, heart-rate figures, cadence and elevation. We do not send your GPS route, name, email address or any other information that directly identifies you.</li>
@@ -137,10 +141,10 @@ export default function PrivacyPolicy() {
               <li><span className="text-foreground/80">Withdrawing consent:</span> turn AI features for Garmin data off at any time in Settings. From then on, no Garmin data is sent to any AI provider.</li>
             </ul>
 
-            <h3 className="text-base font-display font-semibold uppercase text-foreground mt-5 mb-2">4.5 Disconnecting and deletion</h3>
+            <h3 className="text-base font-semibold text-foreground mt-5 mb-2">4.5 Disconnecting and deletion</h3>
             <ul className="list-disc list-inside space-y-2 ml-2">
               <li>You can disconnect Garmin at any time in Settings → Connect apps and devices, or remove Endorfin from the connected apps in your Garmin Connect account. Either way, we stop receiving your Garmin data immediately and delete our Garmin access token.</li>
-              <li>Activities already imported stay in your history until you delete them. When you disconnect in the app you can choose to delete all your Garmin activities at the same time; you can also delete individual activities, or email <a href="mailto:hello@endorfin.run" className="text-accent hover:underline">hello@endorfin.run</a> to have all data we received from Garmin deleted; we complete such requests within 30 days.</li>
+              <li>Activities already imported stay in your history until you delete them. When you disconnect in the app you can choose to delete all your Garmin activities at the same time; you can also delete individual activities, or email <a href="mailto:hello@endorfin.run" className="text-[#C81E25] hover:underline">hello@endorfin.run</a> to have all data we received from Garmin deleted; we complete such requests within 30 days.</li>
               <li>If you delete your Endorfin account, all data we received from Garmin is deleted within 30 days, as described in Section 8.</li>
               <li>You can ask for a copy of your Garmin data held by Endorfin at any time (see Section 9).</li>
             </ul>
@@ -148,27 +152,27 @@ export default function PrivacyPolicy() {
           </section>
 
           <section>
-            <h2 className="text-xl font-display font-semibold uppercase text-foreground mb-3">5. Third-Party Services</h2>
+            <h2 className="text-xl font-semibold text-foreground mb-3">5. Third-Party Services</h2>
             <p className="mb-3">Endorfin relies on the following third-party services to operate. Each may process some of your data on our behalf:</p>
             <ul className="list-disc list-inside space-y-2 ml-2">
-              <li><span className="text-foreground/80">Google Sign-In:</span> Authentication for users who choose Google. Subject to <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer" className="text-accent hover:underline">Google&apos;s Privacy Policy</a>.</li>
-              <li><span className="text-foreground/80">Supabase:</span> Database hosting (Postgres) and file storage for uploaded photos. Subject to <a href="https://supabase.com/privacy" target="_blank" rel="noopener noreferrer" className="text-accent hover:underline">Supabase&apos;s Privacy Policy</a>.</li>
-              <li><span className="text-foreground/80">Railway:</span> Hosting our backend API. Subject to <a href="https://railway.app/legal/privacy" target="_blank" rel="noopener noreferrer" className="text-accent hover:underline">Railway&apos;s Privacy Policy</a>.</li>
-              <li><span className="text-foreground/80">Expo Push Notifications:</span> Delivering push notifications to your device. Subject to <a href="https://expo.dev/privacy" target="_blank" rel="noopener noreferrer" className="text-accent hover:underline">Expo&apos;s Privacy Policy</a>.</li>
-              <li><span className="text-foreground/80">Resend:</span> Sending transactional emails (OTP, password reset, club notifications). Subject to <a href="https://resend.com/legal/privacy-policy" target="_blank" rel="noopener noreferrer" className="text-accent hover:underline">Resend&apos;s Privacy Policy</a>.</li>
-              <li><span className="text-foreground/80">Sentry:</span> Crash and error reporting. Subject to <a href="https://sentry.io/privacy/" target="_blank" rel="noopener noreferrer" className="text-accent hover:underline">Sentry&apos;s Privacy Policy</a>.</li>
-              <li><span className="text-foreground/80">PostHog:</span> Product analytics — captures app screen views, interactions, and key events (such as starting or completing a run) to help us understand usage and improve the app. We do not send your health data to PostHog. Subject to <a href="https://posthog.com/privacy" target="_blank" rel="noopener noreferrer" className="text-accent hover:underline">PostHog&apos;s Privacy Policy</a>.</li>
-              <li><span className="text-foreground/80">Detour:</span> Deep linking and deferred deep links. Subject to <a href="https://godetour.com/privacy" target="_blank" rel="noopener noreferrer" className="text-accent hover:underline">Detour&apos;s Privacy Policy</a>.</li>
-              <li><span className="text-foreground/80">Razorpay:</span> Processes payments for events you register for directly through Endorfin. You enter your payment details with Razorpay; Endorfin receives only the transaction status, amount, and reference — never your card or UPI credentials. Subject to <a href="https://razorpay.com/privacy/" target="_blank" rel="noopener noreferrer" className="text-accent hover:underline">Razorpay&apos;s Privacy Policy</a>.</li>
-              <li><span className="text-foreground/80">Anthropic (Claude):</span> An AI model provider for the Endorfin AI Trainer. It generates the written analysis of an individual run shown on the run detail screen. When that analysis is produced, that run&apos;s metrics — distance, duration, pace and per-kilometre splits, and heart-rate figures including average, maximum, time in zones and cardiac drift where recorded — are sent to Anthropic. Nothing else about you is sent, and the analysis is generated per run rather than as a conversation. Subject to <a href="https://www.anthropic.com/legal/privacy" target="_blank" rel="noopener noreferrer" className="text-accent hover:underline">Anthropic&apos;s Privacy Policy</a>. Anthropic does not use your data to train its models. If you have connected Garmin, Anthropic may also process Garmin data as described in the AI Transparency Statement (Section 4.4).</li>
-              <li><span className="text-foreground/80">Google (Gemini):</span> An AI model provider for the Endorfin AI Trainer. It generates your training programme. When a programme is built, we send your training goal, experience level, available equipment, which weekdays you can train, how long a session can be, your target race date if you set one, and a summary of how well you kept to your previous programme. We do <span className="text-foreground/80">not</span> send heart rate, VO₂ max, route, weight, or any data read from Health Connect or Apple Health. If you have connected Garmin and turned on AI features for your Garmin data, Google may also process Garmin data as described in the AI Transparency Statement (Section 4.4). Google does not use data sent through its paid API to train its models. Subject to <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer" className="text-accent hover:underline">Google&apos;s Privacy Policy</a>.</li>
+              <li><span className="text-foreground/80">Google Sign-In:</span> Authentication for users who choose Google. Subject to <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer" className="text-[#C81E25] hover:underline">Google&apos;s Privacy Policy</a>.</li>
+              <li><span className="text-foreground/80">Supabase:</span> Database hosting (Postgres) and file storage for uploaded photos. Subject to <a href="https://supabase.com/privacy" target="_blank" rel="noopener noreferrer" className="text-[#C81E25] hover:underline">Supabase&apos;s Privacy Policy</a>.</li>
+              <li><span className="text-foreground/80">Railway:</span> Hosting our backend API. Subject to <a href="https://railway.app/legal/privacy" target="_blank" rel="noopener noreferrer" className="text-[#C81E25] hover:underline">Railway&apos;s Privacy Policy</a>.</li>
+              <li><span className="text-foreground/80">Expo Push Notifications:</span> Delivering push notifications to your device. Subject to <a href="https://expo.dev/privacy" target="_blank" rel="noopener noreferrer" className="text-[#C81E25] hover:underline">Expo&apos;s Privacy Policy</a>.</li>
+              <li><span className="text-foreground/80">Resend:</span> Sending transactional emails (OTP, password reset, club notifications). Subject to <a href="https://resend.com/legal/privacy-policy" target="_blank" rel="noopener noreferrer" className="text-[#C81E25] hover:underline">Resend&apos;s Privacy Policy</a>.</li>
+              <li><span className="text-foreground/80">Sentry:</span> Crash and error reporting. Subject to <a href="https://sentry.io/privacy/" target="_blank" rel="noopener noreferrer" className="text-[#C81E25] hover:underline">Sentry&apos;s Privacy Policy</a>.</li>
+              <li><span className="text-foreground/80">PostHog:</span> Product analytics — captures app screen views, interactions, and key events (such as starting or completing a run) to help us understand usage and improve the app. We do not send your health data to PostHog. Subject to <a href="https://posthog.com/privacy" target="_blank" rel="noopener noreferrer" className="text-[#C81E25] hover:underline">PostHog&apos;s Privacy Policy</a>.</li>
+              <li><span className="text-foreground/80">Detour:</span> Deep linking and deferred deep links. Subject to <a href="https://godetour.com/privacy" target="_blank" rel="noopener noreferrer" className="text-[#C81E25] hover:underline">Detour&apos;s Privacy Policy</a>.</li>
+              <li><span className="text-foreground/80">Razorpay:</span> Processes payments for events you register for directly through Endorfin. You enter your payment details with Razorpay; Endorfin receives only the transaction status, amount, and reference — never your card or UPI credentials. Subject to <a href="https://razorpay.com/privacy/" target="_blank" rel="noopener noreferrer" className="text-[#C81E25] hover:underline">Razorpay&apos;s Privacy Policy</a>.</li>
+              <li><span className="text-foreground/80">Anthropic (Claude):</span> An AI model provider for the Endorfin AI Trainer. It generates the written analysis of an individual run shown on the run detail screen. When that analysis is produced, that run&apos;s metrics — distance, duration, pace and per-kilometre splits, and heart-rate figures including average, maximum, time in zones and cardiac drift where recorded — are sent to Anthropic. Nothing else about you is sent, and the analysis is generated per run rather than as a conversation. Subject to <a href="https://www.anthropic.com/legal/privacy" target="_blank" rel="noopener noreferrer" className="text-[#C81E25] hover:underline">Anthropic&apos;s Privacy Policy</a>. Anthropic does not use your data to train its models. If you have connected Garmin, Anthropic may also process Garmin data as described in the AI Transparency Statement (Section 4.4).</li>
+              <li><span className="text-foreground/80">Google (Gemini):</span> An AI model provider for the Endorfin AI Trainer. It generates your training programme. When a programme is built, we send your training goal, experience level, available equipment, which weekdays you can train, how long a session can be, your target race date if you set one, and a summary of how well you kept to your previous programme. We do <span className="text-foreground/80">not</span> send heart rate, VO₂ max, route, weight, or any data read from Health Connect or Apple Health. If you have connected Garmin and turned on AI features for your Garmin data, Google may also process Garmin data as described in the AI Transparency Statement (Section 4.4). Google does not use data sent through its paid API to train its models. Subject to <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer" className="text-[#C81E25] hover:underline">Google&apos;s Privacy Policy</a>.</li>
               <li><span className="text-foreground/80">Third-party event registration platforms:</span> Many events listed on Endorfin are hosted on third-party registration platforms — including <span className="text-foreground/80">MySamay</span>, <span className="text-foreground/80">IndiaRunning</span>, and <span className="text-foreground/80">City Woofer</span>. Only events explicitly listed with source &ldquo;Organiser&rdquo; are registered through Endorfin directly. When you click &ldquo;Register&rdquo; on a third-party event, we redirect you to the relevant external platform. Any information you submit there (name, contact details, payment information, etc.) is collected and processed by that platform under its own privacy policy, not Endorfin&apos;s. We do not receive your registration or payment data from those platforms unless they share it with us in aggregate or you authorise it explicitly.</li>
               <li><span className="text-foreground/80">Event organizers:</span> When you RSVP to or register for an event through Endorfin (whether hosted by us or by a third-party platform), limited profile information (name, profile photo) may be visible to event organizers and other attendees.</li>
             </ul>
           </section>
 
           <section>
-            <h2 className="text-xl font-display font-semibold uppercase text-foreground mb-3">6. Data Sharing</h2>
+            <h2 className="text-xl font-semibold text-foreground mb-3">6. Data Sharing</h2>
             <p className="mb-3">We may share your information in the following circumstances:</p>
             <ul className="list-disc list-inside space-y-2 ml-2">
               <li>With event organizers when you RSVP to their events (name and profile photo).</li>
@@ -186,17 +190,17 @@ export default function PrivacyPolicy() {
           </section>
 
           <section>
-            <h2 className="text-xl font-display font-semibold uppercase text-foreground mb-3">7. Data Storage and Security</h2>
+            <h2 className="text-xl font-semibold text-foreground mb-3">7. Data Storage and Security</h2>
             <p>We implement industry-standard security measures to protect your personal information, including encryption in transit (HTTPS/TLS), encryption at rest of the databases and file storage that hold your data, access to production systems limited to authorised personnel, and secure token storage on your device. Authentication tokens are stored using platform-native secure storage mechanisms. However, no method of electronic transmission or storage is 100% secure, and we cannot guarantee absolute security.</p>
           </section>
 
           <section>
-            <h2 className="text-xl font-display font-semibold uppercase text-foreground mb-3">8. Data Retention</h2>
+            <h2 className="text-xl font-semibold text-foreground mb-3">8. Data Retention</h2>
             <p>We retain your personal information for as long as your account is active or as needed to provide our services. If you delete your account, we will delete or anonymize your personal data within 30 days, except where retention is required by law or for legitimate business purposes (such as resolving disputes or enforcing our terms).</p>
           </section>
 
           <section>
-            <h2 className="text-xl font-display font-semibold uppercase text-foreground mb-3">9. Your Rights</h2>
+            <h2 className="text-xl font-semibold text-foreground mb-3">9. Your Rights</h2>
             <p className="mb-3">You have the following rights regarding your personal data:</p>
             <ul className="list-disc list-inside space-y-2 ml-2">
               <li><span className="text-foreground/80">Access and portability:</span> Request a copy of the personal data we hold about you.</li>
@@ -209,28 +213,30 @@ export default function PrivacyPolicy() {
           </section>
 
           <section>
-            <h2 className="text-xl font-display font-semibold uppercase text-foreground mb-3">10. Applicable Law</h2>
+            <h2 className="text-xl font-semibold text-foreground mb-3">10. Applicable Law</h2>
             <p>This Privacy Policy is governed by the laws of India, including the Information Technology Act, 2000 and the Digital Personal Data Protection Act, 2023 (DPDPA) as applicable. If you are located outside India, please be aware that your data may be transferred to and processed in India.</p>
           </section>
 
           <section>
-            <h2 className="text-xl font-display font-semibold uppercase text-foreground mb-3">11. Children&apos;s Privacy</h2>
+            <h2 className="text-xl font-semibold text-foreground mb-3">11. Children&apos;s Privacy</h2>
             <p>Endorfin is not intended for children under 13 years of age. We do not knowingly collect personal information from children under 13. If we learn that we have collected data from a child under 13, we will delete it promptly.</p>
           </section>
 
           <section>
-            <h2 className="text-xl font-display font-semibold uppercase text-foreground mb-3">12. Changes to This Policy</h2>
+            <h2 className="text-xl font-semibold text-foreground mb-3">12. Changes to This Policy</h2>
             <p>We may update this Privacy Policy from time to time. We will notify you of material changes through the app or via email. Continued use of Endorfin after changes constitutes acceptance of the updated policy.</p>
           </section>
 
           <section>
-            <h2 className="text-xl font-display font-semibold uppercase text-foreground mb-3">13. Contact Us</h2>
-            <p className="mb-3">If you have questions about this Privacy Policy or wish to exercise your data rights, please contact us at <a href="mailto:hello@endorfin.run" className="text-accent hover:underline">hello@endorfin.run</a>.</p>
+            <h2 className="text-xl font-semibold text-foreground mb-3">13. Contact Us</h2>
+            <p className="mb-3">If you have questions about this Privacy Policy or wish to exercise your data rights, please contact us at <a href="mailto:hello@endorfin.run" className="text-[#C81E25] hover:underline">hello@endorfin.run</a>.</p>
             <p className="mb-3"><span className="text-foreground/80">Ultragon Ventures (OPC) Private Limited</span><br />A-49/4 Wave Executive Floors, Sector-5, Wave City, Ghaziabad 201002, Uttar Pradesh, India</p>
-            <p><span className="text-foreground/80">Grievance Officer:</span> Shivam Singhal, <a href="mailto:hello@endorfin.run" className="text-accent hover:underline">hello@endorfin.run</a>. We acknowledge grievances within 72 hours and aim to resolve them within 30 days.</p>
+            <p><span className="text-foreground/80">Grievance Officer:</span> Shivam Singhal, <a href="mailto:hello@endorfin.run" className="text-[#C81E25] hover:underline">hello@endorfin.run</a>. We acknowledge grievances within 72 hours and aim to resolve them within 30 days.</p>
           </section>
         </div>
       </div>
     </main>
+    <Footer />
+    </>
   );
 }

@@ -302,7 +302,7 @@ export default function ExperienceDetailView({
             </section>
 
             <section className="sec about rd-about">
-              <h2>About this <span className="hl">{kind}</span></h2>
+              <h2>About this {kind}</h2>
               <div
                 ref={aboutRef}
                 id="about-text"
@@ -331,7 +331,7 @@ export default function ExperienceDetailView({
               <section className="sec hot">
                 {/* Runs sell distances, not "tickets". */}
                 <h2>
-                  {isExperience ? <>Pick your <span className="sq">ticket</span></> : <>Pick your <span className="sq">distance</span></>}
+                  {isExperience ? <>Pick your ticket</> : <>Pick your distance</>}
                 </h2>
                 <div className="rd-tix">
                   {event.distanceCategories.map((d) => {
@@ -364,7 +364,7 @@ export default function ExperienceDetailView({
 
             {venue && (
               <section className="sec">
-                <h2>Where it <span className="hl">{isExperience ? 'happens' : 'starts'}</span></h2>
+                <h2>Where it {isExperience ? 'happens' : 'starts'}</h2>
                 <div className="ev-where">
                   <div className="stat-ic"><Icon id="i-pin" /></div>
                   <div>
@@ -380,7 +380,7 @@ export default function ExperienceDetailView({
 
             {event.ngoName && (
               <section className="sec">
-                <h2>Where your money <span className="sq">goes</span></h2>
+                <h2>Where your money goes</h2>
                 <div className="ev-club">
                   {event.ngoLogoUrl ? (
                     // eslint-disable-next-line @next/next/no-img-element
@@ -407,7 +407,7 @@ export default function ExperienceDetailView({
 
             {event.organizerName && (
               <section className="sec">
-                <h2>Organised <span className="hl">by</span></h2>
+                <h2>Organised by</h2>
                 <div className="ev-club">
                   {event.organizerLogoUrl ? (
                     // eslint-disable-next-line @next/next/no-img-element
@@ -433,7 +433,7 @@ export default function ExperienceDetailView({
 
             {(event.refundPolicyMd || event.termsMd) && (
               <section className="sec">
-                <h2>Good to <span className="sq">know</span></h2>
+                <h2>Good to know</h2>
                 <div className="faq rd-faq">
                   {event.refundPolicyMd && (
                     <details>

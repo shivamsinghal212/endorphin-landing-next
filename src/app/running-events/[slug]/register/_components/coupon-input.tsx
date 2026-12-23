@@ -146,7 +146,7 @@ export function CouponInput({
   return (
     <section className="bg-white border border-jet/10 rounded-2xl p-5 md:p-6 mb-4">
       <div className="mb-3">
-        <p className="font-display uppercase text-sm font-bold text-jet">
+        <p className="text-sm font-semibold text-jet">
           Coupon code
         </p>
         <p className="text-xs text-jet/60 mt-0.5">
@@ -187,7 +187,7 @@ export function CouponInput({
               type="button"
               onClick={handleApply}
               disabled={preview.isPending}
-              className="px-4 py-2 rounded-lg bg-jet text-bone text-sm font-medium hover:bg-jet/90 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="px-4 py-2 rounded-lg bg-jet text-white text-sm font-medium hover:bg-jet/90 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {preview.isPending ? 'Checking…' : 'Apply'}
             </button>
